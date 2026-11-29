@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      bot_links: {
+        Row: {
+          active: boolean
+          chat_id: string
+          created_at: string
+          customer_id: string | null
+          id: string
+          kind: string
+          lang: string
+          revoked_at: string | null
+          summary_day: string | null
+          tenant_id: string
+          user_id: string | null
+        }
+        Insert: { id?: never }
+        Update: { id?: never }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -2436,6 +2454,20 @@ export type Database = {
       }
     }
     Functions: {
+      bot_create_link_code: {
+        Args: {
+          p_customer?: string
+          p_kind: string
+          p_user?: string
+        }
+        Returns: string
+      }
+      bot_revoke_link: {
+        Args: {
+          p_link: string
+        }
+        Returns: undefined
+      }
       adjust_stock: {
         Args: { p_batch: string; p_new_qty: number; p_reason: string }
         Returns: undefined

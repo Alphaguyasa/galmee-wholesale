@@ -351,5 +351,25 @@
     "saleLink": "{name}: gurgurtaa {date} irratti liqaa {amount}",
     "nothingApplied": "Wanti asii kamuu ofumaan akka kaffalametti hin galmaa'u. Erga mirkaneessitanii booda fuula maamilaa irratti kaffaltii galmeessaa.",
     "link": "Kaffaltii seenan"
+  },
+  "Telegram": {
+    "title": "Telegram",
+    "introOwner": "Gabaasa guyyaa (gurgurtaa, maallaqa seene, liqaa deebi'e, eenyu liqaa qabu) galgala hundumaa sa'aatii 2:30tti argachuuf fi bot Galmee /today fi /owed gaafachuuf Telegram keessan walqabsiisaa.",
+    "introStaff": "Suuqii kanaaf bot Galmee fayyadamuuf Telegram keessan walqabsiisaa.",
+    "notConnected": "Hin walqabanne",
+    "connected": "Walqabateera",
+    "since": "{date} irraa · {lang}",
+    "lang_am": "Amaariffaa",
+    "lang_om": "Afaan Oromoo",
+    "lang_en": "Ingiliffaa",
+    "connect": "Telegram walqabsiisi",
+    "connectAnother": "Bilbila biraa walqabsiisi",
+    "open": "Telegram banii Start tuqi",
+    "openHint": "Liinkiin al tokko qofa, daqiiqaa 15f hojjeta. Booda walqunnamtii ilaaluuf as deebi'aa.",
+    "disconnect": "Walqunnamtii kuti",
+    "errorBotOff": "Botiin Galmee ammallee hin banamne. Booda irra deebi'aa yaali.",
+    "errorTooMany": "Liinkiiwwan banaa baay'eedha. Daqiiqaa 15 eegii irra deebi'ii yaali.",
+    "errorSave": "Liinkii uumuun hin danda'amne. Interneetii ilaalii irra deebi'ii yaali.",
+    "link": "Gabaasa Telegram"
   }
 }

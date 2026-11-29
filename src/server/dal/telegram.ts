@@ -1,0 +1,43 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+
+export type TelegramLinkDTO = { id: string; lang: string; createdAt: string };
+
+/** The caller's own active Telegram connections in this business (RLS: own rows, or all for owner/manager). */
+export async function listMyTelegramLinks(userId: string): Promise<TelegramLinkDTO[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bot_links")
+    .select("id, lang, created_at")
+    .eq("user_id", userId)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("telegram_load_failed");
+  return data.map((l) => ({ id: l.id, lang: l.lang, createdAt: l.created_at }));
+}
+
+export type LinkCodeResult = { ok: true; url: string } | { ok: false; error: "errorBotOff" | "errorTooMany" | "errorSave" };
+
+/**
+ * A one-time Telegram link (valid 15 minutes) that connects the caller's own chat. Owners and
+ * managers get an owner connection (evening summary, /today, /owed); staff get a staff one.
+ */
+export async function createMyLinkCode(kind: "owner" | "staff"): Promise<LinkCodeResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("bot_create_link_code", { p_kind: kind });
+  if (error) {
+    if (error.message.includes("bot_not_configured")) return { ok: false, error: "errorBotOff" };
+    if (error.message.includes("too_many_codes")) return { ok: false, error: "errorTooMany" };
+    return { ok: false, error: "errorSave" };
+  }
+  if (typeof data !== "string" || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Z2-9]{20}$/.test(data)) {
+    return { ok: false, error: "errorSave" };
+  }
+  return { ok: true, url: data };
+}
+
+export async function revokeTelegramLink(linkId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("bot_revoke_link", { p_link: linkId });
+  return !error;
+}

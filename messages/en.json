@@ -351,5 +351,25 @@
     "saleLink": "{name}: {amount} owed on the sale of {date}",
     "nothingApplied": "Nothing here is marked paid by itself. Record the repayment on the customer's page after you check it.",
     "link": "Incoming payments"
+  },
+  "Telegram": {
+    "title": "Telegram",
+    "introOwner": "Connect your Telegram to get the day's summary every evening at 8:30 (sales, money in, paid back, who owes) and to ask the Galmee bot /today and /owed.",
+    "introStaff": "Connect your Telegram to use the Galmee bot for this shop.",
+    "notConnected": "Not connected",
+    "connected": "Connected",
+    "since": "Since {date} · {lang}",
+    "lang_am": "Amharic",
+    "lang_om": "Afaan Oromo",
+    "lang_en": "English",
+    "connect": "Connect Telegram",
+    "connectAnother": "Connect another phone",
+    "open": "Open Telegram and press Start",
+    "openHint": "The link works once, for 15 minutes. Come back here afterwards to see the connection.",
+    "disconnect": "Disconnect",
+    "errorBotOff": "The Galmee bot is not switched on yet. Try again later.",
+    "errorTooMany": "Too many open links. Wait 15 minutes and try again.",
+    "errorSave": "Could not make a link. Check the connection and try again.",
+    "link": "Telegram summary"
   }
 }

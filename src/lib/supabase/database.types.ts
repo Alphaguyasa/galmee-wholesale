@@ -2714,6 +2714,13 @@ export type Database = {
         }
         Returns: string
       }
+      wh_receipt_no: {
+        Args: {
+          p_id: string
+          p_kind: string
+        }
+        Returns: string
+      }
       wh_owed_summary: {
         Args: never
         Returns: {

@@ -1,5 +1,5 @@
 import "server-only";
-import { receiptRef } from "@/lib/receipt";
+import { receiptNumber } from "@/server/dal/receipt-number";
 import { createClient } from "@/lib/supabase/server";
 
 export type CustomerRowDTO = {
@@ -216,7 +216,7 @@ export async function getPaymentReceipt(paymentId: string, customerId: string): 
 
   return {
     id: payment.id,
-    ref: receiptRef(payment.id),
+    ref: await receiptNumber(supabase, "repayment", payment.id),
     customerId: payment.customer_id,
     customerName: payment.customers.name,
     amount: payment.amount,

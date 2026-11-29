@@ -1,7 +1,7 @@
 import "server-only";
+import { receiptNumber } from "@/server/dal/receipt-number";
 import { createClient } from "@/lib/supabase/server";
 import type { AppLocale } from "@/i18n/routing";
-import { receiptRef } from "@/lib/receipt";
 import type { CreditSaleInput } from "@/server/validation";
 
 export type CreditSaleResult =
@@ -45,7 +45,7 @@ export async function recordCreditSale(input: CreditSaleInput): Promise<CreditSa
 
 export type SaleReceiptDTO = {
   id: string;
-  /** Short printable reference taken from the sale id. */
+  /** Printed receipt number: the issued WS- number, or the short id if none could be issued. */
   ref: string;
   customerId: string;
   customerName: string;
@@ -109,7 +109,7 @@ export async function getSaleReceipt(saleId: string, customerId: string, locale:
 
   return {
     id: sale.id,
-    ref: receiptRef(sale.id),
+    ref: await receiptNumber(supabase, "sale", sale.id),
     customerId: sale.customer_id,
     customerName: sale.customers.name,
     createdAt: sale.created_at,

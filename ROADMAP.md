@@ -4,6 +4,7 @@
 
 - [x] Receipt layout (58 mm, EN/AM) for credit sale
 - [x] Receipt for repayment + reprint from statement
+- [x] Gapless receipt numbers per business (WS- for credit sales, WR- for repayments), same number on reprint
 - [ ] Telegram receipt via notifications queue
 
 ## M-after: Tier 2 and 3

@@ -2065,6 +2065,24 @@ export type Database = {
       }
     }
     Views: {
+      payment_match_queue: {
+        Row: {
+          amount_santim: number | null
+          candidates: number | null
+          channel: Database["public"]["Enums"]["pay_method"] | null
+          counterparty_name: string | null
+          counterparty_phone: string | null
+          event_id: string | null
+          match_state: string | null
+          matched_sale_id: string | null
+          occurred_at: string | null
+          provider_txn_id: string | null
+          received_at: string | null
+          status: string | null
+          tenant_id: string | null
+        }
+        Relationships: []
+      }
       customer_balances: {
         Row: {
           balance: number | null

@@ -336,5 +336,20 @@
     "intro": "Gurgurtaa, liqaa deebi'eefi eenyu liqaa akka qabu; har'aaf, torban kanaaf, ji'a kanaaf ykn guyyoota filatteef.",
     "ageingNow": "Liqaa hanga ammaa; yeroon filatame hin jijjiiru.",
     "link": "Gabaasa torbanii fi ji'aan"
+  },
+  "Incoming": {
+    "title": "Kaffaltii seenan",
+    "intro": "Kaffaltii Telebirr, CBE Birr fi baankii bilbilli suuqii keessanii arge, tokkoon tokkoon isaanii gurgurtaa liqaa kam akka wal simu.",
+    "notAllowed": "Kaffaltii seenan kan arguu danda'u abbaa qabeenyaa ykn hoggantaa qofa.",
+    "empty": "Kaffaltiin seenee eegaa jiru hin jiru.",
+    "summary": "{exact, plural, =0 {Kan sirriitti wal simu hin jiru} =1 {1 sirriitti wal sima} other {# sirriitti wal simu}} · {review, plural, =0 {kan ilaalamu hin jiru} =1 {1 ilaalamuu qaba} other {# ilaalamuu qabu}}",
+    "unknownSender": "Ergaan hin beekamne",
+    "state_exact": "Gurgurtaa tokko sirriitti wal sima",
+    "state_ambiguous": "{count, plural, other {Gurgurtaa # wal sima: mirkaneessaa}}",
+    "state_no_candidate": "Gurgurtaan banaa hanga kanaa hin jiru",
+    "state_contested": "Kaffaltiin biraas gurgurtaa kana wal sima",
+    "saleLink": "{name}: gurgurtaa {date} irratti liqaa {amount}",
+    "nothingApplied": "Wanti asii kamuu ofumaan akka kaffalametti hin galmaa'u. Erga mirkaneessitanii booda fuula maamilaa irratti kaffaltii galmeessaa.",
+    "link": "Kaffaltii seenan"
   }
 }

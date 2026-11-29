@@ -9,6 +9,8 @@
 
 ## M-after: Tier 2 and 3
 
+- [x] Incoming payments review list: Telebirr, CBE Birr and bank payments seen by the shop phone, each shown with the open credit sale it fits (exact / several / none)
+- [ ] Confirm a matched incoming payment in one tap (and undo)
 - [ ] Weekly balance SMS: SQL generator that writes notifications rows (one scheduled query)
 - [x] Simple stock: item qty in/out screens on core tables (RPC path)
 - [x] Daily cash report screen

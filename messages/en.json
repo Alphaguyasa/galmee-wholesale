@@ -336,5 +336,20 @@
     "intro": "Sales, repayments and who owes, for today, this week, this Ethiopian month or any days you pick.",
     "ageingNow": "Owed as of now; the period does not change it.",
     "link": "Reports by week and month"
+  },
+  "Incoming": {
+    "title": "Incoming payments",
+    "intro": "Telebirr, CBE Birr and bank payments your shop phone saw, and which credit sale each one fits.",
+    "notAllowed": "Only the owner or a manager can see incoming payments.",
+    "empty": "No incoming payments waiting.",
+    "summary": "{exact, plural, =0 {No exact matches} =1 {1 exact match} other {# exact matches}} · {review, plural, =0 {nothing to check} =1 {1 to check} other {# to check}}",
+    "unknownSender": "Unknown sender",
+    "state_exact": "Fits one sale exactly",
+    "state_ambiguous": "{count, plural, other {Fits # sales: check which}}",
+    "state_no_candidate": "No open sale for this amount",
+    "state_contested": "Another payment fits the same sale",
+    "saleLink": "{name}: {amount} owed on the sale of {date}",
+    "nothingApplied": "Nothing here is marked paid by itself. Record the repayment on the customer's page after you check it.",
+    "link": "Incoming payments"
   }
 }

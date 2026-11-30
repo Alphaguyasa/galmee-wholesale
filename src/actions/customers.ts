@@ -1,6 +1,7 @@
 "use server";
 
-import { addCustomer } from "@/server/dal/customers";
+import { MAX_IMPORT_CHARS, planImport } from "@/lib/customer-import";
+import { addCustomer, addCustomers, listCustomerPhones } from "@/server/dal/customers";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { customerSchema, formToObject } from "@/server/validation";
 import type { FormState } from "./auth";
@@ -20,4 +21,22 @@ export async function createCustomer(_prev: FormState, formData: FormData): Prom
   const created = await addCustomer(parsed.data);
   if (!created) return { error: "errorSave" };
   return redirectTo(`/customers/${created.id}`);
+}
+
+export type ImportState = { error?: string; added?: number; skipped?: number } | undefined;
+
+/** Adds the customers of a CSV file. The file is read again here; nothing from the browser preview is trusted. */
+export async function importCustomers(_prev: ImportState, formData: FormData): Promise<ImportState> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { error: "errorRole" };
+
+  const csv = formData.get("csv");
+  if (typeof csv !== "string" || csv.trim() === "") return { error: "errorEmpty" };
+  if (csv.length > MAX_IMPORT_CHARS) return { error: "errorTooBig" };
+
+  const plan = planImport(csv, await listCustomerPhones());
+  if (plan.rows.length === 0) return { error: "errorNothing" };
+  const added = await addCustomers(plan.rows);
+  if (added === null) return { error: "errorSave" };
+  return { added, skipped: plan.problems.length };
 }

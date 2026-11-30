@@ -108,6 +108,29 @@ export async function addCustomer(input: {
   return error ? null : { id: data.id };
 }
 
+/** Every phone number already on a customer of the business (RLS limits it to the caller's business). */
+export async function listCustomerPhones(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").select("phone").not("phone", "is", null).limit(10_000);
+  if (error) throw new Error("customers_load_failed");
+  return data.flatMap((r) => (r.phone ? [r.phone] : []));
+}
+
+/** Adds many customers in one insert; all or nothing. Returns how many were added, or null on error. */
+export async function addCustomers(
+  rows: { name: string; phone: string | null; creditLimit: number | null }[],
+): Promise<number | null> {
+  if (rows.length === 0) return 0;
+  const supabase = await createClient();
+  const { error, count } = await supabase
+    .from("customers")
+    .insert(
+      rows.map((r) => ({ name: r.name, phone: r.phone, credit_limit: r.creditLimit })),
+      { count: "exact" },
+    );
+  return error ? null : (count ?? rows.length);
+}
+
 /** Customers with unpaid debt older than 30 days first. */
 export async function listAgeing(): Promise<AgeingRowDTO[]> {
   const supabase = await createClient();

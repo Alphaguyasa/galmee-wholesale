@@ -22,6 +22,7 @@
 - [ ] Excel import customers + opening balances (export everything: done)
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
 - [x] Broken and due-today promises as their own list on the Overdue screen
+- [x] Collection round on the Overdue screen: promises due today on top, broken promises flagged, then the oldest debts; shops that promised a later day listed after
 
 ## M0: Foundation (shared pattern for all Galmee products)
 

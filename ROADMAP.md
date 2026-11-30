@@ -19,7 +19,8 @@
 - [ ] Retail/wholesale dual price on item + per-customer flag
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
 - [ ] Staff invite + per-staff collections view
-- [ ] Excel import customers + opening balances (export everything: done)
+- [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
+- [ ] Opening balances for imported customers (export everything: done)
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
 - [x] Broken and due-today promises as their own list on the Overdue screen
 - [x] Collection round on the Overdue screen: promises due today on top, broken promises flagged, then the oldest debts; shops that promised a later day listed after

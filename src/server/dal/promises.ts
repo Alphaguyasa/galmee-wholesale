@@ -99,17 +99,16 @@ export async function logPromise(input: {
   return { ok: false, error: "errorSave" };
 }
 
-/** Open promises that need a call today: broken ones (latest date first) then the ones due today. */
-export async function getPromisesToChase(limit = 50): Promise<PromiseDTO[]> {
+/** Every open promise of the business (one per shop at most), for today's collection round. */
+export async function getOpenPromises(limit = 300): Promise<PromiseDTO[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("wh_promise_status")
     .select(COLUMNS)
     .eq("status", "open")
-    .in("state", ["broken", "due_today"])
+    .in("state", ["broken", "due_today", "waiting"])
     .order("promised_on", { ascending: true })
     .limit(limit);
   if (error) throw new Error("promises_load_failed");
-  const rows = toDTO(data);
-  return [...rows.filter((r) => r.state === "broken"), ...rows.filter((r) => r.state === "due_today")];
+  return toDTO(data);
 }

@@ -131,7 +131,11 @@
     "bucket31": "Guyyaa 31–60",
     "bucket60": "Guyyaa 60 ol",
     "oldest": "{days, plural, =0 {Kan durii: harʼa} other {Kan durii: guyyaa #}}",
-    "empty": "Amma namni liqaa qabu hin jiru."
+    "empty": "Amma namni liqaa qabu hin jiru.",
+    "roundHeading": "Marsaa har'aa: suuqii {count}",
+    "roundHint": "Jalqaba warra har'a kaffaluuf waadaa galan, itti aansee warra waadaa cabsan, booda liqaa durii.",
+    "laterHeading": "Suuqii guyyaa biraaf waadaa galan: {count}",
+    "promisedFor": "Guyyaa waadaa: {date}"
   },
   "Items": {
     "title": "Meeshaalee kuusaa keessa jiran",
@@ -328,8 +332,7 @@
     "errorPromiseDate": "Har'aa hanga guyyaa 90tti guyyaa filadhu.",
     "errorPromiseAmount": "Hanga zeeroo ol fi kan irra jiru hin caalle galchi.",
     "errorNothingOwed": "Suuqiin kun idaa hin qabu; waadaan barbaachisu hin jiru.",
-    "errorSave": "Galmeessuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'ii yaali.",
-    "chaseHeading": "Waadaa har'a hordofamu: {count}"
+    "errorSave": "Galmeessuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'ii yaali."
   },
   "Reports": {
     "title": "Gabaasa",

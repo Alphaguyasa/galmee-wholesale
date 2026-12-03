@@ -11,7 +11,7 @@ import { addisToday, isIsoDay, shiftIsoDay } from "@/lib/daily-cash";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
-import { getDailyCash } from "@/server/dal/reports";
+import { getDailyCash, getStaffCollections } from "@/server/dal/reports";
 import { getSession } from "@/server/dal/session";
 
 // Cash and Telebirr are always listed (the owner looks for them); the rest only when used that day.
@@ -24,7 +24,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, report, session] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, report, session, byStaff] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
@@ -33,6 +33,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
     getTranslations("Staff"),
     getDailyCash(day),
     getSession(),
+    getStaffCollections(day),
   ]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
@@ -146,6 +147,34 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
           </ListSheet>
         </section>
       )}
+
+      {canExport && byStaff.length > 0 ? (
+        <section aria-labelledby="by-staff" className="grid gap-2">
+          <h2 id="by-staff" className="font-semibold">
+            {t("byStaff")}
+          </h2>
+          <ListSheet>
+            {byStaff.map((row) => (
+              <ListRow
+                key={row.userId ?? "none"}
+                title={row.name ?? t("staffUnknown")}
+                className="items-center"
+                sub={
+                  <>
+                    <span className="num">
+                      {t("methodLine", { sales: formatBirr(row.counter, locale), repaid: formatBirr(row.repaid, locale) })}
+                    </span>
+                    <span className="num">
+                      {t("staffLine", { count: row.repaymentCount, cash: formatBirr(row.cash, locale) })}
+                    </span>
+                  </>
+                }
+                right={<span className="num font-bold text-money-in">{formatBirr(row.total, locale)}</span>}
+              />
+            ))}
+          </ListSheet>
+        </section>
+      ) : null}
 
       <Link href="/reports" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
         <BarChart3 className="size-4" aria-hidden />

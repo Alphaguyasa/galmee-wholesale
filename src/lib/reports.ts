@@ -6,6 +6,7 @@
  */
 
 import type { ReportClient, ReportDef, ReportRow } from "@/lib/galmee/report";
+import type { StaffCollectionRow } from "@/lib/staff-collections";
 
 export type Range = { from: string; to: string };
 type RunnerResult = { data: ReportRow[] | null; error: { message: string } | null };
@@ -104,11 +105,27 @@ export function ageingRow(r: {
   };
 }
 
+/**
+ * One member's takings over the period (see `collectionsByStaff`). `unknown` names the line
+ * for payments whose recorder is not (or no longer) a member here.
+ */
+export function staffRow(r: StaffCollectionRow, unknown: string): ReportRow {
+  return {
+    id: r.userId ?? "unknown",
+    name: r.name ?? unknown,
+    counter: r.counter,
+    repaid: r.repaid,
+    repayment_count: r.repaymentCount,
+    cash: r.cash,
+    total: r.total,
+  };
+}
+
 const L = (en: string, am: string, om: string) => ({ en, am, om });
 const DATE = { key: "created_at", label: L("Date", "ቀን", "Guyyaa"), eth_date: true } as const;
 const CUSTOMER = { key: "customer", label: L("Shop", "ሱቅ", "Suuqii") } as const;
 
-export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing" } as const;
+export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff" } as const;
 
 export const WHOLESALE_REPORTS: ReportDef[] = [
   {
@@ -164,6 +181,25 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
       { key: "days_31_60", label: L("31-60 days", "31-60 ቀን", "Guyyaa 31-60"), money: true },
       { key: "days_over_60", label: L("Over 60", "ከ60 በላይ", "60 ol"), money: true },
       { key: "oldest_days", label: L("Oldest (days)", "የቆየው (ቀን)", "Kan durii (guyyaa)") },
+    ],
+  },
+  {
+    key: "staff",
+    title: L("Taken in, by staff", "በሠራተኛ የተሰበሰበ", "Hojjetaan kan walitti qabame"),
+    source: { view: SOURCES.staff },
+    tiles: [
+      { key: "total", label: L("Taken in", "የገባ ገንዘብ", "Maallaqa gale"), agg: "sum", col: "total", money: true },
+      { key: "cash", label: L("Cash in hand", "በእጅ ያለ ጥሬ ገንዘብ", "Maallaqa harkaa"), agg: "sum", col: "cash", money: true },
+      { key: "repaid", label: L("Paid back", "የተመለሰ ዱቤ", "Liqaa deebi'e"), agg: "sum", col: "repaid", money: true },
+      { key: "count", label: L("People", "ሰዎች", "Namoota"), agg: "count" },
+    ],
+    columns: [
+      { key: "name", label: L("Taken in by", "የተቀበለው", "Kan fudhate") },
+      { key: "counter", label: L("At the counter", "በሽያጭ ጊዜ", "Yeroo gurgurtaa"), money: true },
+      { key: "repaid", label: L("Paid back", "የተመለሰ ዱቤ", "Liqaa deebi'e"), money: true },
+      { key: "repayment_count", label: L("Repayments", "ክፍያዎች", "Kaffaltii") },
+      { key: "cash", label: L("Cash in hand", "በእጅ ያለ ጥሬ ገንዘብ", "Maallaqa harkaa"), money: true },
+      { key: "total", label: L("Total", "ጠቅላላ", "Waliigala"), money: true },
     ],
   },
 ];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addisDayBounds, collectionsByStaff, type CollectionPayment } from "./staff-collections";
+import { addisDayBounds, collectionsByStaff, readAllPages, type CollectionPayment } from "./staff-collections";
 
 const A = "11111111-1111-4111-8111-111111111111";
 const B = "22222222-2222-4222-8222-222222222222";
@@ -56,5 +56,41 @@ describe("collectionsByStaff", () => {
 describe("addisDayBounds", () => {
   it("is midnight to midnight in Addis Ababa", () => {
     expect(addisDayBounds("2026-12-03")).toEqual({ from: "2026-12-02T21:00:00.000Z", to: "2026-12-03T21:00:00.000Z" });
+  });
+});
+
+describe("readAllPages", () => {
+  const source = (n: number) => Array.from({ length: n }, (_, i) => i);
+  const pager = (rows: number[], calls: Array<[number, number]>) => async (from: number, to: number) => {
+    calls.push([from, to]);
+    return { data: rows.slice(from, to + 1), error: null };
+  };
+
+  it("reads every page until a short one", async () => {
+    const calls: Array<[number, number]> = [];
+    const res = await readAllPages(pager(source(7), calls), 3, 100);
+    expect(res).toEqual({ data: source(7), error: null });
+    expect(calls).toEqual([
+      [0, 2],
+      [3, 5],
+      [6, 8],
+    ]);
+  });
+
+  it("asks once more when the last page is exactly full", async () => {
+    const calls: Array<[number, number]> = [];
+    const res = await readAllPages(pager(source(6), calls), 3, 100);
+    expect(res.data).toHaveLength(6);
+    expect(calls).toHaveLength(3);
+  });
+
+  it("refuses rather than adding up part of the period", async () => {
+    const res = await readAllPages(pager(source(50), []), 10, 25);
+    expect(res).toEqual({ data: null, error: { message: "too_many_rows" } });
+  });
+
+  it("passes a query error through", async () => {
+    const res = await readAllPages(async () => ({ data: null, error: { message: "boom" } }), 10, 25);
+    expect(res).toEqual({ data: null, error: { message: "boom" } });
   });
 });

@@ -65,3 +65,25 @@ export function addisDayBounds(day: string): { from: string; to: string } {
   const to = new Date(from.getTime() + 24 * 3600 * 1000);
   return { from: from.toISOString(), to: to.toISOString() };
 }
+
+export type PageResult<T> = { data: T[] | null; error: { message: string } | null };
+
+/**
+ * Reads a query page by page (`fetchPage(from, to)`, both inclusive, as PostgREST `range`)
+ * until a short page. Stops with `too_many_rows` past `maxRows`, so a long period never
+ * adds up only part of the money.
+ */
+export async function readAllPages<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<PageResult<T>>,
+  pageSize: number,
+  maxRows: number,
+): Promise<PageResult<T>> {
+  const all: T[] = [];
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await fetchPage(from, from + pageSize - 1);
+    if (error || !data) return { data: null, error: error ?? { message: "no_data" } };
+    all.push(...data);
+    if (all.length > maxRows) return { data: null, error: { message: "too_many_rows" } };
+    if (data.length < pageSize) return { data: all, error: null };
+  }
+}

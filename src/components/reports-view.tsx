@@ -6,26 +6,31 @@ import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
 import { SummaryPrintButton } from "@/components/galmee/summary-print-button";
 import { createReportFetcher, ROW_CAP } from "@/lib/galmee/report";
-import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, WHOLESALE_REPORTS, type SourceRunner } from "@/lib/reports";
+import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, staffRow, WHOLESALE_REPORTS, type SourceRunner } from "@/lib/reports";
+import { collectionsByStaff, readAllPages, type CollectionPayment } from "@/lib/staff-collections";
 import { createClient } from "@/lib/supabase/client";
 
 const fail = (message: string) => ({ data: null, error: { message } });
+const PAGE = 1000;
 
 /**
- * The reports screen: credit sales, repayments and the ageing snapshot over the Galmee
- * period picker. Rows come straight from Supabase with the user's session (RLS keeps them
- * to this business); offline, the last loaded copy shows with a "saved copy" badge.
+ * The reports screen: credit sales, repayments, the ageing snapshot and money taken in per
+ * staff member over the Galmee period picker. Rows come straight from Supabase with the
+ * user's session (RLS keeps them to this business); offline, the last loaded copy shows
+ * with a "saved copy" badge. `onlyUserId` (staff) limits the staff report to their own line.
  */
 export function ReportsView({
   lang,
   today,
   canExport,
   tenantName,
+  onlyUserId,
 }: {
   lang: string;
   today: string;
   canExport: boolean;
   tenantName: string;
+  onlyUserId: string | null;
 }) {
   const t = useTranslations("Reports");
   const tc = useTranslations("Cash");
@@ -67,9 +72,35 @@ export function ReportsView({
           .limit(Math.min(limit, ROW_CAP + 1));
         return error ? fail(error.message) : { data: data.map(ageingRow), error: null };
       },
+      // Payments grouped by who recorded them (same split as the daily cash screen). Every
+      // payment in the period is read, so no one's total is cut short.
+      [SOURCES.staff]: async (range) => {
+        if (!range) return fail("range_required");
+        const res = await readAllPages<CollectionPayment>(
+          async (from, to) => {
+            let query = supabase
+              .from("payments")
+              .select("id, user_id, amount, method, ref_table, customer_id")
+              .gte("created_at", range.from)
+              .lt("created_at", range.to);
+            if (onlyUserId) query = query.eq("user_id", onlyUserId);
+            const { data, error } = await query.order("id").range(from, to);
+            if (error) return fail(error.message);
+            const rows = data.map((p) => ({ userId: p.user_id, amount: Number(p.amount), method: p.method, refTable: p.ref_table, customerId: p.customer_id }));
+            return { data: rows, error: null };
+          },
+          PAGE,
+          ROW_CAP * 5,
+        );
+        if (!res.data) return fail(res.error?.message ?? "staff_report_failed");
+        const { data: people, error } = await supabase.from("profiles").select("user_id, full_name");
+        if (error) return fail(error.message);
+        const names = new Map(people.map((p) => [p.user_id, p.full_name]));
+        return { data: collectionsByStaff(res.data, names).map((r) => staffRow(r, tc("staffUnknown"))), error: null };
+      },
     };
     return createReportFetcher(runnerClient(runners));
-  }, [tc]);
+  }, [tc, onlyUserId]);
 
   return (
     <ReportScreen

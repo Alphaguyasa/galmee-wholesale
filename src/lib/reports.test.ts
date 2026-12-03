@@ -5,7 +5,8 @@ import { ReportBody } from "@/components/galmee/report-screen";
 import { createReportFetcher, tileValue } from "@/lib/galmee/report";
 import { reportCsv } from "@/lib/galmee/report-csv";
 import { resolveChoice } from "@/lib/galmee/period-picker";
-import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, WHOLESALE_REPORTS, type Range } from "./reports";
+import { collectionsByStaff } from "./staff-collections";
+import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
 
 const def = (key: string) => WHOLESALE_REPORTS.find((d) => d.key === key)!;
 
@@ -96,6 +97,32 @@ describe("wholesale reports", () => {
     const [header, first] = csv.text.slice(1).split("\r\n");
     expect(header.split(",")).toEqual(["ቀን", "ቀን (ዓ.ም.)", "ሱቅ", "ጠቅላላ", "የተከፈለ", "ዱቤ"]);
     expect(first.split(",").slice(-4)).toEqual(["A", "1000", "0", "1000"]);
+  });
+
+  it("staff report: one line per member, unknown recorder named, tiles add up", () => {
+    const rows = collectionsByStaff(
+      [
+        { userId: "u1", amount: 300, method: "cash", refTable: "sales", customerId: null },
+        { userId: "u1", amount: 200, method: "telebirr", refTable: null, customerId: "c1" },
+        { userId: null, amount: 50, method: "cash", refTable: null, customerId: "c2" },
+      ],
+      new Map([["u1", "Abebe"]]),
+    ).map((r) => staffRow(r, "Unknown"));
+    expect(rows).toEqual([
+      { id: "u1", name: "Abebe", counter: 300, repaid: 200, repayment_count: 1, cash: 300, total: 500 },
+      { id: "unknown", name: "Unknown", counter: 0, repaid: 50, repayment_count: 1, cash: 50, total: 50 },
+    ]);
+    const t = Object.fromEntries(def("staff").tiles.map((x) => [x.key, tileValue(x, rows)]));
+    expect(t).toEqual({ total: 550, cash: 350, repaid: 250, count: 2 });
+    const html = renderToStaticMarkup(
+      createElement(ReportBody, {
+        def: def("staff"),
+        lang: "en",
+        period: resolveChoice({ kind: "today" }, "2026-11-26", "en"),
+        load: { state: "ready", rows, tooMany: false, stale: false, fetchedAt: 0 },
+      }),
+    );
+    for (const h of ["Taken in by", "At the counter", "Paid back", "Cash in hand", "Abebe", "550.00 ETB"]) expect(html).toContain(h);
   });
 
   it("every report has a title, tiles and columns in all three languages", () => {

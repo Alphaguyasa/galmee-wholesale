@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditSaleSchema, stockOutSchema } from "./validation";
+import { creditSaleSchema, joinNext, stockOutSchema } from "./validation";
 
 const base = {
   customer: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890",
@@ -49,5 +49,16 @@ describe("stockOutSchema", () => {
     expect(stockOutSchema.safeParse({ item, qty: "1.0001", reason: "damaged" }).success).toBe(false);
     expect(stockOutSchema.safeParse({ item, qty: "1", reason: "gift" }).success).toBe(false);
     expect(stockOutSchema.safeParse({ item: "x", qty: "1", reason: "count" }).success).toBe(false);
+  });
+});
+
+describe("joinNext", () => {
+  it("keeps an invite link", () => {
+    expect(joinNext("/join/K7Q2MX")).toBe("/join/K7Q2MX");
+  });
+  it("refuses anything else", () => {
+    for (const v of [null, undefined, 5, "", "/customers", "/join", "/join/", "/join/k7q2mx", "/join/K7Q2M", "/join/K7Q2MXX", "/join/K7Q2M1", "//evil.example/join/K7Q2MX", "https://evil.example/join/K7Q2MX", "/join/K7Q2MX/../../x", "/join/K7Q2MX?x=1"]) {
+      expect(joinNext(v)).toBeNull();
+    }
   });
 });

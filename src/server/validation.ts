@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { INVITE_CODE } from "@/lib/galmee/staff";
 
 export const MIN_PASSWORD = 10;
 
@@ -56,6 +57,16 @@ export const promiseSchema = z.object({
     .max(200)
     .transform((v) => v || null),
 });
+
+/**
+ * Where to go after signing in or up. Only an invite link (/join/<code>) is
+ * accepted, so the parameter can never send someone to another site or page.
+ */
+export function joinNext(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const m = /^\/join\/([^/?#]+)$/.exec(value);
+  return m && INVITE_CODE.test(m[1]) ? value : null;
+}
 
 export function formToObject(formData: FormData, keys: readonly string[]) {
   return Object.fromEntries(keys.map((k) => [k, formData.get(k) ?? ""]));

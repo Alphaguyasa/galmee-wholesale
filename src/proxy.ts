@@ -8,7 +8,12 @@ import { refreshSession } from "@/lib/supabase/proxy";
 const handleI18nRouting = createIntlMiddleware(routing);
 
 // Paths (after the locale) a logged-out visitor may open.
-const PUBLIC_PATHS = ["", "/login", "/signup"];
+const PUBLIC_PATHS = ["", "/login", "/signup", "/join"];
+
+/** /join/<code> is public too: a new staffer opens the invite link before signing in. */
+function isPublic(inner: string): boolean {
+  return PUBLIC_PATHS.includes(inner) || /^\/join\/[^/]+$/.test(inner);
+}
 
 /**
  * Sets a per-request CSP nonce, refreshes the session cookie, redirects logged-out
@@ -29,7 +34,7 @@ export default async function proxy(request: NextRequest) {
   const isLocalized = hasLocale(routing.locales, first);
 
   let response: NextResponse;
-  if (isLocalized && !isLoggedIn && !PUBLIC_PATHS.includes(inner)) {
+  if (isLocalized && !isLoggedIn && !isPublic(inner)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${first}/login`;
     url.search = "";

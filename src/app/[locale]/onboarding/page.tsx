@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { logout } from "@/actions/auth";
 import { createShop } from "@/actions/onboarding";
 import { AuthForm } from "@/components/auth-form";
@@ -34,6 +35,12 @@ export default async function OnboardingPage() {
           ]}
         />
       </section>
+      <Link
+        href="/join"
+        className="inline-flex min-h-12 items-center justify-center rounded-md border border-border px-4 text-center font-semibold"
+      >
+        {t("haveCode")}
+      </Link>
       <form action={logout}>
         <Button variant="ghost" className="w-full">
           {tAuth("logout")}

@@ -281,7 +281,8 @@
     },
     "byStaff": "Taken in by",
     "staffUnknown": "Unknown (left the shop or not recorded)",
-    "staffLine": "{count, plural, =0 {No repayments} =1 {1 repayment} other {# repayments}} · cash in hand {cash}"
+    "staffLine": "{count, plural, =0 {No repayments} =1 {1 repayment} other {# repayments}} · cash in hand {cash}",
+    "byMe": "What you took in"
   },
   "Export": {
     "title": "Download your records",

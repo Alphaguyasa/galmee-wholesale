@@ -281,7 +281,8 @@
     },
     "byStaff": "Kan fudhate",
     "staffUnknown": "Nama asitti hin galmeeffamne",
-    "staffLine": "{count, plural, =0 {Kaffaltiin hin jiru} =1 {Kaffaltii 1} other {Kaffaltii #}} · maallaqa harkaa {cash}"
+    "staffLine": "{count, plural, =0 {Kaffaltiin hin jiru} =1 {Kaffaltii 1} other {Kaffaltii #}} · maallaqa harkaa {cash}",
+    "byMe": "Kan ati fudhatte"
   },
   "Export": {
     "title": "Galmee kee buusi",

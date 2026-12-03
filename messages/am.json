@@ -281,7 +281,8 @@
     },
     "byStaff": "የተቀበለው ሰው",
     "staffUnknown": "በዚህ ያልተመዘገበ ሰው",
-    "staffLine": "{count, plural, =0 {ምንም ክፍያ የለም} =1 {1 ክፍያ} other {# ክፍያዎች}} · በእጅ ያለ ጥሬ ገንዘብ {cash}"
+    "staffLine": "{count, plural, =0 {ምንም ክፍያ የለም} =1 {1 ክፍያ} other {# ክፍያዎች}} · በእጅ ያለ ጥሬ ገንዘብ {cash}",
+    "byMe": "እርስዎ የተቀበሉት"
   },
   "Export": {
     "title": "መዝገብዎን ያውርዱ",

@@ -148,10 +148,10 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         </section>
       )}
 
-      {canExport && byStaff.length > 0 ? (
+      {byStaff.length > 0 ? (
         <section aria-labelledby="by-staff" className="grid gap-2">
           <h2 id="by-staff" className="font-semibold">
-            {t("byStaff")}
+            {canExport ? t("byStaff") : t("byMe")}
           </h2>
           <ListSheet>
             {byStaff.map((row) => (

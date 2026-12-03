@@ -74,7 +74,7 @@
 ## M5: Client ready
 
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
-- [ ] Data import from Excel/CSV
+- [x] Data import from Excel/CSV (customers; items with prices and opening stock)
 - [x] Export all tenant data to Excel (CSV for Excel: customers, credit book, payments, sales, items)
 - [ ] Error monitoring hook (Sentry, DSN via env)
 - [x] README: setup, env vars, deploy steps

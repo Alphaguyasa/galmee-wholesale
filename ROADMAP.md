@@ -18,7 +18,7 @@
 - [x] Sync status indicator
 - [ ] Retail/wholesale dual price on item + per-customer flag
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
-- [ ] Staff invite + per-staff collections view
+- [x] Staff invite + per-staff collections view
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
@@ -34,7 +34,7 @@
 - [x] next-intl with `am`, `om`, `en`; language switcher; Ethiopic-friendly font (Noto Sans Ethiopic)
 - [x] Ethiopian calendar date display helper + tests
 - [x] App shell: bottom navigation on mobile, sidebar on desktop, tenant name and logo
-- [ ] Staff management (owner only): invite staff, set role
+- [x] Staff management (owner only): invite staff, set role
 - [x] Generated Supabase TypeScript types committed
 
 ## M1: Core screens

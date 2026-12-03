@@ -19,6 +19,7 @@
 - [ ] Retail/wholesale dual price on item + per-customer flag
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
 - [x] Staff invite + per-staff collections view
+- [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments

@@ -59,7 +59,8 @@
     "submit": "Suuqii uumi",
     "errorPhone": "Lakkoofsi bilbilaa sirrii miti. 09… ykn +2519… fayyadamaa.",
     "errorRequired": "Bakkeewwan hunda guutaa.",
-    "error": "Suuqiin hin uumamne. Irra deebiʼaa yaalaa."
+    "error": "Suuqiin hin uumamne. Irra deebiʼaa yaalaa.",
+    "haveCode": "Akka hojjetaatti suuqii makamtuu? Koodii affeerraa galchi"
   },
   "Nav": {
     "menu": "Baafata guddaa",
@@ -403,5 +404,8 @@
     "errorTooBig": "Faayiliin kun baay'ee guddaa dha. Faayilii hanga suuqii 500 qabanitti qoodi.",
     "errorNothing": "Faayilii kana keessaa suuqiin galfamuu danda'u hin jiru.",
     "errorSave": "Galmeessuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'ii yaali."
+  },
+  "Staff": {
+    "link": "Hojjettootaa fi affeerraa"
   }
 }

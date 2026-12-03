@@ -59,7 +59,8 @@
     "submit": "Create shop",
     "errorPhone": "That phone number is not valid. Use 09… or +2519…",
     "errorRequired": "Fill in all the fields.",
-    "error": "The shop could not be created. Try again."
+    "error": "The shop could not be created. Try again.",
+    "haveCode": "Joining a shop as staff? Enter your invite code"
   },
   "Nav": {
     "menu": "Main menu",
@@ -403,5 +404,8 @@
     "errorTooBig": "This file is too big. Split it into files of up to 500 shops.",
     "errorNothing": "No shop in this file can be added.",
     "errorSave": "Could not save. Check your connection and try again."
+  },
+  "Staff": {
+    "link": "Staff and invites"
   }
 }

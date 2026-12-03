@@ -2,7 +2,9 @@
 
 import { getLocale } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
-import { addItem, getItem, receiveStock, stockOut } from "@/server/dal/items";
+import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
+import { planItemImport } from "@/lib/item-import";
+import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } from "@/server/dal/items";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { formToObject, itemSchema, receiveStockSchema, stockOutSchema } from "@/server/validation";
 import type { FormState } from "./auth";
@@ -62,4 +64,22 @@ export async function createItem(_prev: FormState, formData: FormData): Promise<
   const created = await addItem(parsed.data);
   if (!created) return { error: "errorSave" };
   return redirectTo(`/items/${created.id}/receive`);
+}
+
+export type ItemImportState = { error?: string; added?: number; skipped?: number; stockFailed?: number } | undefined;
+
+/** Adds the items of a CSV file. The file is read again here; nothing from the browser preview is trusted. */
+export async function importItems(_prev: ItemImportState, formData: FormData): Promise<ItemImportState> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { error: "errorRole" };
+
+  const csv = formData.get("csv");
+  if (typeof csv !== "string" || csv.trim() === "") return { error: "errorEmpty" };
+  if (csv.length > MAX_IMPORT_CHARS) return { error: "errorTooBig" };
+
+  const plan = planItemImport(csv, await listItemNames());
+  if (plan.rows.length === 0) return { error: "errorNothing" };
+  const result = await addItems(plan.rows);
+  if (!result) return { error: "errorSave" };
+  return { added: result.added, skipped: plan.problems.length, stockFailed: result.stockFailed };
 }

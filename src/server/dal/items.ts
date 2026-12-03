@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { itemKey, type ItemImportRow } from "@/lib/item-import";
 
 export type ItemRowDTO = {
   id: string;
@@ -128,4 +129,47 @@ export async function addItem(input: {
     .select("id")
     .single();
   return error ? null : { id: data.id };
+}
+
+/** Every item's English name (the import's duplicate check). */
+export async function listItemNames(): Promise<string[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("items").select("name_en").limit(10_000);
+  if (error) throw new Error("items_load_failed");
+  return data.map((r) => r.name_en);
+}
+
+/**
+ * Adds many items in one insert (all or nothing), then books each opening quantity through the
+ * core `receive_stock` RPC, one by one. Returns null when the items could not be added; otherwise
+ * how many were added and how many opening quantities did not go in (those items exist with 0).
+ */
+export async function addItems(rows: ItemImportRow[]): Promise<{ added: number; stockFailed: number } | null> {
+  if (rows.length === 0) return { added: 0, stockFailed: 0 };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("items")
+    .insert(
+      rows.map((r) => ({
+        name_en: r.nameEn,
+        name_am: r.nameAm,
+        name_om: r.nameOm,
+        unit: r.unit,
+        price: r.price,
+        cost: r.cost,
+        reorder_level: r.reorderLevel,
+      })),
+    )
+    .select("id, name_en");
+  if (error) return null;
+
+  const idByName = new Map(data.map((d) => [itemKey(d.name_en), d.id]));
+  let stockFailed = 0;
+  for (const r of rows) {
+    if (r.qty <= 0) continue;
+    const id = idByName.get(itemKey(r.nameEn));
+    const res = id ? await receiveStock({ item: id, qty: r.qty, cost: r.cost, batch: undefined }) : { ok: false };
+    if (!res.ok) stockFailed += 1;
+  }
+  return { added: data.length, stockFailed };
 }

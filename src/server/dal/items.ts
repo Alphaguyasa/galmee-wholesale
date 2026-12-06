@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { itemKey, type ItemImportRow } from "@/lib/item-import";
+import { getWholesalePrices } from "@/server/dal/wholesale-prices";
 
 export type ItemRowDTO = {
   id: string;
@@ -10,6 +11,8 @@ export type ItemRowDTO = {
   cost: number;
   onHand: number;
   reorderLevel: number;
+  /** Price for wholesale buyers, or null when the item has none. */
+  wholesalePrice: number | null;
 };
 
 type Locale = "am" | "om" | "en";
@@ -44,6 +47,7 @@ export async function listItems(query: string, locale: Locale): Promise<ItemRowD
     );
   if (stockError) throw new Error("stock_load_failed");
   const onHand = new Map(stock.map((s) => [s.item_id, s.qty_on_hand ?? 0]));
+  const wholesale = await getWholesalePrices(items.map((i) => i.id));
 
   return items
     .map((row) => ({
@@ -54,6 +58,7 @@ export async function listItems(query: string, locale: Locale): Promise<ItemRowD
       cost: row.cost,
       onHand: onHand.get(row.id) ?? 0,
       reorderLevel: row.reorder_level,
+      wholesalePrice: wholesale.get(row.id) ?? null,
     }))
     .sort((a, b) => Number(b.onHand <= b.reorderLevel) - Number(a.onHand <= a.reorderLevel));
 }
@@ -67,7 +72,10 @@ export async function getItem(id: string, locale: Locale): Promise<ItemRowDTO | 
     .maybeSingle();
   if (error) throw new Error("item_load_failed");
   if (!data) return null;
-  const { data: stock } = await supabase.from("item_stock").select("qty_on_hand").eq("item_id", id).maybeSingle();
+  const [{ data: stock }, wholesale] = await Promise.all([
+    supabase.from("item_stock").select("qty_on_hand").eq("item_id", id).maybeSingle(),
+    getWholesalePrices([id]),
+  ]);
   return {
     id: data.id,
     name: pickName(data, locale),
@@ -76,6 +84,7 @@ export async function getItem(id: string, locale: Locale): Promise<ItemRowDTO | 
     cost: data.cost,
     onHand: stock?.qty_on_hand ?? 0,
     reorderLevel: data.reorder_level,
+    wholesalePrice: wholesale.get(id) ?? null,
   };
 }
 

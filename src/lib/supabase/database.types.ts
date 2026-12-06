@@ -2020,6 +2020,30 @@ export type Database = {
         }
         Relationships: []
       }
+      wh_item_prices: {
+        Row: {
+          item_id: string
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+          wholesale_price: number
+        }
+        Insert: {
+          item_id: string
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          wholesale_price: number
+        }
+        Update: {
+          item_id?: string
+          tenant_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          wholesale_price?: number
+        }
+        Relationships: []
+      }
       wh_payment_promises: {
         Row: {
           amount: number | null
@@ -2080,6 +2104,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      wh_wholesale_customers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          tenant_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          tenant_id?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
       }
     }
     Views: {
@@ -2789,6 +2834,10 @@ export type Database = {
           sales_count: number
           sales_total: number
         }[]
+      }
+      wh_price_for: {
+        Args: { p_customer: string; p_item: string }
+        Returns: number
       }
       wh_record_credit_sale: {
         Args: {

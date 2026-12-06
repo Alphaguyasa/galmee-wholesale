@@ -16,7 +16,8 @@
 - [x] Daily cash report screen
 - [x] Offline queue for the credit sale + repayment with client_ref
 - [x] Sync status indicator
-- [ ] Retail/wholesale dual price on item + per-customer flag
+- [x] Retail/wholesale dual price on item + per-customer flag: wholesale price on each item, wholesale buyers marked on the customer page, credit sales to them use the wholesale price (owner and manager)
+- [ ] Staff can sell at the wholesale price too (waits for a shared rule that lets the sale accept app prices)
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
 - [x] Staff invite + per-staff collections view
 - [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line

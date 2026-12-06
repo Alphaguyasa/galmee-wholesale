@@ -9,6 +9,10 @@ import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { getCustomer, getStatement } from "@/server/dal/customers";
 import { getCustomerPromises, type PromiseDTO } from "@/server/dal/promises";
+import { getSession } from "@/server/dal/session";
+import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
+import { WholesaleBuyerToggle } from "@/components/wholesale-buyer-toggle";
+import { canSetWholesale } from "@/lib/wholesale-price";
 import { uuidParam } from "@/server/validation";
 
 export default async function CustomerPage({ params }: PageProps<"/[locale]/customers/[id]">) {
@@ -17,7 +21,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/cust
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tr, tp, customer, statement, promises] = await Promise.all([
+  const [t, ts, tr, tp, customer, statement, promises, session, wholesaleBuyer] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Receipt"),
@@ -25,6 +29,8 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/cust
     getCustomer(id),
     getStatement(id),
     getCustomerPromises(id),
+    getSession(),
+    isWholesaleCustomer(id),
   ]);
   if (!customer) notFound();
 
@@ -66,6 +72,13 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/cust
         <div className="flex items-baseline justify-between gap-3 px-4 py-3 md:px-2">
           <dt>{t("creditLimitLabel")}</dt>
           <dd className="money">{customer.creditLimit !== null ? formatBirr(customer.creditLimit, locale) : t("noLimit")}</dd>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-2">
+          <dt>{t("priceLabel")}</dt>
+          <dd className="flex flex-wrap items-center justify-end gap-3">
+            <span className={wholesaleBuyer ? "font-bold text-tarp" : undefined}>{wholesaleBuyer ? t("priceWholesale") : t("priceRetail")}</span>
+            {canSetWholesale(session.profile.role) ? <WholesaleBuyerToggle customerId={customer.id} on={wholesaleBuyer} /> : null}
+          </dd>
         </div>
       </dl>
 

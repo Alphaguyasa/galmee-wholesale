@@ -6,7 +6,9 @@ import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
 import { planItemImport } from "@/lib/item-import";
 import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } from "@/server/dal/items";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { formToObject, itemSchema, receiveStockSchema, stockOutSchema } from "@/server/validation";
+import { formToObject, itemSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
+import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
 
 export async function addStock(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -82,4 +84,20 @@ export async function importItems(_prev: ItemImportState, formData: FormData): P
   const result = await addItems(plan.rows);
   if (!result) return { error: "errorSave" };
   return { added: result.added, skipped: plan.problems.length, stockFailed: result.stockFailed };
+}
+
+export async function saveWholesalePrice(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!canSetWholesale(session.profile.role)) return { error: "errorWholesaleRole" };
+  const item = uuidParam.safeParse(formData.get("item"));
+  const raw = formData.get("wholesale");
+  if (!item.success || typeof raw !== "string") return { error: "errorSave" };
+  const parsed = parseWholesalePrice(raw);
+  if (!parsed.ok) return { error: "errorWholesalePrice" };
+
+  // Reading through RLS proves the item belongs to this shop before its price is written.
+  const found = await getItem(item.data, (await getLocale()) as AppLocale);
+  if (!found) return { error: "errorSave" };
+  if (!(await setItemWholesalePrice(found.id, parsed.price))) return { error: "errorSave" };
+  return redirectTo(`/items?priced=${found.id}`);
 }

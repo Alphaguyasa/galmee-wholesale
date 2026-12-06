@@ -18,12 +18,14 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const query = parsed.success ? parsed.data : "";
   const receivedId = uuidParam.safeParse(sp.received);
   const removedId = uuidParam.safeParse(sp.removed);
+  const pricedId = uuidParam.safeParse(sp.priced);
 
   const [t, items, session] = await Promise.all([getTranslations("Items"), listItems(query, locale), getSession()]);
   const canAdd = session.profile.role !== "staff";
   const low = items.filter((i) => i.onHand <= i.reorderLevel).length;
   const received = receivedId.success ? items.find((i) => i.id === receivedId.data) : undefined;
   const removed = removedId.success ? items.find((i) => i.id === removedId.data) : undefined;
+  const priced = pricedId.success ? items.find((i) => i.id === pricedId.data) : undefined;
 
   return (
     <div>
@@ -36,6 +38,13 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
       {received ? (
         <p role="status" className="mx-4 mt-4 rounded-md border border-tarp bg-card px-3 py-2 md:mx-0">
           {t("received", { name: received.name, qty: formatQty(received.onHand), unit: received.unit })}
+        </p>
+      ) : null}
+      {priced ? (
+        <p role="status" className="mx-4 mt-4 rounded-md border border-tarp bg-card px-3 py-2 md:mx-0">
+          {priced.wholesalePrice !== null
+            ? t("priced", { name: priced.name, price: formatBirr(priced.wholesalePrice, locale) })
+            : t("pricedCleared", { name: priced.name })}
         </p>
       ) : null}
       {removed ? (
@@ -67,6 +76,17 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
                     {isLow ? ` · ${t("low")}` : ""}
                   </span>
                   <span className="money truncate text-sm text-muted-foreground">{t("pricePer", { price: formatBirr(i.price, locale), unit: i.unit })}</span>
+                  {canAdd ? (
+                    <Link
+                      href={`/items/${i.id}/wholesale`}
+                      aria-label={t("wholesaleFor", { name: i.name })}
+                      className="money inline-flex min-h-8 w-fit items-center text-sm text-tarp underline underline-offset-4"
+                    >
+                      {i.wholesalePrice !== null ? t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) }) : t("wholesaleSet")}
+                    </Link>
+                  ) : i.wholesalePrice !== null ? (
+                    <span className="money truncate text-sm text-muted-foreground">{t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) })}</span>
+                  ) : null}
                 </div>
                 {canAdd ? (
                   <div className="flex gap-2">

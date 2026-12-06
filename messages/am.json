@@ -124,7 +124,14 @@
     "errorAmount": "መጠኑን ከ0 በላይ በቁጥር ያስገቡ፣ የክፍያ መንገዱንም ይምረጡ።",
     "errorTooMuch": "መጠኑ ደንበኛው ካለበት ዕዳ ይበልጣል። አረጋግጠው ያስገቡ።",
     "downloadStatement": "ሙሉ መግለጫውን ያውርዱ",
-    "repaymentQueued": "ኔትወርክ የለም፦ የ{amount} ክፍያ በዚህ ስልክ ተቀምጧል፤ ኢንተርኔት ሲመለስ ይላካል።"
+    "repaymentQueued": "ኔትወርክ የለም፦ የ{amount} ክፍያ በዚህ ስልክ ተቀምጧል፤ ኢንተርኔት ሲመለስ ይላካል።",
+    "priceLabel": "ዋጋ",
+    "priceWholesale": "የጅምላ ገዢ",
+    "priceRetail": "መደበኛ ዋጋ",
+    "wholesaleTurnOn": "የጅምላ ገዢ አድርግ",
+    "wholesaleTurnOff": "ወደ መደበኛ ዋጋ መልስ",
+    "errorWholesaleRole": "ይህን መቀየር የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
+    "errorWholesaleSave": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።"
   },
   "Overdue": {
     "title": "ዕዳ በቆይታ",
@@ -194,7 +201,19 @@
     "errorOutRole": "ክምችት ማስወጣት የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጁ ብቻ ናቸው።",
     "errorOutReason": "እቃው የሚወጣበትን ምክንያት ይምረጡ።",
     "errorOutTooMany": "ይህ ካለው ክምችት ይበልጣል።",
-    "errorOutSave": "ምንም አልወጣም። እንደገና ይሞክሩ።"
+    "errorOutSave": "ምንም አልወጣም። እንደገና ይሞክሩ።",
+    "priced": "{name}፦ የጅምላ ዋጋ {price}",
+    "pricedCleared": "{name}፦ አሁን የጅምላ ዋጋ የለውም፤ የጅምላ ገዢዎች መደበኛውን ዋጋ ይከፍላሉ",
+    "wholesaleFor": "የ{name} የጅምላ ዋጋ",
+    "wholesaleShort": "ጅምላ {price}",
+    "wholesaleSet": "የጅምላ ዋጋ ያስገቡ",
+    "wholesaleTitle": "የጅምላ ዋጋ፦ {name}",
+    "wholesaleOff": "ከመደበኛው ዋጋ {percent}% ያነሰ",
+    "wholesalePer": "የጅምላ ዋጋ በ{unit} (ብር)",
+    "wholesaleHint": "የጅምላ ገዢ የተባሉ ሱቆች ይህን ዋጋ ይከፍላሉ። ለማስወገድ ባዶ ይተዉት።",
+    "wholesaleSave": "የጅምላ ዋጋ አስቀምጥ",
+    "errorWholesaleRole": "ዋጋ ማስገባት የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
+    "errorWholesalePrice": "ዋጋውን በብር ያስገቡ፣ ለምሳሌ 1250 ወይም 1250.50።"
   },
   "Sales": {
     "title": "ለ{name} በዱቤ ስጥ",
@@ -228,7 +247,9 @@
     "errorItem": "አንዱ እቃ ከአሁን በኋላ የለም። ገጹን እንደገና ይጫኑ።",
     "errorSave": "ሽያጩ አልተቀመጠም። እንደገና ይሞክሩ።",
     "give": "በዱቤ ስጥ",
-    "saleQueued": "ኔትወርክ የለም፦ ሽያጩ በዚህ ስልክ ተቀምጧል፤ ኢንተርኔት ሲመለስ ይላካል ({amount} በዱቤ)። ከተላከ በኋላ ደረሰኙ ከሂሳብ መግለጫው ይከፈታል።"
+    "saleQueued": "ኔትወርክ የለም፦ ሽያጩ በዚህ ስልክ ተቀምጧል፤ ኢንተርኔት ሲመለስ ይላካል ({amount} በዱቤ)። ከተላከ በኋላ ደረሰኙ ከሂሳብ መግለጫው ይከፈታል።",
+    "wholesalePrices": "የጅምላ ገዢ፦ የጅምላ ዋጋ ባላቸው ዕቃዎች ላይ የጅምላ ዋጋ ይጠቀማል።",
+    "wholesaleStaffRetail": "የጅምላ ገዢ፦ ለጊዜው በጅምላ ዋጋ መሸጥ የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ስለሆኑ መደበኛ ዋጋ ይጠቀማል።"
   },
   "Receipt": {
     "saleTitle": "የዱቤ ሽያጭ ደረሰኝ #{ref}",

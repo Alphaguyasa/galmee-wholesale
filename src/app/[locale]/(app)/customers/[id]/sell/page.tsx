@@ -7,6 +7,9 @@ import { formatBirr } from "@/lib/money";
 import { getCustomer } from "@/server/dal/customers";
 import { listItems } from "@/server/dal/items";
 import { uuidParam } from "@/server/validation";
+import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
+import { getSession } from "@/server/dal/session";
+import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
 
 export default async function SellPage({ params }: PageProps<"/[locale]/customers/[id]/sell">) {
   const { locale: rawLocale, id } = await params;
@@ -14,18 +17,29 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, tc, customer, items] = await Promise.all([
+  const [t, tc, customer, items, session, wholesaleBuyer] = await Promise.all([
     getTranslations("Sales"),
     getTranslations("Customers"),
     getCustomer(id),
     listItems("", locale),
+    getSession(),
+    isWholesaleCustomer(id),
   ]);
   if (!customer) notFound();
 
+  // The same rule the server applies when the sale is saved (recordCreditSale), so the form shows what is charged.
+  const role = session.profile.role;
   const inStock = items
     .filter((i) => i.onHand > 0)
     .sort((a, b) => a.name.localeCompare(b.name, locale))
-    .map(({ id: itemId, name, unit, price, onHand }) => ({ id: itemId, name, unit, price, onHand }));
+    .map(({ id: itemId, name, unit, price, wholesalePrice, onHand }) => ({
+      id: itemId,
+      name,
+      unit,
+      price: effectivePrice({ retail: price, wholesale: wholesalePrice, wholesaleCustomer: wholesaleBuyer, role }).price,
+      onHand,
+    }));
+  const pricing = !wholesaleBuyer ? null : canSellWholesale(role) ? "wholesale" : "retailStaff";
 
   return (
     <section className="grid max-w-md gap-4 p-4 md:p-0">
@@ -38,6 +52,11 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           {tc("owesNow", { amount: formatBirr(customer.balance, locale) })}
           {customer.creditLimit !== null ? ` · ${tc("creditLimitLabel")} ${formatBirr(customer.creditLimit, locale)}` : null}
         </p>
+        {pricing ? (
+          <p role="note" className={`text-sm ${pricing === "wholesale" ? "font-bold text-tarp" : "text-muted-foreground"}`}>
+            {pricing === "wholesale" ? t("wholesalePrices") : t("wholesaleStaffRetail")}
+          </p>
+        ) : null}
       </div>
       {inStock.length === 0 ? (
         <p className="rounded-md border p-3">

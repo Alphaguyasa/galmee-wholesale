@@ -124,7 +124,14 @@
     "errorAmount": "Hanga 0 ol lakkoofsaan galchaa, karaa kaffaltii filadhaa.",
     "errorTooMuch": "Hangi kun liqaa maamilaa caala. Mirkaneessaa.",
     "downloadStatement": "Ibsa guutuu buusi",
-    "repaymentQueued": "Neetworkiin hin jiru: kaffaltiin {amount} bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama."
+    "repaymentQueued": "Neetworkiin hin jiru: kaffaltiin {amount} bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama.",
+    "priceLabel": "Gatii",
+    "priceWholesale": "Bittaa jumlaa",
+    "priceRetail": "Gatii idilee",
+    "wholesaleTurnOn": "Bittaa jumlaa godhi",
+    "wholesaleTurnOff": "Gara gatii idileetti deebisi",
+    "errorWholesaleRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
+    "errorWholesaleSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa."
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",
@@ -194,7 +201,19 @@
     "errorOutRole": "Kuusaa baasuu kan danda'an abbaa qabeenyaa ykn hoogganaa qofa.",
     "errorOutReason": "Sababa meeshaan itti bahu filadhu.",
     "errorOutTooMany": "Kun kan harka jiru caala.",
-    "errorOutSave": "Homtuu hin baane. Irra deebi'ii yaali."
+    "errorOutSave": "Homtuu hin baane. Irra deebi'ii yaali.",
+    "priced": "{name}: gatii jumlaa {price}",
+    "pricedCleared": "{name}: amma gatii jumlaa hin qabu, bittoonni jumlaa gatii idilee kaffalu",
+    "wholesaleFor": "Gatii jumlaa {name}",
+    "wholesaleShort": "Jumlaa {price}",
+    "wholesaleSet": "Gatii jumlaa galchi",
+    "wholesaleTitle": "Gatii jumlaa: {name}",
+    "wholesaleOff": "Gatii idilee irra %{percent} gadi",
+    "wholesalePer": "Gatii jumlaa {unit} tokkoof (birrii)",
+    "wholesaleHint": "Suuqonni bittoota jumlaa jedhaman gatii kana kaffalu. Haquuf duwwaa dhiisaa.",
+    "wholesaleSave": "Gatii jumlaa olkaa'i",
+    "errorWholesaleRole": "Gatii kan galchuu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
+    "errorWholesalePrice": "Gatii birriin galchaa, fakkeenyaaf 1250 ykn 1250.50."
   },
   "Sales": {
     "title": "Liqiidhaan {name}f kenni",
@@ -228,7 +247,9 @@
     "errorItem": "Meeshaan tokko amma hin jiru. Fuula irra deebi'ii fe'i.",
     "errorSave": "Gurgurtaan hin olkaa'amne. Irra deebi'ii yaali.",
     "give": "Liqiidhaan kenni",
-    "saleQueued": "Neetworkiin hin jiru: gurgurtaan bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama ({amount} liqiin). Erga ergamee booda nagahee isaa ibsa herregaa irraa banuu dandeessa."
+    "saleQueued": "Neetworkiin hin jiru: gurgurtaan bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama ({amount} liqiin). Erga ergamee booda nagahee isaa ibsa herregaa irraa banuu dandeessa.",
+    "wholesalePrices": "Bittaa jumlaa: meeshaalee gatii jumlaa qabanirratti gatii jumlaa fayyadama.",
+    "wholesaleStaffRetail": "Bittaa jumlaa: yeroof gatii jumlaatiin kan gurguruu danda'an abbaa qabeenyaa ykn hoggantoota qofa waan ta'eef gatii idilee fayyadama."
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",

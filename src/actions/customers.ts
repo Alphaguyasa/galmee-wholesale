@@ -1,9 +1,11 @@
 "use server";
 
 import { MAX_IMPORT_CHARS, planImport } from "@/lib/customer-import";
-import { addCustomer, addCustomers, listCustomerPhones } from "@/server/dal/customers";
+import { canSetWholesale } from "@/lib/wholesale-price";
+import { addCustomer, addCustomers, getCustomer, listCustomerPhones } from "@/server/dal/customers";
+import { setWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { customerSchema, formToObject } from "@/server/validation";
+import { customerSchema, formToObject, uuidParam } from "@/server/validation";
 import type { FormState } from "./auth";
 
 export async function createCustomer(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -39,4 +41,17 @@ export async function importCustomers(_prev: ImportState, formData: FormData): P
   const added = await addCustomers(plan.rows);
   if (added === null) return { error: "errorSave" };
   return { added, skipped: plan.problems.length };
+}
+
+/** Owner or manager: this customer buys at the wholesale price (on) or back at retail (off). */
+export async function setWholesaleBuyer(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (!canSetWholesale(session.profile.role)) return { error: "errorWholesaleRole" };
+  const id = uuidParam.safeParse(formData.get("customer"));
+  const on = formData.get("on");
+  if (!id.success || (on !== "1" && on !== "0")) return { error: "errorWholesaleSave" };
+  // Reading through RLS proves the customer belongs to this shop.
+  if (!(await getCustomer(id.data))) return { error: "errorWholesaleSave" };
+  if (!(await setWholesaleCustomer(id.data, on === "1"))) return { error: "errorWholesaleSave" };
+  return redirectTo(`/customers/${id.data}?wholesale=${on}`);
 }

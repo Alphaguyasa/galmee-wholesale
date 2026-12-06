@@ -124,7 +124,14 @@
     "errorAmount": "Enter the amount as a number above 0, and choose how it was paid.",
     "errorTooMuch": "That is more than this customer owes. Check the amount.",
     "downloadStatement": "Download full statement",
-    "repaymentQueued": "No network: the repayment of {amount} is saved on this phone and will be sent when the internet is back."
+    "repaymentQueued": "No network: the repayment of {amount} is saved on this phone and will be sent when the internet is back.",
+    "priceLabel": "Price",
+    "priceWholesale": "Wholesale buyer",
+    "priceRetail": "Normal price",
+    "wholesaleTurnOn": "Make wholesale buyer",
+    "wholesaleTurnOff": "Back to normal price",
+    "errorWholesaleRole": "Only the owner or a manager can change this.",
+    "errorWholesaleSave": "Could not save. Try again."
   },
   "Overdue": {
     "title": "Overdue by age",
@@ -194,7 +201,19 @@
     "errorOutRole": "Only the owner or a manager can take stock out.",
     "errorOutReason": "Choose why the goods are leaving.",
     "errorOutTooMany": "That is more than you have on hand.",
-    "errorOutSave": "Nothing was taken out. Try again."
+    "errorOutSave": "Nothing was taken out. Try again.",
+    "priced": "{name}: wholesale price {price}",
+    "pricedCleared": "{name}: no wholesale price now, wholesale buyers pay the normal price",
+    "wholesaleFor": "Wholesale price for {name}",
+    "wholesaleShort": "Wholesale {price}",
+    "wholesaleSet": "Set wholesale price",
+    "wholesaleTitle": "Wholesale price: {name}",
+    "wholesaleOff": "{percent}% below the normal price",
+    "wholesalePer": "Wholesale price per {unit} (birr)",
+    "wholesaleHint": "Shops marked as wholesale buyers pay this price. Leave it empty to remove it.",
+    "wholesaleSave": "Save wholesale price",
+    "errorWholesaleRole": "Only the owner or a manager can set prices.",
+    "errorWholesalePrice": "Type the price in birr, for example 1250 or 1250.50."
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -228,7 +247,9 @@
     "errorItem": "One of the items is no longer available. Reload the page.",
     "errorSave": "The sale was not saved. Try again.",
     "give": "Give on credit",
-    "saleQueued": "No network: the sale is saved on this phone and will be sent when the internet is back ({amount} on credit). Its receipt opens from the statement after it is sent."
+    "saleQueued": "No network: the sale is saved on this phone and will be sent when the internet is back ({amount} on credit). Its receipt opens from the statement after it is sent.",
+    "wholesalePrices": "Wholesale buyer: wholesale prices are used where an item has one.",
+    "wholesaleStaffRetail": "Wholesale buyer: for now only the owner or a manager can sell at the wholesale price, so normal prices are used."
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",

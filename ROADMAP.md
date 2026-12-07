@@ -11,7 +11,7 @@
 
 - [x] Incoming payments review list: Telebirr, CBE Birr and bank payments seen by the shop phone, each shown with the open credit sale it fits (exact / several / none)
 - [ ] Confirm a matched incoming payment in one tap (and undo)
-- [ ] Weekly balance SMS: SQL generator that writes notifications rows (one scheduled query)
+- [x] Weekly balance SMS: SQL generator that writes notifications rows (one scheduled query), off until the owner switches it on (SMS page, with next Monday's preview); per-shop language and "no SMS" on the shop page
 - [x] Simple stock: item qty in/out screens on core tables (RPC path)
 - [x] Daily cash report screen
 - [x] Offline queue for the credit sale + repayment with client_ref

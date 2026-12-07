@@ -48,7 +48,8 @@
     "errorPassword": "The password is too short. Use at least 10 characters.",
     "errorEmail": "That email address is not valid. Check it and try again.",
     "errorGeneric": "The account could not be created. Try again.",
-    "checkEmail": "Account created. Open the link we sent to your email, then log in."
+    "checkEmail": "Account created. Open the link we sent to your email, then log in.",
+    "logoutWaiting": "{count, plural, one {# record is} other {# records are}} still waiting to be sent from this phone. Connect to the internet, wait until the waiting count is gone, then log out."
   },
   "Onboarding": {
     "title": "Set up your shop",

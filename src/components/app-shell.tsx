@@ -1,12 +1,10 @@
 import { getTranslations } from "next-intl/server";
-import { LogOut } from "lucide-react";
-import { logout } from "@/actions/auth";
 import { AppNav } from "@/components/app-nav";
 import { OfflineBanner } from "@/components/galmee/offline-banner";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { LogoutButton } from "@/components/logout-button";
 import { Logo } from "@/components/logo";
 import { OfflineSync } from "@/components/offline-sync";
-import { Button } from "@/components/ui/button";
 
 type ShellProps = {
   tenantName: string;
@@ -36,7 +34,7 @@ function TenantBadge({
 }
 
 export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role, children }: ShellProps) {
-  const [t, tCommon] = await Promise.all([getTranslations("Auth"), getTranslations("Common")]);
+  const tCommon = await getTranslations("Common");
   return (
     <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
       <a
@@ -55,12 +53,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
             <div className="text-muted-foreground">{roleLabel}</div>
           </div>
           <LanguageSwitcher />
-          <form action={logout}>
-            <Button variant="outline" size="sm" className="w-full">
-              <LogOut aria-hidden />
-              {t("logout")}
-            </Button>
-          </form>
+          <LogoutButton variant="side" />
         </div>
       </aside>
 
@@ -70,16 +63,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
           <div className="flex items-center gap-1">
             <OfflineSync role={role} />
             <LanguageSwitcher inverse />
-            <form action={logout}>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("logout")}
-                className="text-primary-foreground hover:bg-white/15 hover:text-primary-foreground"
-              >
-                <LogOut aria-hidden />
-              </Button>
-            </form>
+            <LogoutButton variant="header" />
           </div>
         </header>
         <div className="print:hidden">

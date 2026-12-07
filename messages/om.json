@@ -48,7 +48,8 @@
     "errorPassword": "Jechi icciitii gabaabaa dha. Yoo xiqqaate qubee 10 fayyadamaa.",
     "errorEmail": "Imeeliin sirrii miti. Mirkaneessitanii irra deebiʼaa.",
     "errorGeneric": "Herregni hin uumamne. Irra deebiʼaa yaalaa.",
-    "checkEmail": "Herregni uumameera. Liinkii imeelii keessanitti ergine banaatii seenaa."
+    "checkEmail": "Herregni uumameera. Liinkii imeelii keessanitti ergine banaatii seenaa.",
+    "logoutWaiting": "{count, plural, one {Galmeen #} other {Galmeewwan #}} bilbila kana irraa ammallee hin ergamne. Interneetiitti walqabadhaa, hanga ergamanitti eegaa, sana booda ba'aa."
   },
   "Onboarding": {
     "title": "Suuqii keessan qopheessaa",

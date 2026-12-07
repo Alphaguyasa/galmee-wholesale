@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, Send, Smartphone, Users } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
@@ -24,13 +24,14 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, report, session, byStaff] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, tsms, report, session, byStaff] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
     getTranslations("Incoming"),
     getTranslations("Telegram"),
     getTranslations("Staff"),
+    getTranslations("Sms"),
     getDailyCash(day),
     getSession(),
     getStaffCollections(day),
@@ -185,6 +186,13 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         <Send className="size-4" aria-hidden />
         {tt("link")}
       </Link>
+
+      {canExport ? (
+        <Link href="/sms" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+          <MessageSquareText className="size-4" aria-hidden />
+          {tsms("link")}
+        </Link>
+      ) : null}
 
       {canExport ? (
         <Link href="/incoming" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">

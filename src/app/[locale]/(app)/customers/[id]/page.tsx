@@ -14,23 +14,28 @@ import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { WholesaleBuyerToggle } from "@/components/wholesale-buyer-toggle";
 import { canSetWholesale } from "@/lib/wholesale-price";
 import { uuidParam } from "@/server/validation";
+import { CustomerSmsForm } from "@/components/customer-sms-form";
+import { canSetCustomerSms } from "@/lib/weekly-sms";
+import { getCustomerSms } from "@/server/dal/sms";
 
-export default async function CustomerPage({ params }: PageProps<"/[locale]/customers/[id]">) {
-  const { locale: rawLocale, id } = await params;
+export default async function CustomerPage({ params, searchParams }: PageProps<"/[locale]/customers/[id]">) {
+  const [{ locale: rawLocale, id }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tr, tp, customer, statement, promises, session, wholesaleBuyer] = await Promise.all([
+  const [t, ts, tr, tp, tsms, customer, statement, promises, session, wholesaleBuyer, sms] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Receipt"),
     getTranslations("Promises"),
+    getTranslations("Sms"),
     getCustomer(id),
     getStatement(id),
     getCustomerPromises(id),
     getSession(),
     isWholesaleCustomer(id),
+    getCustomerSms(id),
   ]);
   if (!customer) notFound();
 
@@ -79,6 +84,28 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/cust
             <span className={wholesaleBuyer ? "font-bold text-tarp" : undefined}>{wholesaleBuyer ? t("priceWholesale") : t("priceRetail")}</span>
             {canSetWholesale(session.profile.role) ? <WholesaleBuyerToggle customerId={customer.id} on={wholesaleBuyer} /> : null}
           </dd>
+        </div>
+        <div className="grid gap-3 px-4 py-3 md:px-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-3">
+            <dt>
+              <Link href="/sms" className="text-tarp underline underline-offset-4">
+                {tsms("customerLabel")}
+              </Link>
+            </dt>
+            <dd className={sms.optedOut ? "text-muted-foreground" : undefined}>
+              {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
+            </dd>
+          </div>
+          {sp.sms === "saved" ? (
+            <dd role="status" className="text-sm text-paid">
+              {tsms("savedShop")}
+            </dd>
+          ) : null}
+          {canSetCustomerSms(session.profile.role) ? (
+            <dd>
+              <CustomerSmsForm customerId={customer.id} optedOut={sms.optedOut} lang={sms.lang} />
+            </dd>
+          ) : null}
         </div>
       </dl>
 

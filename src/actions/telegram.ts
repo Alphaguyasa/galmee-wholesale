@@ -1,6 +1,6 @@
 "use server";
 
-import { createMyLinkCode, revokeTelegramLink } from "@/server/dal/telegram";
+import { createCustomerLinkCode, createMyLinkCode, revokeTelegramLink } from "@/server/dal/telegram";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -18,4 +18,23 @@ export async function disconnectTelegram(formData: FormData): Promise<void> {
   const parsed = uuidParam.safeParse(formData.get("link"));
   if (parsed.success) await revokeTelegramLink(parsed.data);
   return redirectTo("/telegram");
+}
+
+/** Owner or manager: a one-time Telegram link for a shop (shown as a QR to scan at the counter). */
+export async function inviteCustomerTelegram(_prev: LinkState, formData: FormData): Promise<LinkState> {
+  const session = await getSession();
+  if (session.profile.role !== "owner" && session.profile.role !== "manager") return { error: "errorRole" };
+  const id = uuidParam.safeParse(formData.get("customer"));
+  if (!id.success) return { error: "errorSave" };
+  const result = await createCustomerLinkCode(id.data);
+  return result.ok ? { url: result.url } : { error: result.error };
+}
+
+/** Owner or manager: stop a shop's Telegram connection. */
+export async function disconnectCustomerTelegram(formData: FormData): Promise<void> {
+  await getSession();
+  const link = uuidParam.safeParse(formData.get("link"));
+  const customer = uuidParam.safeParse(formData.get("customer"));
+  if (link.success) await revokeTelegramLink(link.data);
+  return redirectTo(customer.success ? `/customers/${customer.data}` : "/customers");
 }

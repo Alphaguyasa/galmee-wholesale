@@ -41,3 +41,34 @@ export async function revokeTelegramLink(linkId: string): Promise<boolean> {
   const { error } = await supabase.rpc("bot_revoke_link", { p_link: linkId });
   return !error;
 }
+
+export type CustomerTelegramDTO = { id: string; createdAt: string };
+
+/** A shop's active Telegram connections (owner/manager see them through RLS; others get none). */
+export async function listCustomerTelegramLinks(customerId: string): Promise<CustomerTelegramDTO[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("bot_links")
+    .select("id, created_at")
+    .eq("kind", "customer")
+    .eq("customer_id", customerId)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("customer_telegram_load_failed");
+  return data.map((l) => ({ id: l.id, createdAt: l.created_at }));
+}
+
+/** One-time link (15 minutes) that lets this shop connect its own Telegram to see what it owes. Owner/manager. */
+export async function createCustomerLinkCode(customerId: string): Promise<LinkCodeResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("bot_create_link_code", { p_kind: "customer", p_customer: customerId });
+  if (error) {
+    if (error.message.includes("bot_not_configured")) return { ok: false, error: "errorBotOff" };
+    if (error.message.includes("too_many_codes")) return { ok: false, error: "errorTooMany" };
+    return { ok: false, error: "errorSave" };
+  }
+  if (typeof data !== "string" || !/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?start=[A-Z2-9]{20}$/.test(data)) {
+    return { ok: false, error: "errorSave" };
+  }
+  return { ok: true, url: data };
+}

@@ -20,6 +20,9 @@ import { getCustomerSms } from "@/server/dal/sms";
 import { GradeChip } from "@/components/grade-chip";
 import { canSeeGradeNumbers } from "@/lib/grade";
 import { getCustomerGrade } from "@/server/dal/grades";
+import { CustomerTelegramInvite } from "@/components/customer-telegram-invite";
+import { disconnectCustomerTelegram } from "@/actions/telegram";
+import { listCustomerTelegramLinks } from "@/server/dal/telegram";
 
 export default async function CustomerPage({ params, searchParams }: PageProps<"/[locale]/customers/[id]">) {
   const [{ locale: rawLocale, id }, sp] = await Promise.all([params, searchParams]);
@@ -27,13 +30,14 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tr, tp, tsms, tg, customer, statement, promises, session, wholesaleBuyer, sms, grade] = await Promise.all([
+  const [t, ts, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Receipt"),
     getTranslations("Promises"),
     getTranslations("Sms"),
     getTranslations("Grade"),
+    getTranslations("CustomerTelegram"),
     getCustomer(id),
     getStatement(id),
     getCustomerPromises(id),
@@ -41,6 +45,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     isWholesaleCustomer(id),
     getCustomerSms(id),
     getCustomerGrade(id),
+    listCustomerTelegramLinks(id),
   ]);
   if (!customer) notFound();
 
@@ -120,6 +125,31 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             </dd>
           ) : null}
         </div>
+        {canSetCustomerSms(session.profile.role) ? (
+          <div className="grid gap-3 px-4 py-3 md:px-2">
+            <div className="flex flex-wrap items-baseline justify-between gap-3">
+              <dt>{ttg("label")}</dt>
+              <dd className={tgLinks.length === 0 ? "text-muted-foreground" : "font-bold text-money-in"}>
+                {tgLinks.length === 0 ? ttg("notConnected") : ttg("connectedSince", { date: formatEthiopianDate(tgLinks[0].createdAt, locale) })}
+              </dd>
+            </div>
+            <dd className="text-sm text-muted-foreground">{ttg("why")}</dd>
+            {tgLinks.map((l) => (
+              <dd key={l.id}>
+                <form action={disconnectCustomerTelegram}>
+                  <input type="hidden" name="link" value={l.id} />
+                  <input type="hidden" name="customer" value={customer.id} />
+                  <Button type="submit" variant="outline" className="min-h-12">
+                    {ttg("disconnect")}
+                  </Button>
+                </form>
+              </dd>
+            ))}
+            <dd>
+              <CustomerTelegramInvite customerId={customer.id} shopName={customer.name} businessName={session.tenant.name} />
+            </dd>
+          </div>
+        ) : null}
       </dl>
 
       {overLimit ? (

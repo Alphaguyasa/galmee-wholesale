@@ -522,5 +522,25 @@
     "new": "New",
     "rowGrade": "{grade}",
     "filterEmpty": "No shop with this grade."
+  },
+  "CustomerTelegram": {
+    "label": "Telegram",
+    "notConnected": "Not connected",
+    "connectedSince": "Connected since {date}",
+    "why": "Connected shops can check what they owe on Telegram at any time, for free.",
+    "invite": "Invite this shop to Telegram",
+    "scanHint": "Let the shop scan this with the phone camera, then press Start in Telegram.",
+    "qrLabel": "Telegram link for this shop",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "printSlip": "Print slip",
+    "expires": "The link works once, for 15 minutes. Make a new one if it runs out.",
+    "slipTitle": "See your balance on Telegram",
+    "slipHint": "Scan with your phone camera, then press Start. Works once, for 15 minutes.",
+    "disconnect": "Disconnect this Telegram",
+    "errorRole": "Only the owner or a manager can do this.",
+    "errorBotOff": "The Galmee bot is not switched on yet. Try again later.",
+    "errorTooMany": "Too many open links. Wait 15 minutes and try again.",
+    "errorSave": "Could not make a link. Check the connection and try again."
   }
 }

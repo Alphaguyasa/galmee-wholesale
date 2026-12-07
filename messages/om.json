@@ -522,5 +522,25 @@
     "new": "Haaraa",
     "rowGrade": "{grade}",
     "filterEmpty": "Suuqiin sadarkaa kana qabu hin jiru."
+  },
+  "CustomerTelegram": {
+    "label": "Telegiraamii",
+    "notConnected": "Hin walqabanne",
+    "connectedSince": "{date} irraa kaasee walqabateera",
+    "why": "Suuqiiwwan walqabatan liqii qaban Telegiraamiin yeroo kamiyyuu bilisaan ilaaluu danda'u.",
+    "invite": "Suuqii kana Telegiraamiitti affeeri",
+    "scanHint": "Suuqiin kana kaameraa bilbilaatiin haa iskaanu, sana booda Telegiraamii keessatti Start haa tuqu.",
+    "qrLabel": "Liinkii Telegiraamii suuqii kanaa",
+    "copy": "Liinkii garagalchi",
+    "copied": "Garagalfameera",
+    "printSlip": "Waraqaa maxxansi",
+    "expires": "Liinkichi al tokko, daqiiqaa 15f hojjeta. Yoo yeroon isaa darbe haaraa hojjedhaa.",
+    "slipTitle": "Haftee keessan Telegiraamiin ilaalaa",
+    "slipHint": "Kaameraa bilbila keessaniitiin iskaanaa, sana booda Start tuqaa. Al tokko, daqiiqaa 15f hojjeta.",
+    "disconnect": "Telegiraamii kana addaan kuti",
+    "errorRole": "Kana kan danda'an abbaa qabeenyaa ykn hoggantaa qofa.",
+    "errorBotOff": "Botiin Galmee ammallee hin banamne. Booda yaalaa.",
+    "errorTooMany": "Liinkiiwwan banaa baay'ee jiru. Daqiiqaa 15 eegaatii irra deebi'aa yaalaa.",
+    "errorSave": "Liinkii hojjechuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa."
   }
 }

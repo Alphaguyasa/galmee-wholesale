@@ -503,5 +503,18 @@
     "errorSave": "Olkaa'uun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa.",
     "errorSmsRole": "Kana jijjiiruu kan danda'an abbaa qabeenyaa ykn hoggantaa qofa.",
     "errorSmsSave": "Olkaa'uun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa."
+  },
+  "Grade": {
+    "title": "Kaffaltii deebisuu",
+    "label_A": "A · Yeroon kaffala",
+    "label_B": "B · Yeroo baay'ee ni kaffala",
+    "label_C": "C · Yeroo baay'ee ni turfata",
+    "label_N": "Haaraa · Seenaan gahaan hin jiru",
+    "why_A": "Yeroon kaffala, liqiin yeroon isaa darbe hin jiru.",
+    "why_B": "Yeroo baay'ee ni kaffala; haftee isaa hordofaa.",
+    "why_C": "Yeroo baay'ee ni turfata ykn amma liqii yeroon isaa darbe qaba — abbaan qabeenyaa murteessa.",
+    "why_N": "Hanga ammaatti liqiiwwan 3 gadi kaffalamaniiru; beekuuf ammallee jalqaba.",
+    "numbers": "Waggaa darbe liqiiwwan {cycles} kaffalamaniiru · {hasPercent, select, yes {kaffaltiiwwan keessaa {percent}% yeroon} other {ammallee kaffaltiin hin jiru}} · guyyaa turtii olaanaa {late} · amma guyyaa {overdue} darbe",
+    "ownerDecides": "Sadarkaa C qabaatee daangaa liqii bira ga'eera ykn darbeera: dabalataan kennuuf abbaan qabeenyaa murteessa."
   }
 }

@@ -23,6 +23,7 @@
 - [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
+- [ ] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page and the credit sale: screens done, waits for the nightly grade table in the database
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
 - [x] Broken and due-today promises as their own list on the Overdue screen
 - [x] Collection round on the Overdue screen: promises due today on top, broken promises flagged, then the oldest debts; shops that promised a later day listed after

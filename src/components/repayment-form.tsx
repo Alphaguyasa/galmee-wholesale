@@ -10,6 +10,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatBirr, parseBirrAmount } from "@/lib/money";
 import { getOffline } from "@/lib/offline";
+import { createClient } from "@/lib/supabase/client";
 
 const METHODS = [
   { value: "cash", key: "methodCash" },
@@ -55,6 +56,7 @@ export function RepaymentForm({ customerId, balance }: { customerId: string; bal
         p_client_ref: clientRef,
       });
       if (result.status === "ok" && typeof result.data === "string") {
+        await refreshGrade(customerId);
         router.push(`/customers/${customerId}/payments/${result.data}?new=1`);
         return;
       }
@@ -116,4 +118,16 @@ export function RepaymentForm({ customerId, balance }: { customerId: string; bal
       </Button>
     </form>
   );
+}
+
+/** The shop's grade should reflect this repayment at once; a missing or slow refresh never holds up the receipt. */
+async function refreshGrade(customerId: string): Promise<void> {
+  try {
+    await Promise.race([
+      createClient().rpc("wh_refresh_grade", { p_customer: customerId }),
+      new Promise((resolve) => setTimeout(resolve, 1500)),
+    ]);
+  } catch {
+    // the nightly refresh catches up
+  }
 }

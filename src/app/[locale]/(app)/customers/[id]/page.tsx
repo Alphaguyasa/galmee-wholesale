@@ -17,6 +17,9 @@ import { uuidParam } from "@/server/validation";
 import { CustomerSmsForm } from "@/components/customer-sms-form";
 import { canSetCustomerSms } from "@/lib/weekly-sms";
 import { getCustomerSms } from "@/server/dal/sms";
+import { GradeChip } from "@/components/grade-chip";
+import { canSeeGradeNumbers } from "@/lib/grade";
+import { getCustomerGrade } from "@/server/dal/grades";
 
 export default async function CustomerPage({ params, searchParams }: PageProps<"/[locale]/customers/[id]">) {
   const [{ locale: rawLocale, id }, sp] = await Promise.all([params, searchParams]);
@@ -24,18 +27,20 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tr, tp, tsms, customer, statement, promises, session, wholesaleBuyer, sms] = await Promise.all([
+  const [t, ts, tr, tp, tsms, tg, customer, statement, promises, session, wholesaleBuyer, sms, grade] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Receipt"),
     getTranslations("Promises"),
     getTranslations("Sms"),
+    getTranslations("Grade"),
     getCustomer(id),
     getStatement(id),
     getCustomerPromises(id),
     getSession(),
     isWholesaleCustomer(id),
     getCustomerSms(id),
+    getCustomerGrade(id),
   ]);
   if (!customer) notFound();
 
@@ -74,6 +79,14 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             )}
           </dd>
         </div>
+        {grade ? (
+          <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 md:px-2">
+            <dt>{tg("title")}</dt>
+            <dd>
+              <GradeChip grade={grade} showNumbers={canSeeGradeNumbers(session.profile.role)} />
+            </dd>
+          </div>
+        ) : null}
         <div className="flex items-baseline justify-between gap-3 px-4 py-3 md:px-2">
           <dt>{t("creditLimitLabel")}</dt>
           <dd className="money">{customer.creditLimit !== null ? formatBirr(customer.creditLimit, locale) : t("noLimit")}</dd>

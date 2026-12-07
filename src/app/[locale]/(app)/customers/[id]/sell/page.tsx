@@ -10,6 +10,9 @@ import { uuidParam } from "@/server/validation";
 import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
+import { GradeChip } from "@/components/grade-chip";
+import { canSeeGradeNumbers, showOwnerDecidesHint } from "@/lib/grade";
+import { getCustomerGrade } from "@/server/dal/grades";
 
 export default async function SellPage({ params }: PageProps<"/[locale]/customers/[id]/sell">) {
   const { locale: rawLocale, id } = await params;
@@ -17,13 +20,15 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, tc, customer, items, session, wholesaleBuyer] = await Promise.all([
+  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade] = await Promise.all([
     getTranslations("Sales"),
     getTranslations("Customers"),
+    getTranslations("Grade"),
     getCustomer(id),
     listItems("", locale),
     getSession(),
     isWholesaleCustomer(id),
+    getCustomerGrade(id),
   ]);
   if (!customer) notFound();
 
@@ -52,6 +57,12 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           {tc("owesNow", { amount: formatBirr(customer.balance, locale) })}
           {customer.creditLimit !== null ? ` · ${tc("creditLimitLabel")} ${formatBirr(customer.creditLimit, locale)}` : null}
         </p>
+        {grade ? <GradeChip grade={grade} showNumbers={canSeeGradeNumbers(role)} /> : null}
+        {showOwnerDecidesHint(grade?.grade ?? null, customer.balance, customer.creditLimit) ? (
+          <p role="note" className="text-sm text-muted-foreground">
+            {tg("ownerDecides")}
+          </p>
+        ) : null}
         {pricing ? (
           <p role="note" className={`text-sm ${pricing === "wholesale" ? "font-bold text-tarp" : "text-muted-foreground"}`}>
             {pricing === "wholesale" ? t("wholesalePrices") : t("wholesaleStaffRetail")}

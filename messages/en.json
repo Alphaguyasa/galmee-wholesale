@@ -503,5 +503,18 @@
     "errorSave": "Could not save. Check the connection and try again.",
     "errorSmsRole": "Only the owner or a manager can change this.",
     "errorSmsSave": "Could not save. Check the connection and try again."
+  },
+  "Grade": {
+    "title": "Pays back",
+    "label_A": "A · Pays on time",
+    "label_B": "B · Usually pays",
+    "label_C": "C · Often late",
+    "label_N": "New · Not enough history",
+    "why_A": "Pays on time, nothing overdue.",
+    "why_B": "Usually pays; watch the balance.",
+    "why_C": "Often late or overdue now — the owner decides.",
+    "why_N": "Fewer than 3 debts paid back so far, too early to tell.",
+    "numbers": "{cycles} debts paid back in the last year · {hasPercent, select, yes {{percent}% of payments on time} other {no payments yet}} · most days late {late} · overdue now {overdue} days",
+    "ownerDecides": "Near or over the credit limit with a C grade: the owner decides whether to give more."
   }
 }

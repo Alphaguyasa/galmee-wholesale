@@ -2105,6 +2105,21 @@ export type Database = {
           },
         ]
       }
+      wh_customer_grade_cache: {
+        Row: {
+          computed_at: string
+          customer_id: string
+          cycles: number
+          grade: string
+          max_days_late: number
+          on_time_ratio: number | null
+          overdue_days: number
+          tenant_id: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       wh_customer_sms: {
         Row: {
           customer_id: string
@@ -2841,6 +2856,12 @@ export type Database = {
           p_customer: string
           p_note?: string
           p_promised_on: string
+        }
+        Returns: string
+      }
+      wh_refresh_grade: {
+        Args: {
+          p_customer: string
         }
         Returns: string
       }

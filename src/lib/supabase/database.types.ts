@@ -2105,6 +2105,41 @@ export type Database = {
           },
         ]
       }
+      wh_customer_sms: {
+        Row: {
+          customer_id: string
+          lang: string
+          opted_out: boolean
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          customer_id: string
+          lang?: string
+          opted_out?: boolean
+        }
+        Update: {
+          lang?: string
+          opted_out?: boolean
+        }
+        Relationships: []
+      }
+      wh_sms_settings: {
+        Row: {
+          tenant_id: string
+          updated_at: string
+          updated_by: string | null
+          weekly_balance_on: boolean
+        }
+        Insert: {
+          weekly_balance_on?: boolean
+        }
+        Update: {
+          weekly_balance_on?: boolean
+        }
+        Relationships: []
+      }
       wh_wholesale_customers: {
         Row: {
           created_at: string

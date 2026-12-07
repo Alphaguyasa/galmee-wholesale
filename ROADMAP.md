@@ -23,6 +23,8 @@
 - [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
+- [x] Invite a shop to Telegram from its page (one-time QR, link or printed 58 mm slip), see and stop the connection
+- [ ] Send a shop its statement on Telegram (waits for a database update)
 - [ ] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page and the credit sale: screens done, waits for the nightly grade table in the database
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
 - [x] Broken and due-today promises as their own list on the Overdue screen

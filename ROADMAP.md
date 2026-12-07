@@ -90,3 +90,4 @@
 - [x] Playwright screenshot script for 360 px and 1280 px
 - [x] `npm audit` clean, Dependabot active
 - [x] Self-audit (the security guidelines section 9) recorded in the dev log
+- [x] Log out on a shared phone leaves no saved shop pages behind (and waits while records are still queued)

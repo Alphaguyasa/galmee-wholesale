@@ -8,18 +8,25 @@ import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { getAgeingTotals, listAgeing } from "@/server/dal/customers";
 import { getOpenPromises } from "@/server/dal/promises";
+import { gradeTone } from "@/lib/grade";
+import { listGrades } from "@/server/dal/grades";
+import { ShieldAlert, ShieldCheck, ShieldHalf, ShieldQuestion } from "lucide-react";
+
+const GRADE_ICONS = { A: ShieldCheck, B: ShieldHalf, C: ShieldAlert, N: ShieldQuestion } as const;
 
 export default async function OverduePage({ params }: PageProps<"/[locale]/overdue">) {
   const { locale: rawLocale } = await params;
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
 
-  const [t, tp, rows, totals, promises] = await Promise.all([
+  const [t, tp, tg, rows, totals, promises, grades] = await Promise.all([
     getTranslations("Overdue"),
     getTranslations("Promises"),
+    getTranslations("Grade"),
     listAgeing(),
     getAgeingTotals(),
     getOpenPromises(),
+    listGrades(),
   ]);
 
   const stops = planRound(rows, promises);
@@ -35,6 +42,7 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
   function renderStop(stop: RoundStop) {
     const p = stop.promise;
     const a = stop.ageing;
+    const grade = grades.get(stop.customerId);
     return (
       <li key={stop.customerId} className="grid gap-1.5 px-4 py-3 md:px-2">
         <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
@@ -59,6 +67,11 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
           ) : stop.reason === "promised" && p ? (
             <StatusBadge tone="neutral" icon={CalendarCheck}>
               {t("promisedFor", { date: formatEthiopianDate(p.promisedOn, locale) })}
+            </StatusBadge>
+          ) : null}
+          {grade ? (
+            <StatusBadge tone={gradeTone(grade)} icon={GRADE_ICONS[grade]}>
+              {tg(`label_${grade}`)}
             </StatusBadge>
           ) : null}
           {a ? (

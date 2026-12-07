@@ -515,6 +515,12 @@
     "why_C": "Yeroo baay'ee ni turfata ykn amma liqii yeroon isaa darbe qaba — abbaan qabeenyaa murteessa.",
     "why_N": "Hanga ammaatti liqiiwwan 3 gadi kaffalamaniiru; beekuuf ammallee jalqaba.",
     "numbers": "Waggaa darbe liqiiwwan {cycles} kaffalamaniiru · {hasPercent, select, yes {kaffaltiiwwan keessaa {percent}% yeroon} other {ammallee kaffaltiin hin jiru}} · guyyaa turtii olaanaa {late} · amma guyyaa {overdue} darbe",
-    "ownerDecides": "Sadarkaa C qabaatee daangaa liqii bira ga'eera ykn darbeera: dabalataan kennuuf abbaan qabeenyaa murteessa."
+    "ownerDecides": "Sadarkaa C qabaatee daangaa liqii bira ga'eera ykn darbeera: dabalataan kennuuf abbaan qabeenyaa murteessa.",
+    "filterLabel": "Suuqiiwwan sadarkaa kaffaltiin agarsiisi",
+    "filterAll": "Hunda",
+    "filterOne": "{grade} ({count})",
+    "new": "Haaraa",
+    "rowGrade": "{grade}",
+    "filterEmpty": "Suuqiin sadarkaa kana qabu hin jiru."
   }
 }

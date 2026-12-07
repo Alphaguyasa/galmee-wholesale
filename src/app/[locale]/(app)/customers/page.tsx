@@ -10,6 +10,9 @@ import type { AppLocale } from "@/i18n/routing";
 import { formatBirr } from "@/lib/money";
 import { getOwedSummary, listCustomers } from "@/server/dal/customers";
 import { searchParam } from "@/server/validation";
+import { countGrades, filterByGrade, GRADES, parseGrade } from "@/lib/grade";
+import { listGrades } from "@/server/dal/grades";
+import { cn } from "@/lib/utils";
 
 export default async function CustomersPage({ params, searchParams }: PageProps<"/[locale]/customers">) {
   const [{ locale: rawLocale }, sp] = await Promise.all([params, searchParams]);
@@ -19,11 +22,23 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
   const parsed = searchParam.safeParse(typeof sp.q === "string" ? sp.q : "");
   const query = parsed.success ? parsed.data : "";
 
-  const [t, customers, summary] = await Promise.all([
+  const [t, tg, allCustomers, summary, grades] = await Promise.all([
     getTranslations("Customers"),
+    getTranslations("Grade"),
     listCustomers(query),
     getOwedSummary(),
+    listGrades(),
   ]);
+  const grade = grades.size > 0 ? parseGrade(sp.grade) : null;
+  const customers = filterByGrade(allCustomers, grades, grade);
+  const counts = countGrades(grades);
+  const gradeHref = (g: string | null) => {
+    const qs = new URLSearchParams();
+    if (query) qs.set("q", query);
+    if (g) qs.set("grade", g);
+    const s = qs.toString();
+    return s ? `/customers?${s}` : "/customers";
+  };
   const biggest = customers.reduce((m, c) => Math.max(m, c.balance), 0);
 
   return (
@@ -50,13 +65,31 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
         />
       </form>
 
+      {grades.size > 0 ? (
+        <nav aria-label={tg("filterLabel")} className="flex gap-2 overflow-x-auto px-4 pt-3 md:px-0">
+          {[null, ...GRADES].map((g) => (
+            <Link
+              key={g ?? "all"}
+              href={gradeHref(g)}
+              aria-current={grade === g ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-12 shrink-0 items-center rounded-md border px-3 text-sm font-semibold whitespace-nowrap",
+                grade === g ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card",
+              )}
+            >
+              {g === null ? tg("filterAll") : tg("filterOne", { grade: g === "N" ? tg("new") : g, count: counts[g] })}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
+
       {customers.length === 0 ? (
         <EmptyState
           icon={Users}
           className="mx-4 mt-4 md:mx-0"
-          message={query ? t("noMatch", { query }) : t("empty")}
+          message={grade ? tg("filterEmpty") : query ? t("noMatch", { query }) : t("empty")}
           action={
-            query ? null : (
+            query || grade ? null : (
               <Button asChild>
                 <Link href="/customers/new">{t("add")}</Link>
               </Button>
@@ -74,6 +107,9 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
               sub={
                 <>
                   <span className="truncate">
+                    {grades.has(c.id) ? (
+                      <span className="font-semibold">{tg("rowGrade", { grade: grades.get(c.id) === "N" ? tg("new") : grades.get(c.id)! })} · </span>
+                    ) : null}
                     {c.balance > 0 && c.daysOwing !== null ? t("sinceDays", { days: c.daysOwing }) : c.phone ?? t("settled")}
                   </span>
                   <OwedBar value={c.balance} max={biggest} className="mt-1.5" />

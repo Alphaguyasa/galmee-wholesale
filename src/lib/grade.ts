@@ -38,3 +38,16 @@ export function onTimePercent(ratio: number | null): number | null {
 export function showOwnerDecidesHint(grade: Grade | null, balance: number, creditLimit: number | null): boolean {
   return grade === "C" && creditLimit !== null && balance >= creditLimit * 0.8;
 }
+
+export type GradeCounts = Record<Grade, number>;
+
+export function countGrades(grades: Map<string, Grade>): GradeCounts {
+  const counts: GradeCounts = { A: 0, B: 0, C: 0, N: 0 };
+  for (const g of grades.values()) counts[g] += 1;
+  return counts;
+}
+
+/** Keeps the shops with the chosen grade; no grade chosen keeps everybody. */
+export function filterByGrade<T extends { id: string }>(rows: T[], grades: Map<string, Grade>, grade: Grade | null): T[] {
+  return grade === null ? rows : rows.filter((r) => grades.get(r.id) === grade);
+}

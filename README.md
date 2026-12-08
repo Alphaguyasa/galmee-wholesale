@@ -52,8 +52,9 @@ The service worker only registers in production builds (`npm run build && npm st
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local`, Vercel | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local`, Vercel | Publishable (public) key; row-level security protects the data |
+| `SENTRY_DSN` | Vercel (server, optional) | Sends server errors (`src/instrumentation.ts`) and screens that crash in the browser (`src/actions/errors.ts`, signed-in users only, rate-limited) to Sentry: error, stack and route pattern only, never cookies, query strings or form data. Unset means nothing is sent |
 
-There are no server secrets in this app. SMS, Telegram and payment keys are Supabase Edge Function secrets and never reach the frontend or this repository.
+Apart from the optional `SENTRY_DSN` there are no server secrets in this app. SMS, Telegram and payment keys are Supabase Edge Function secrets and never reach the frontend or this repository.
 
 ## Database
 

@@ -80,7 +80,7 @@
 - [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
 - [x] Data import from Excel/CSV (customers; items with prices and opening stock)
 - [x] Export all tenant data to Excel (CSV for Excel: customers, credit book, payments, sales, items)
-- [ ] Error monitoring hook (Sentry, DSN via env)
+- [x] Error monitoring hook (Sentry, DSN via env): server errors and screens that crash in the browser, route pattern only, nothing sent while the DSN is unset
 - [x] README: setup, env vars, deploy steps
 
 ## Q: Quality and security baseline (do these inside M0 and M1, not after)

@@ -1,6 +1,6 @@
 "use server";
 
-import { createCustomerLinkCode, createMyLinkCode, revokeTelegramLink } from "@/server/dal/telegram";
+import { createCustomerLinkCode, createMyLinkCode, revokeTelegramLink, sendStatementTelegram } from "@/server/dal/telegram";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -37,4 +37,16 @@ export async function disconnectCustomerTelegram(formData: FormData): Promise<vo
   const customer = uuidParam.safeParse(formData.get("customer"));
   if (link.success) await revokeTelegramLink(link.data);
   return redirectTo(customer.success ? `/customers/${customer.data}` : "/customers");
+}
+
+export type StatementState = { sent?: number; error?: string } | undefined;
+
+/** Owner or manager: send the shop its statement on Telegram (the database checks the role, the shop and the daily limit). */
+export async function sendCustomerStatement(_prev: StatementState, formData: FormData): Promise<StatementState> {
+  const session = await getSession();
+  if (session.profile.role !== "owner" && session.profile.role !== "manager") return { error: "errorRole" };
+  const id = uuidParam.safeParse(formData.get("customer"));
+  if (!id.success) return { error: "statementError" };
+  const result = await sendStatementTelegram(id.data);
+  return result.ok ? { sent: result.sent } : { error: result.error };
 }

@@ -541,6 +541,14 @@
     "errorRole": "Only the owner or a manager can do this.",
     "errorBotOff": "The Galmee bot is not switched on yet. Try again later.",
     "errorTooMany": "Too many open links. Wait 15 minutes and try again.",
-    "errorSave": "Could not make a link. Check the connection and try again."
+    "errorSave": "Could not make a link. Check the connection and try again.",
+    "statementSend": "Send the statement to Telegram",
+    "statementSending": "Sending…",
+    "statementWhat": "The shop gets its last entries and what it owes now, in the language it chose on Telegram. Up to 3 a day.",
+    "statementSent": "{count, plural, one {Queued for the shop's Telegram. It arrives in a minute or two.} other {Queued for the shop's # Telegram chats. It arrives in a minute or two.}}",
+    "statementNotConnected": "This shop is not on Telegram. Invite it first.",
+    "statementTooMany": "Already sent 3 times today. Try again tomorrow.",
+    "statementNotFound": "This shop was not found.",
+    "statementError": "Could not send. Check the connection and try again."
   }
 }

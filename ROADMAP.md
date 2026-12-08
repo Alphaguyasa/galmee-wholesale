@@ -24,8 +24,8 @@
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
 - [x] Invite a shop to Telegram from its page (one-time QR, link or printed 58 mm slip), see and stop the connection
-- [ ] Send a shop its statement on Telegram (waits for a database update)
-- [ ] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page and the credit sale: screens done, waits for the nightly grade table in the database
+- [x] Send a shop its statement on Telegram: owner or manager presses Send on the shop page once the shop is connected; the shop gets its last entries and balance in its own language (at most 3 a day)
+- [x] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page, the credit sale, the customer list and the collection round
 - [x] Promise to pay: log a promised day (and amount) on a shop's debt; kept / broken worked out from real repayments
 - [x] Broken and due-today promises as their own list on the Overdue screen
 - [x] Collection round on the Overdue screen: promises due today on top, broken promises flagged, then the oldest debts; shops that promised a later day listed after

@@ -72,3 +72,25 @@ export async function createCustomerLinkCode(customerId: string): Promise<LinkCo
   }
   return { ok: true, url: data };
 }
+
+export type StatementSendResult =
+  | { ok: true; sent: number }
+  | { ok: false; error: "statementNotConnected" | "statementTooMany" | "errorRole" | "statementNotFound" | "statementError" };
+
+/**
+ * Owner/manager: queue this shop's statement (last entries and what it owes now) to every Telegram chat the shop
+ * connected. The text is written by the database in each chat's language; at most 3 a day per chat.
+ */
+export async function sendStatementTelegram(customerId: string): Promise<StatementSendResult> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("wh_send_statement", { p_customer: customerId });
+  if (error) {
+    const m = error.message;
+    if (m.includes("not_connected")) return { ok: false, error: "statementNotConnected" };
+    if (m.includes("too_many")) return { ok: false, error: "statementTooMany" };
+    if (m.includes("not_allowed")) return { ok: false, error: "errorRole" };
+    if (m.includes("customer_not_found")) return { ok: false, error: "statementNotFound" };
+    return { ok: false, error: "statementError" };
+  }
+  return { ok: true, sent: typeof data === "number" ? data : 0 };
+}

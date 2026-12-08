@@ -20,6 +20,7 @@ import { getCustomerSms } from "@/server/dal/sms";
 import { GradeChip } from "@/components/grade-chip";
 import { canSeeGradeNumbers } from "@/lib/grade";
 import { getCustomerGrade } from "@/server/dal/grades";
+import { CustomerStatementSend } from "@/components/customer-statement-send";
 import { CustomerTelegramInvite } from "@/components/customer-telegram-invite";
 import { disconnectCustomerTelegram } from "@/actions/telegram";
 import { listCustomerTelegramLinks } from "@/server/dal/telegram";
@@ -145,6 +146,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                 </form>
               </dd>
             ))}
+            {tgLinks.length > 0 ? (
+              <dd>
+                <CustomerStatementSend customerId={customer.id} />
+              </dd>
+            ) : null}
             <dd>
               <CustomerTelegramInvite customerId={customer.id} shopName={customer.name} businessName={session.tenant.name} />
             </dd>

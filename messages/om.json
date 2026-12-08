@@ -541,6 +541,14 @@
     "errorRole": "Kana kan danda'an abbaa qabeenyaa ykn hoggantaa qofa.",
     "errorBotOff": "Botiin Galmee ammallee hin banamne. Booda yaalaa.",
     "errorTooMany": "Liinkiiwwan banaa baay'ee jiru. Daqiiqaa 15 eegaatii irra deebi'aa yaalaa.",
-    "errorSave": "Liinkii hojjechuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa."
+    "errorSave": "Liinkii hojjechuun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa.",
+    "statementSend": "Ibsa herregaa Telegramiin ergi",
+    "statementSending": "Ergaa jira…",
+    "statementWhat": "Suuqichi galmeewwan isaa dhumaa fi amma liqii qabu afaan Telegram irratti filate keessatti argata. Guyyaatti hanga 3.",
+    "statementSent": "{count, plural, one {Telegram suuqichaaf tarreeffameera. Daqiiqaa tokko ykn lama keessatti ga'a.} other {Haasawa Telegram suuqichaa #f tarreeffameera. Daqiiqaa tokko ykn lama keessatti ga'a.}}",
+    "statementNotConnected": "Suuqichi Telegram irra hin jiru. Dura afeeri.",
+    "statementTooMany": "Har'a si'a 3 ergameera. Boru irra deebi'ii yaali.",
+    "statementNotFound": "Suuqichi hin argamne.",
+    "statementError": "Erguun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'ii yaali."
   }
 }

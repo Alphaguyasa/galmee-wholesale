@@ -2859,6 +2859,10 @@ export type Database = {
         }
         Returns: string
       }
+      wh_send_statement: {
+        Args: { p_customer: string }
+        Returns: number
+      }
       wh_refresh_grade: {
         Args: {
           p_customer: string

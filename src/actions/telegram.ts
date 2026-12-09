@@ -1,6 +1,14 @@
 "use server";
 
-import { createCustomerLinkCode, createMyLinkCode, revokeTelegramLink, sendStatementTelegram } from "@/server/dal/telegram";
+import { revalidatePath } from "next/cache";
+import { parseNotifySettings, type NotifySettings } from "@/lib/galmee/notify-settings";
+import {
+  createCustomerLinkCode,
+  createMyLinkCode,
+  revokeTelegramLink,
+  saveNotifySettings,
+  sendStatementTelegram,
+} from "@/server/dal/telegram";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -49,4 +57,15 @@ export async function sendCustomerStatement(_prev: StatementState, formData: For
   if (!id.success) return { error: "statementError" };
   const result = await sendStatementTelegram(id.data);
   return result.ok ? { sent: result.sent } : { error: result.error };
+}
+
+/** Owner or manager: the business's quiet hours and the holidays it keeps. */
+export async function saveMessageTimes(input: NotifySettings): Promise<boolean> {
+  const session = await getSession();
+  if (session.profile.role !== "owner" && session.profile.role !== "manager") return false;
+  const parsed = parseNotifySettings(input ?? {});
+  if (!parsed) return false;
+  const ok = await saveNotifySettings(parsed);
+  if (ok) revalidatePath("/[locale]/telegram", "page");
+  return ok;
 }

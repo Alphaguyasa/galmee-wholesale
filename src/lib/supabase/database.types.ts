@@ -2563,6 +2563,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      tenant_notify_settings_get: {
+        Args: Record<PropertyKey, never>
+        Returns: { quiet_from: string; quiet_to: string; observance: string; saved: boolean }[]
+      }
+      tenant_notify_settings_set: {
+        Args: { p_quiet_from: string; p_quiet_to: string; p_observance: string }
+        Returns: undefined
+      }
       adjust_stock: {
         Args: { p_batch: string; p_new_qty: number; p_reason: string }
         Returns: undefined

@@ -1,13 +1,14 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, CircleDashed } from "lucide-react";
-import { disconnectTelegram } from "@/actions/telegram";
+import { disconnectTelegram, saveMessageTimes } from "@/actions/telegram";
+import { NotifySettingsForm } from "@/components/galmee/notify-settings-form";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { TelegramConnect } from "@/components/telegram-connect";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { getSession } from "@/server/dal/session";
-import { listMyTelegramLinks } from "@/server/dal/telegram";
+import { getNotifySettings, listMyTelegramLinks } from "@/server/dal/telegram";
 
 const LANGS = ["am", "om", "en"] as const;
 
@@ -17,7 +18,7 @@ export default async function TelegramPage({ params }: PageProps<"/[locale]/tele
   const locale = rawLocale as AppLocale;
 
   const [session, t] = await Promise.all([getSession(), getTranslations("Telegram")]);
-  const links = await listMyTelegramLinks(session.userId);
+  const [links, notify] = await Promise.all([listMyTelegramLinks(session.userId), getNotifySettings()]);
   const isOwner = session.profile.role === "owner" || session.profile.role === "manager";
 
   return (
@@ -58,6 +59,8 @@ export default async function TelegramPage({ params }: PageProps<"/[locale]/tele
       )}
 
       <TelegramConnect connected={links.length > 0} />
+
+      <NotifySettingsForm initial={notify} lang={locale} canEdit={isOwner} onSave={saveMessageTimes} />
     </div>
   );
 }

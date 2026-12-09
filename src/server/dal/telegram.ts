@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { fromRow, type NotifySettings } from "@/lib/galmee/notify-settings";
 
 export type TelegramLinkDTO = { id: string; lang: string; createdAt: string };
 
@@ -93,4 +94,22 @@ export async function sendStatementTelegram(customerId: string): Promise<Stateme
     return { ok: false, error: "statementError" };
   }
   return { ok: true, sent: typeof data === "number" ? data : 0 };
+}
+
+/** The business's message times (quiet hours, holidays kept); the defaults when never saved or unreadable. */
+export async function getNotifySettings(): Promise<NotifySettings> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("tenant_notify_settings_get");
+  return fromRow(error ? null : data?.[0]);
+}
+
+/** Saves the message times; the database allows owners and managers only and checks the bounds again. */
+export async function saveNotifySettings(settings: NotifySettings): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("tenant_notify_settings_set", {
+    p_quiet_from: settings.quietFrom,
+    p_quiet_to: settings.quietTo,
+    p_observance: settings.observance,
+  });
+  return !error;
 }

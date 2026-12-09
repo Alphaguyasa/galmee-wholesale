@@ -19,6 +19,7 @@
 - [x] Retail/wholesale dual price on item + per-customer flag: wholesale price on each item, wholesale buyers marked on the customer page, credit sales to them use the wholesale price (owner and manager)
 - [ ] Staff can sell at the wholesale price too (waits for a shared rule that lets the sale accept app prices)
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
+- [x] Message times on the Telegram page: quiet hours (start 19:00-23:00, end 06:00-08:00) and the holidays the business keeps (Orthodox, Muslim, both or none); owners and managers change them, everyone else sees them
 - [x] Staff invite + per-staff collections view
 - [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines

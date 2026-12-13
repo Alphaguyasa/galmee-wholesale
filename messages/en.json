@@ -132,7 +132,8 @@
     "wholesaleTurnOn": "Make wholesale buyer",
     "wholesaleTurnOff": "Back to normal price",
     "errorWholesaleRole": "Only the owner or a manager can change this.",
-    "errorWholesaleSave": "Could not save. Try again."
+    "errorWholesaleSave": "Could not save. Try again.",
+    "openingBalance": "Opening balance (owed from before)"
   },
   "Overdue": {
     "title": "Overdue by age",
@@ -557,5 +558,14 @@
     "intro": "Photograph each page of the notebook where you write which shop owes what. You check every line against the photo before any balance is added.",
     "back": "Back to customers",
     "errorRole": "Only the owner or a manager can bring in notebook pages."
+  },
+  "Opening": {
+    "link": "Type what shops already owe, one after another",
+    "title": "Opening balances",
+    "intro": "A shop already in your list is found by phone or exact name; a new one is added. The balance shows on the shop as \"Opening balance\" and does not count against its pays-back grade.",
+    "notReady": "Typing opening balances is not switched on yet. Use the notebook photo or add each shop for now.",
+    "back": "Back to customers",
+    "errorRole": "Only the owner or a manager can enter opening balances.",
+    "notebookLink": "Have the notebook pages? Photograph them instead"
   }
 }

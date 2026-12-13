@@ -25,7 +25,7 @@
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
 - [ ] Opening balances for imported customers (export everything: done)
   - Credit notebook by photo on `/customers/notebook` (owner and manager): photograph each page, check every line beside the photo, then confirm; balances land on existing shops (matched by phone, else exact name) or new ones. Screens done; pages are read once a reading key is set on the hosting, until then they are saved and wait
-  - Type opening balances one by one (no photo), next
+  - Type opening balances one by one on `/customers/opening` (name, phone, balance, Enter, next; safe to retry). Screen done; it switches on once its database part is applied
 - [x] Invite a shop to Telegram from its page (one-time QR, link or printed 58 mm slip), see and stop the connection
 - [x] Send a shop its statement on Telegram: owner or manager presses Send on the shop page once the shop is connected; the shop gets its last entries and balance in its own language (at most 3 a day)
 - [x] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page, the credit sale, the customer list and the collection round

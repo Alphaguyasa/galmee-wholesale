@@ -240,7 +240,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                 <span className="money text-sm whitespace-nowrap text-muted-foreground">
                   {t("balanceAfter", { amount: formatBirr(row.balanceAfter, locale) })}
                 </span>
-                {row.note ? <span className="col-span-2 text-sm text-muted-foreground">{row.note}</span> : null}
+                {row.isOpening ? (
+                  <span className="col-span-2 text-sm text-muted-foreground">{t("openingBalance")}</span>
+                ) : row.note ? (
+                  <span className="col-span-2 text-sm text-muted-foreground">{row.note}</span>
+                ) : null}
                 {row.receipt ? (
                   <Link
                     href={`/customers/${customer.id}/${row.receipt.kind === "sale" ? "sales" : "payments"}/${row.receipt.id}`}

@@ -132,7 +132,8 @@
     "wholesaleTurnOn": "Bittaa jumlaa godhi",
     "wholesaleTurnOff": "Gara gatii idileetti deebisi",
     "errorWholesaleRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
-    "errorWholesaleSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa."
+    "errorWholesaleSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
+    "openingBalance": "Liqii jalqabaa (kan duraa)"
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",
@@ -557,5 +558,14 @@
     "intro": "Fuula galmee suuqiin kam hammam liqii akka qabu itti barreessitan hunda suuraa kaasaa. Liqiin tokkollee osoo hin dabalamin sarara hunda suuraa wajjin ni mirkaneessitu.",
     "back": "Gara maamiltootaatti deebi'i",
     "errorRole": "Fuula galmee galchuu kan danda'u abbaa qabeenyaa ykn hogganaa qofa."
+  },
+  "Opening": {
+    "link": "Liqii suuqonni duraan qaban tokko tokkoon barreessaa",
+    "title": "Liqii jalqabaa",
+    "intro": "Suuqiin tarree keessa jiru bilbilaan ykn maqaa sirriin argama; haaraan ni dabalama. Liqiin fuula suuqii irratti \"Liqii jalqabaa\" jedhamee mul'ata; sadarkaa kaffaltii isaa hin tuqu.",
+    "notReady": "Liqii jalqabaa barreessuun ammallee hin banamne. Amma suuraa galmee fayyadamaa ykn suuqii tokkoon tokkoo dabalaa.",
+    "back": "Gara maamiltootaatti deebi'i",
+    "errorRole": "Liqii jalqabaa galchuu kan danda'u abbaa qabeenyaa ykn hogganaa qofa.",
+    "notebookLink": "Fuulota galmee qabdu? Isaan suuraa kaasaa"
   }
 }

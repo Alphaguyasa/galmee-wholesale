@@ -5,10 +5,11 @@ import { Link } from "@/i18n/navigation";
 import { getSession } from "@/server/dal/session";
 
 export default async function NewCustomerPage() {
-  const [t, ti, tn, session] = await Promise.all([
+  const [t, ti, tn, to, session] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Import"),
     getTranslations("Notebook"),
+    getTranslations("Opening"),
     getSession(),
   ]);
   const canImport = session.profile.role === "owner" || session.profile.role === "manager";
@@ -35,6 +36,11 @@ export default async function NewCustomerPage() {
           <li>
             <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
               {tn("link")}
+            </Link>
+          </li>
+          <li>
+            <Link href="/customers/opening" className="inline-block py-2 text-tarp underline underline-offset-4">
+              {to("link")}
             </Link>
           </li>
         </ul>

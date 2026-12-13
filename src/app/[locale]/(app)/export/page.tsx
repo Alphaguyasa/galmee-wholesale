@@ -1,15 +1,18 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Download } from "lucide-react";
+import { DemoReset } from "@/components/demo-reset";
 import { ListSheet } from "@/components/galmee/list-row";
 import { EXPORT_KINDS } from "@/lib/csv";
+import { canResetDemo } from "@/lib/demo";
 import { getSession } from "@/server/dal/session";
 
-export default async function ExportPage({ params }: PageProps<"/[locale]/export">) {
-  const { locale } = await params;
+export default async function ExportPage({ params, searchParams }: PageProps<"/[locale]/export">) {
+  const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
 
-  const [t, session] = await Promise.all([getTranslations("Export"), getSession()]);
+  const [t, tDemo, session] = await Promise.all([getTranslations("Export"), getTranslations("Demo"), getSession()]);
   const allowed = session.profile.role === "owner" || session.profile.role === "manager";
+  const demo = canResetDemo(session.tenant.name, session.profile.role);
 
   return (
     <div className="grid gap-4 px-4 pt-4 pb-6 md:max-w-2xl md:px-0 md:pt-0">
@@ -17,6 +20,12 @@ export default async function ExportPage({ params }: PageProps<"/[locale]/export
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
+
+      {demo && sp.demo === "reset" ? (
+        <p role="status" className="rounded-md border border-paid bg-card p-3">
+          {tDemo("done")}
+        </p>
+      ) : null}
 
       {allowed ? (
         <>
@@ -44,6 +53,8 @@ export default async function ExportPage({ params }: PageProps<"/[locale]/export
           {t("notAllowed")}
         </p>
       )}
+
+      {demo ? <DemoReset /> : null}
     </div>
   );
 }

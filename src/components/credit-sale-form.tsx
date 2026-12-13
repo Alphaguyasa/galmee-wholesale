@@ -2,13 +2,14 @@
 
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CloudOff, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { CloudOff, Gauge, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { giveOnCredit, type SaleFormState } from "@/actions/sales";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { balanceAboveCeiling } from "@/lib/credit-ceiling";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getOffline } from "@/lib/offline";
@@ -36,10 +37,15 @@ export function CreditSaleForm({
   customerId,
   clientRef,
   items,
+  balance = 0,
+  ceiling = null,
 }: {
   customerId: string;
   clientRef: string;
   items: SaleItemOption[];
+  /** What the shop owes now, and its suggested ceiling (null when there is no suggestion). */
+  balance?: number;
+  ceiling?: number | null;
 }) {
   const t = useTranslations("Sales");
   const tc = useTranslations("Customers");
@@ -55,6 +61,7 @@ export function CreditSaleForm({
   // Display only: the database recomputes the total from its own prices.
   const total = filled.reduce((sum, l) => sum + toNumber(l.qty) * (byId.get(l.item)?.price ?? 0), 0);
   const onCredit = Math.max(0, total - toNumber(paid));
+  const above = balanceAboveCeiling(balance, onCredit, ceiling);
 
   /**
    * No network (or older entries still waiting): the sale waits on this phone with the
@@ -237,6 +244,12 @@ export function CreditSaleForm({
         <span className="font-bold">{t("onCredit")}</span>
         <span className={`money text-2xl ${onCredit > 0 ? "text-owed" : ""}`}>{formatBirr(onCredit, locale)}</span>
       </div>
+      {above !== null && ceiling !== null ? (
+        <p role="note" className="flex items-start gap-2 text-sm">
+          <Gauge className="mt-0.5 size-4 shrink-0 text-tarp" aria-hidden />
+          {t("aboveCeiling", { after: formatBirr(above, locale), ceiling: formatBirr(ceiling, locale) })}
+        </p>
+      ) : null}
 
       {state?.error ? (
         <p role="alert" className="flex items-start gap-2 text-destructive">

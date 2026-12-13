@@ -251,7 +251,8 @@
     "give": "Give on credit",
     "saleQueued": "No network: the sale is saved on this phone and will be sent when the internet is back ({amount} on credit). Its receipt opens from the statement after it is sent.",
     "wholesalePrices": "Wholesale buyer: wholesale prices are used where an item has one.",
-    "wholesaleStaffRetail": "Wholesale buyer: for now only the owner or a manager can sell at the wholesale price, so normal prices are used."
+    "wholesaleStaffRetail": "Wholesale buyer: for now only the owner or a manager can sell at the wholesale price, so normal prices are used.",
+    "aboveCeiling": "After this sale the shop owes {after}, above its suggested ceiling of {ceiling}. You decide; only the credit limit stops a sale."
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median, suggestCeiling, type CeilingEntry } from "./credit-ceiling";
+import { balanceAboveCeiling, median, suggestCeiling, type CeilingEntry } from "./credit-ceiling";
 
 const NOW = "2026-12-13T09:00:00.000Z";
 /** A ledger built oldest first; `daysAgo` at 10:00 Addis time. Balances are filled in. */
@@ -77,5 +77,15 @@ describe("suggestCeiling", () => {
       [120, "debt", 3000], [110, "pay", 3000], [90, "debt", 3000], [80, "pay", 3000], [60, "debt", 3000], [50, "pay", 3000],
     ]);
     expect(suggestCeiling([...rows].reverse(), NOW)).toEqual(suggestCeiling(rows, NOW));
+  });
+});
+
+describe("balanceAboveCeiling", () => {
+  it("returns the balance after the sale only when it passes the ceiling", () => {
+    expect(balanceAboveCeiling(2000, 1500, 3000)).toBe(3500);
+    expect(balanceAboveCeiling(2000, 1000, 3000)).toBeNull();
+    expect(balanceAboveCeiling(4000, 0, 3000)).toBeNull();
+    expect(balanceAboveCeiling(2000, 1500, null)).toBeNull();
+    expect(balanceAboveCeiling(0.1, 0.2, 0.25)).toBe(0.3);
   });
 });

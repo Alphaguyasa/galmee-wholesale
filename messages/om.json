@@ -251,7 +251,8 @@
     "give": "Liqiidhaan kenni",
     "saleQueued": "Neetworkiin hin jiru: gurgurtaan bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama ({amount} liqiin). Erga ergamee booda nagahee isaa ibsa herregaa irraa banuu dandeessa.",
     "wholesalePrices": "Bittaa jumlaa: meeshaalee gatii jumlaa qabanirratti gatii jumlaa fayyadama.",
-    "wholesaleStaffRetail": "Bittaa jumlaa: yeroof gatii jumlaatiin kan gurguruu danda'an abbaa qabeenyaa ykn hoggantoota qofa waan ta'eef gatii idilee fayyadama."
+    "wholesaleStaffRetail": "Bittaa jumlaa: yeroof gatii jumlaatiin kan gurguruu danda'an abbaa qabeenyaa ykn hoggantoota qofa waan ta'eef gatii idilee fayyadama.",
+    "aboveCeiling": "Gurgurtaa kana booda suuqichi {after} qaba; kun daangaa yaadame ({ceiling}) ol. Murtiin keessan; gurgurtaa kan dhaabu daangaa liqii qofa."
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",

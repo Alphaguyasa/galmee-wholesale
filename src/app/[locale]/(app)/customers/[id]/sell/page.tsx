@@ -82,7 +82,13 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           </Link>
         </p>
       ) : (
-        <CreditSaleForm customerId={customer.id} clientRef={crypto.randomUUID()} items={inStock} />
+        <CreditSaleForm
+          customerId={customer.id}
+          clientRef={crypto.randomUUID()}
+          items={inStock}
+          balance={customer.balance}
+          ceiling={ceiling?.ceiling ?? null}
+        />
       )}
     </section>
   );

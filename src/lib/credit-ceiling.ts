@@ -70,3 +70,13 @@ export function suggestCeiling(entries: CeilingEntry[], now: string): CeilingSug
   const ceiling = Math.max(100, Math.round((median(amounts) * 30) / typicalDays / 100) * 100);
   return { ceiling, typicalDays, repayments: amounts.length };
 }
+
+/**
+ * At the counter: the shop's balance after this credit, when it goes above the suggested ceiling (and this sale
+ * adds to the debt), else null. Informs only; the database applies the credit limit.
+ */
+export function balanceAboveCeiling(balance: number, onCredit: number, ceiling: number | null): number | null {
+  if (ceiling === null || !(onCredit > 0)) return null;
+  const after = Math.round((balance + onCredit) * 100) / 100;
+  return after > ceiling ? after : null;
+}

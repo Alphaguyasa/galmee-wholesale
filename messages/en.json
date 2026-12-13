@@ -550,5 +550,12 @@
     "statementTooMany": "Already sent 3 times today. Try again tomorrow.",
     "statementNotFound": "This shop was not found.",
     "statementError": "Could not send. Check the connection and try again."
+  },
+  "Notebook": {
+    "link": "Debts written in a notebook? Photograph the pages",
+    "title": "Bring in your credit notebook",
+    "intro": "Photograph each page of the notebook where you write which shop owes what. You check every line against the photo before any balance is added.",
+    "back": "Back to customers",
+    "errorRole": "Only the owner or a manager can bring in notebook pages."
   }
 }

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CustomerImportForm } from "@/components/customer-import-form";
+import { Link } from "@/i18n/navigation";
 import { listCustomerPhones } from "@/server/dal/customers";
 import { getSession } from "@/server/dal/session";
 
@@ -7,7 +8,7 @@ export default async function ImportCustomersPage({ params }: PageProps<"/[local
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [session, t] = await Promise.all([getSession(), getTranslations("Import")]);
+  const [session, t, tn] = await Promise.all([getSession(), getTranslations("Import"), getTranslations("Notebook")]);
   const allowed = session.profile.role === "owner" || session.profile.role === "manager";
 
   return (
@@ -18,6 +19,11 @@ export default async function ImportCustomersPage({ params }: PageProps<"/[local
           <p>{t("intro")}</p>
           <p className="text-sm text-muted-foreground">{t("format")}</p>
           <CustomerImportForm existingPhones={await listCustomerPhones()} />
+          <p className="text-sm">
+            <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
+              {tn("link")}
+            </Link>
+          </p>
         </>
       ) : (
         <p>{t("errorRole")}</p>

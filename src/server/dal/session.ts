@@ -10,7 +10,7 @@ export type AppRole = Database["public"]["Enums"]["user_role"];
 export type SessionDTO = {
   userId: string;
   profile: { fullName: string; role: AppRole };
-  tenant: { name: string; logoUrl: string | null };
+  tenant: { id: string; name: string; logoUrl: string | null };
 };
 
 export async function redirectTo(href: string): Promise<never> {
@@ -41,7 +41,7 @@ export const getSession = cache(async (): Promise<SessionDTO> => {
   const supabase = await createClient();
   const { data: profile } = await supabase
     .from("profiles")
-    .select("full_name, role, active, tenants(name, logo_url)")
+    .select("full_name, role, active, tenant_id, tenants(name, logo_url)")
     .eq("user_id", userId)
     .maybeSingle();
   if (!profile || !profile.tenants) return redirectTo("/onboarding");
@@ -53,6 +53,6 @@ export const getSession = cache(async (): Promise<SessionDTO> => {
   return {
     userId,
     profile: { fullName: profile.full_name, role: profile.role },
-    tenant: { name: profile.tenants.name, logoUrl: profile.tenants.logo_url },
+    tenant: { id: profile.tenant_id, name: profile.tenants.name, logoUrl: profile.tenants.logo_url },
   };
 });

@@ -5,7 +5,12 @@ import { Link } from "@/i18n/navigation";
 import { getSession } from "@/server/dal/session";
 
 export default async function NewCustomerPage() {
-  const [t, ti, session] = await Promise.all([getTranslations("Customers"), getTranslations("Import"), getSession()]);
+  const [t, ti, tn, session] = await Promise.all([
+    getTranslations("Customers"),
+    getTranslations("Import"),
+    getTranslations("Notebook"),
+    getSession(),
+  ]);
   const canImport = session.profile.role === "owner" || session.profile.role === "manager";
   return (
     <section className="grid max-w-md gap-5 p-4 md:p-0">
@@ -21,11 +26,18 @@ export default async function NewCustomerPage() {
         ]}
       />
       {canImport ? (
-        <p className="text-sm">
-          <Link href="/customers/import" className="text-tarp underline underline-offset-4">
-            {ti("link")}
-          </Link>
-        </p>
+        <ul className="grid gap-1 text-sm">
+          <li>
+            <Link href="/customers/import" className="inline-block py-2 text-tarp underline underline-offset-4">
+              {ti("link")}
+            </Link>
+          </li>
+          <li>
+            <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
+              {tn("link")}
+            </Link>
+          </li>
+        </ul>
       ) : null}
     </section>
   );

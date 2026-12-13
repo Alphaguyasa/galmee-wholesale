@@ -526,7 +526,9 @@
     "filterOne": "{grade} ({count})",
     "new": "New",
     "rowGrade": "{grade}",
-    "filterEmpty": "No shop with this grade."
+    "filterEmpty": "No shop with this grade.",
+    "ceiling": "Suggested ceiling {amount} — typically repays in {days, plural, one {# day} other {# days}}.",
+    "ceilingBecause": "From the last {count} repayments in 6 months."
   },
   "CustomerTelegram": {
     "label": "Telegram",

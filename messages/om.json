@@ -526,7 +526,9 @@
     "filterOne": "{grade} ({count})",
     "new": "Haaraa",
     "rowGrade": "{grade}",
-    "filterEmpty": "Suuqiin sadarkaa kana qabu hin jiru."
+    "filterEmpty": "Suuqiin sadarkaa kana qabu hin jiru.",
+    "ceiling": "Daangaa yaadame: {amount} — yeroo baay'ee guyyaa {days} keessatti kaffala.",
+    "ceilingBecause": "Kaffaltii {count} ji'oota 6 darban irraa."
   },
   "CustomerTelegram": {
     "label": "Telegiraamii",

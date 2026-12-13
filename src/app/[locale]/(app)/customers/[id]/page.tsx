@@ -17,7 +17,9 @@ import { uuidParam } from "@/server/validation";
 import { CustomerSmsForm } from "@/components/customer-sms-form";
 import { canSetCustomerSms } from "@/lib/weekly-sms";
 import { getCustomerSms } from "@/server/dal/sms";
+import { CeilingNote } from "@/components/ceiling-note";
 import { GradeChip } from "@/components/grade-chip";
+import { suggestCeiling } from "@/lib/credit-ceiling";
 import { canSeeGradeNumbers } from "@/lib/grade";
 import { getCustomerGrade } from "@/server/dal/grades";
 import { CustomerStatementSend } from "@/components/customer-statement-send";
@@ -49,6 +51,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     listCustomerTelegramLinks(id),
   ]);
   if (!customer) notFound();
+  const ceiling = suggestCeiling(statement, new Date().toISOString());
 
   const owes = customer.balance > 0;
   const overLimit = owes && customer.creditLimit !== null && customer.balance > customer.creditLimit;
@@ -97,6 +100,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           <dt>{t("creditLimitLabel")}</dt>
           <dd className="money">{customer.creditLimit !== null ? formatBirr(customer.creditLimit, locale) : t("noLimit")}</dd>
         </div>
+        {ceiling ? (
+          <div className="px-4 py-3 md:px-2">
+            <CeilingNote suggestion={ceiling} locale={locale} />
+          </div>
+        ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-2">
           <dt>{t("priceLabel")}</dt>
           <dd className="flex flex-wrap items-center justify-end gap-3">

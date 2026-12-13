@@ -526,7 +526,9 @@
     "filterOne": "{grade} ({count})",
     "new": "አዲስ",
     "rowGrade": "{grade}",
-    "filterEmpty": "በዚህ ደረጃ ሱቅ የለም።"
+    "filterEmpty": "በዚህ ደረጃ ሱቅ የለም።",
+    "ceiling": "የተጠቆመ ገደብ፦ {amount} — በ{days} ቀን ውስጥ ይከፍላል።",
+    "ceilingBecause": "ባለፉት 6 ወራት ከተከፈሉት {count} ክፍያዎች።"
   },
   "CustomerTelegram": {
     "label": "ቴሌግራም",

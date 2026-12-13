@@ -4,13 +4,15 @@ import { CreditSaleForm } from "@/components/credit-sale-form";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatBirr } from "@/lib/money";
-import { getCustomer } from "@/server/dal/customers";
+import { getCustomer, getStatement } from "@/server/dal/customers";
 import { listItems } from "@/server/dal/items";
 import { uuidParam } from "@/server/validation";
 import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
+import { CeilingNote } from "@/components/ceiling-note";
 import { GradeChip } from "@/components/grade-chip";
+import { suggestCeiling } from "@/lib/credit-ceiling";
 import { canSeeGradeNumbers, showOwnerDecidesHint } from "@/lib/grade";
 import { getCustomerGrade } from "@/server/dal/grades";
 
@@ -20,7 +22,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade] = await Promise.all([
+  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade, statement] = await Promise.all([
     getTranslations("Sales"),
     getTranslations("Customers"),
     getTranslations("Grade"),
@@ -29,8 +31,10 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
     getSession(),
     isWholesaleCustomer(id),
     getCustomerGrade(id),
+    getStatement(id),
   ]);
   if (!customer) notFound();
+  const ceiling = suggestCeiling(statement, new Date().toISOString());
 
   // The same rule the server applies when the sale is saved (recordCreditSale), so the form shows what is charged.
   const role = session.profile.role;
@@ -58,6 +62,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           {customer.creditLimit !== null ? ` · ${tc("creditLimitLabel")} ${formatBirr(customer.creditLimit, locale)}` : null}
         </p>
         {grade ? <GradeChip grade={grade} showNumbers={canSeeGradeNumbers(role)} /> : null}
+        {ceiling ? <CeilingNote suggestion={ceiling} locale={locale} /> : null}
         {showOwnerDecidesHint(grade?.grade ?? null, customer.balance, customer.creditLimit) ? (
           <p role="note" className="text-sm text-muted-foreground">
             {tg("ownerDecides")}

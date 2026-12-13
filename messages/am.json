@@ -528,7 +528,8 @@
     "rowGrade": "{grade}",
     "filterEmpty": "በዚህ ደረጃ ሱቅ የለም።",
     "ceiling": "የተጠቆመ ገደብ፦ {amount} — በ{days} ቀን ውስጥ ይከፍላል።",
-    "ceilingBecause": "ባለፉት 6 ወራት ከተከፈሉት {count} ክፍያዎች።"
+    "ceilingBecause": "ባለፉት 6 ወራት ከተከፈሉት {count} ክፍያዎች።",
+    "ceilingTitle": "የተጠቆመ ገደብ"
   },
   "CustomerTelegram": {
     "label": "ቴሌግራም",

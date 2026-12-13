@@ -101,8 +101,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           <dd className="money">{customer.creditLimit !== null ? formatBirr(customer.creditLimit, locale) : t("noLimit")}</dd>
         </div>
         {ceiling ? (
-          <div className="px-4 py-3 md:px-2">
-            <CeilingNote suggestion={ceiling} locale={locale} />
+          <div className="grid gap-1 px-4 py-3 md:px-2">
+            <dt className="sr-only">{tg("ceilingTitle")}</dt>
+            <dd>
+              <CeilingNote suggestion={ceiling} locale={locale} />
+            </dd>
           </div>
         ) : null}
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-2">
@@ -112,39 +115,35 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             {canSetWholesale(session.profile.role) ? <WholesaleBuyerToggle customerId={customer.id} on={wholesaleBuyer} /> : null}
           </dd>
         </div>
-        <div className="grid gap-3 px-4 py-3 md:px-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-3">
-            <dt>
-              <Link href="/sms" className="text-tarp underline underline-offset-4">
-                {tsms("customerLabel")}
-              </Link>
-            </dt>
-            <dd className={sms.optedOut ? "text-muted-foreground" : undefined}>
-              {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
-            </dd>
-          </div>
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
+          <dt className="break-words">
+            <Link href="/sms" className="text-tarp underline underline-offset-4">
+              {tsms("customerLabel")}
+            </Link>
+          </dt>
+          <dd className={`text-right ${sms.optedOut ? "text-muted-foreground" : ""}`}>
+            {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
+          </dd>
           {sp.sms === "saved" ? (
-            <dd role="status" className="text-sm text-paid">
+            <dd role="status" className="col-span-2 text-sm text-paid">
               {tsms("savedShop")}
             </dd>
           ) : null}
           {canSetCustomerSms(session.profile.role) ? (
-            <dd>
+            <dd className="col-span-2">
               <CustomerSmsForm customerId={customer.id} optedOut={sms.optedOut} lang={sms.lang} />
             </dd>
           ) : null}
         </div>
         {canSetCustomerSms(session.profile.role) ? (
-          <div className="grid gap-3 px-4 py-3 md:px-2">
-            <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <dt>{ttg("label")}</dt>
-              <dd className={tgLinks.length === 0 ? "text-muted-foreground" : "font-bold text-money-in"}>
-                {tgLinks.length === 0 ? ttg("notConnected") : ttg("connectedSince", { date: formatEthiopianDate(tgLinks[0].createdAt, locale) })}
-              </dd>
-            </div>
-            <dd className="text-sm text-muted-foreground">{ttg("why")}</dd>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
+            <dt className="break-words">{ttg("label")}</dt>
+            <dd className={`text-right ${tgLinks.length === 0 ? "text-muted-foreground" : "font-bold text-money-in"}`}>
+              {tgLinks.length === 0 ? ttg("notConnected") : ttg("connectedSince", { date: formatEthiopianDate(tgLinks[0].createdAt, locale) })}
+            </dd>
+            <dd className="col-span-2 text-sm text-muted-foreground">{ttg("why")}</dd>
             {tgLinks.map((l) => (
-              <dd key={l.id}>
+              <dd key={l.id} className="col-span-2">
                 <form action={disconnectCustomerTelegram}>
                   <input type="hidden" name="link" value={l.id} />
                   <input type="hidden" name="customer" value={customer.id} />
@@ -155,11 +154,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
               </dd>
             ))}
             {tgLinks.length > 0 ? (
-              <dd>
+              <dd className="col-span-2">
                 <CustomerStatementSend customerId={customer.id} />
               </dd>
             ) : null}
-            <dd>
+            <dd className="col-span-2">
               <CustomerTelegramInvite customerId={customer.id} shopName={customer.name} businessName={session.tenant.name} />
             </dd>
           </div>

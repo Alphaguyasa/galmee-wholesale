@@ -1,18 +1,28 @@
 "use server";
 
-import { canSetCustomerSms, canSwitchWeeklySms, parseSmsLang } from "@/lib/weekly-sms";
+import { canSetCustomerSms, canSwitchWeeklySms, checkTypedCount, parseSmsLang, planWeeklySms } from "@/lib/weekly-sms";
 import { getCustomer } from "@/server/dal/customers";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { setCustomerSms, setWeeklySmsOn } from "@/server/dal/sms";
+import { getWeeklySmsInputs, setCustomerSms, setWeeklySmsOn } from "@/server/dal/sms";
 import { uuidParam } from "@/server/validation";
 import type { FormState } from "./auth";
 
-/** Owner only: turns the Monday balance SMS on or off for the whole business. */
+/**
+ * Owner only: turns the Monday balance SMS on or off for the whole business. Turning it on messages every listed
+ * shop, so the owner must type the number of shops shown; it is checked here against a fresh count, so a screen
+ * left open while shops were added cannot switch it on for more shops than the owner saw.
+ */
 export async function switchWeeklySms(_prev: FormState, formData: FormData): Promise<FormState> {
   const session = await getSession();
   if (!canSwitchWeeklySms(session.profile.role)) return { error: "errorRole" };
   const on = formData.get("on");
   if (on !== "1" && on !== "0") return { error: "errorSave" };
+  if (on === "1") {
+    const inputs = await getWeeklySmsInputs();
+    const check = checkTypedCount(formData.get("confirm"), planWeeklySms(inputs.customers, inputs.prefs).total);
+    if (check === "empty") return { error: "errorConfirmEmpty" };
+    if (check === "mismatch") return { error: "errorConfirmMismatch" };
+  }
   if (!(await setWeeklySmsOn(on === "1"))) return { error: "errorSave" };
   return redirectTo(`/sms?saved=${on}`);
 }

@@ -503,7 +503,11 @@
     "errorRole": "Only the owner can change this.",
     "errorSave": "Could not save. Check the connection and try again.",
     "errorSmsRole": "Only the owner or a manager can change this.",
-    "errorSmsSave": "Could not save. Check the connection and try again."
+    "errorSmsSave": "Could not save. Check the connection and try again.",
+    "confirmHint": "{count, plural, =0 {No shop gets an SMS yet. New shops that owe are added each Monday.} one {Once on, # shop gets an SMS every Monday.} other {Once on, # shops get an SMS every Monday.}}",
+    "confirmLabel": "Type {count} to confirm",
+    "errorConfirmEmpty": "Type the number of shops first.",
+    "errorConfirmMismatch": "The number does not match. The list may have changed: reload the page and check the count."
   },
   "Grade": {
     "title": "Pays back",

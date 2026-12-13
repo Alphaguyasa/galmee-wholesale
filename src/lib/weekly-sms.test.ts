@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   canSetCustomerSms,
   canSwitchWeeklySms,
+  checkTypedCount,
   nextMonday,
   parseSmsLang,
   planWeeklySms,
@@ -79,5 +80,31 @@ describe("nextMonday", () => {
     expect(nextMonday("2026-12-13")).toBe("2026-12-14"); // Sunday
     expect(nextMonday("2026-12-28")).toBe("2026-12-28");
     expect(nextMonday("2026-12-31")).toBe("2027-01-04");
+  });
+});
+
+describe("checkTypedCount (typed confirmation before the Monday SMS switches on)", () => {
+  it("accepts exactly the number of shops shown, spaces ignored", () => {
+    expect(checkTypedCount("25", 25)).toBe("ok");
+    expect(checkTypedCount(" 25 ", 25)).toBe("ok");
+    expect(checkTypedCount("0", 0)).toBe("ok");
+    expect(checkTypedCount("025", 25)).toBe("ok");
+  });
+  it("refuses an empty or missing answer", () => {
+    expect(checkTypedCount("", 25)).toBe("empty");
+    expect(checkTypedCount("   ", 25)).toBe("empty");
+    expect(checkTypedCount(null, 25)).toBe("empty");
+    expect(checkTypedCount(undefined, 0)).toBe("empty");
+  });
+  it("refuses another number, words and decimals", () => {
+    expect(checkTypedCount("24", 25)).toBe("mismatch");
+    expect(checkTypedCount("yes", 25)).toBe("mismatch");
+    expect(checkTypedCount("25.0", 25)).toBe("mismatch");
+    expect(checkTypedCount("2 5", 25)).toBe("mismatch");
+    expect(checkTypedCount("1234567", 1234567)).toBe("mismatch");
+  });
+  it("reads Arabic-Indic and full-width digits from other keyboards", () => {
+    expect(checkTypedCount("\u0662\u0665", 25)).toBe("ok");
+    expect(checkTypedCount("\uFF12\uFF15", 25)).toBe("ok");
   });
 });

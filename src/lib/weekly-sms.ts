@@ -84,3 +84,21 @@ export function nextMonday(today: string): string {
   d.setUTCDate(d.getUTCDate() + add);
   return d.toISOString().slice(0, 10);
 }
+
+export type TypedConfirm = "ok" | "empty" | "mismatch";
+
+/**
+ * Turning the Monday SMS on sends a message to every listed shop, so the owner types the number of shops shown
+ * on the screen before it switches on. Spaces around the number are ignored; Arabic-Indic and full-width digits
+ * from other phone keyboards are read as 0-9. The server checks it again against its own fresh count.
+ */
+export function checkTypedCount(typed: unknown, expected: number): TypedConfirm {
+  if (typeof typed !== "string") return "empty";
+  const value = typed
+    .trim()
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[０-９]/g, (d) => String(d.charCodeAt(0) - 0xff10));
+  if (value === "") return "empty";
+  if (!/^\d{1,6}$/.test(value)) return "mismatch";
+  return Number(value) === expected ? "ok" : "mismatch";
+}

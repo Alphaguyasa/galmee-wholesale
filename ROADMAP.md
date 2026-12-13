@@ -17,6 +17,7 @@
 - [x] Offline queue for the credit sale + repayment with client_ref
 - [x] Sync status indicator
 - [x] Retail/wholesale dual price on item + per-customer flag: wholesale price on each item, wholesale buyers marked on the customer page, credit sales to them use the wholesale price (owner and manager)
+- [x] Turning on the Monday SMS asks the owner to type the number of shops it will reach (shown with the message preview); the server checks the number again, so a stale screen cannot switch it on
 - [ ] Staff can sell at the wholesale price too (waits for a shared rule that lets the sale accept app prices)
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
 - [x] Message times on the Telegram page: quiet hours (start 19:00-23:00, end 06:00-08:00) and the holidays the business keeps (Orthodox, Muslim, both or none); owners and managers change them, everyone else sees them

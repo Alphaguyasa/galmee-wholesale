@@ -50,7 +50,7 @@ export default async function SmsPage({ params, searchParams }: PageProps<"/[loc
             {t("off")}
           </StatusBadge>
         )}
-        {canSwitchWeeklySms(session.profile.role) ? <WeeklySmsSwitch on={on} /> : <p className="text-sm">{t("ownerOnly")}</p>}
+        {canSwitchWeeklySms(session.profile.role) ? <WeeklySmsSwitch on={on} shops={plan.total} /> : <p className="text-sm">{t("ownerOnly")}</p>}
         <p className="text-sm text-muted-foreground">{t("costNote")}</p>
       </section>
 

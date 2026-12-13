@@ -503,7 +503,11 @@
     "errorRole": "Kana jijjiiruu kan danda'u abbaa qabeenyaa qofa.",
     "errorSave": "Olkaa'uun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa.",
     "errorSmsRole": "Kana jijjiiruu kan danda'an abbaa qabeenyaa ykn hoggantaa qofa.",
-    "errorSmsSave": "Olkaa'uun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa."
+    "errorSmsSave": "Olkaa'uun hin danda'amne. Walqunnamtii mirkaneessiitii irra deebi'aa yaalaa.",
+    "confirmHint": "{count, plural, =0 {Ammaaf suuqni SMS argatu hin jiru. Suuqonni haaraan liqii qaban Wiixata hunda ni dabalamu.} other {Yoo banamte, Wiixata hunda suuqota #f SMS ni ergama.}}",
+    "confirmLabel": "Mirkaneessuuf {count} barreessi",
+    "errorConfirmEmpty": "Dura lakkoofsa suuqotaa barreessi.",
+    "errorConfirmMismatch": "Lakkoofsi wal hin simu. Tarreen jijjiiramee ta'uu danda'a: fuula irra deebi'ii bani, lakkoofsa ilaali."
   },
   "Grade": {
     "title": "Kaffaltii deebisuu",

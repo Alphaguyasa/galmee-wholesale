@@ -100,4 +100,5 @@
 - [x] Playwright screenshot script for 360 px and 1280 px
 - [x] `npm audit` clean, Dependabot active
 - [x] Self-audit (the security guidelines section 9) recorded in the dev log
+- [x] Password asked again for sensitive changes when it was last typed more than 15 minutes ago: staff roles, deactivating, and the bulk CSV downloads (checked on the server from the sign-in time in the session token)
 - [x] Log out on a shared phone leaves no saved shop pages behind (and waits while records are still queued)

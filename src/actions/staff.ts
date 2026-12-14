@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { INVITE_CODE, normalizeCode, type RedeemStatus } from "@/lib/galmee/staff";
+import { hasRecentAuth } from "@/server/dal/reauth";
 import { getSession } from "@/server/dal/session";
 import { createInvite, redeemInvite, revokeInvite, setStaffActive, setStaffRole, type StaffActionResult } from "@/server/dal/staff";
 
@@ -40,6 +41,7 @@ export async function changeStaffRole(userId: unknown, role: unknown): Promise<S
   const parsed = z.object({ userId: uuid, role: z.enum(["owner", "manager", "staff"]) }).safeParse({ userId, role });
   if (!parsed.success) return { ok: false, code: "generic" };
   if (!(await isOwner())) return { ok: false, code: "forbidden" };
+  if (!(await hasRecentAuth())) return { ok: false, code: "reauth" };
   return setStaffRole(parsed.data.userId, parsed.data.role);
 }
 
@@ -47,6 +49,7 @@ export async function changeStaffActive(userId: unknown, active: unknown): Promi
   const parsed = z.object({ userId: uuid, active: z.boolean() }).safeParse({ userId, active });
   if (!parsed.success) return { ok: false, code: "generic" };
   if (!(await isOwner())) return { ok: false, code: "forbidden" };
+  if (!(await hasRecentAuth())) return { ok: false, code: "reauth" };
   return setStaffActive(parsed.data.userId, parsed.data.active);
 }
 

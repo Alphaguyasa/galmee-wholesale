@@ -1,6 +1,8 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Download } from "lucide-react";
+import { checkRecentAuth, confirmPassword } from "@/actions/reauth";
 import { DemoReset } from "@/components/demo-reset";
+import { ReauthLink } from "@/components/galmee/reauth-link";
 import { ListSheet } from "@/components/galmee/list-row";
 import { EXPORT_KINDS } from "@/lib/csv";
 import { canResetDemo } from "@/lib/demo";
@@ -32,9 +34,11 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/[
           <ListSheet>
             {EXPORT_KINDS.map((kind) => (
               <li key={kind}>
-                <a
+                <ReauthLink
                   href={`/api/export/${kind}`}
-                  download
+                  lang={locale}
+                  check={checkRecentAuth}
+                  confirm={confirmPassword}
                   className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring"
                 >
                   <span className="grid min-w-0 flex-1 gap-0.5">
@@ -42,7 +46,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/[
                     <span className="text-sm text-muted-foreground">{t(`kinds.${kind}.sub`)}</span>
                   </span>
                   <Download className="size-5 shrink-0 text-tarp" aria-hidden />
-                </a>
+                </ReauthLink>
               </li>
             ))}
           </ListSheet>

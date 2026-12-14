@@ -3,9 +3,11 @@
 import { useRouter } from "@/i18n/navigation";
 import { useState, useTransition } from "react";
 import { InviteSheet, type InviteRequest } from "@/components/galmee/invite-sheet";
+import { ReauthSheet } from "@/components/galmee/reauth-sheet";
 import { StaffList } from "@/components/galmee/staff-list";
 import { staffStrings, type StaffErrorKey, type StaffInvite, type StaffMember, type StaffRole } from "@/lib/galmee/staff";
 import { changeStaffActive, changeStaffRole, inviteStaff, revokeStaffInvite } from "@/actions/staff";
+import { confirmPassword } from "@/actions/reauth";
 
 /** Settings → Staff: the kit's staff list and invite sheet, wired to this app's server actions. */
 export function StaffScreen({
@@ -34,6 +36,9 @@ export function StaffScreen({
   const [origin, setOrigin] = useState("");
   const [now, setNow] = useState(0);
 
+  // A change refused with "reauth" waits here while the password sheet is open, then runs again.
+  const [retry, setRetry] = useState<(() => void) | null>(null);
+
   const say = (code: StaffErrorKey) => s.errors[code] ?? s.errors.generic;
 
   function memberChange(userId: string, run: () => ReturnType<typeof changeStaffRole>) {
@@ -41,8 +46,9 @@ export function StaffScreen({
     setListError(null);
     startTransition(async () => {
       const result = await run();
-      if (!result.ok) setListError(say(result.code));
       setBusyUserId(null);
+      if (!result.ok && result.code === "reauth") return setRetry(() => () => memberChange(userId, run));
+      if (!result.ok) setListError(say(result.code));
       router.refresh();
     });
   }
@@ -66,6 +72,17 @@ export function StaffScreen({
         }}
         onSetRole={(userId, role) => memberChange(userId, () => changeStaffRole(userId, role))}
         onSetActive={(userId, active) => memberChange(userId, () => changeStaffActive(userId, active))}
+      />
+      <ReauthSheet
+        open={retry !== null}
+        lang={lang}
+        confirm={confirmPassword}
+        onClose={() => setRetry(null)}
+        onConfirmed={() => {
+          const run = retry;
+          setRetry(null);
+          run?.();
+        }}
       />
       <InviteSheet
         open={sheetOpen}

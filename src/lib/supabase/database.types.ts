@@ -2563,6 +2563,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      bot_pending_links: {
+        Args: Record<PropertyKey, never>
+        Returns: { id: string; kind: string; chat_name: string | null; requested_at: string; expires_at: string }[]
+      }
+      bot_confirm_link: {
+        Args: { p_id: string; p_accept: boolean }
+        Returns: Json
+      }
       tenant_notify_settings_get: {
         Args: Record<PropertyKey, never>
         Returns: { quiet_from: string; quiet_to: string; observance: string; saved: boolean }[]

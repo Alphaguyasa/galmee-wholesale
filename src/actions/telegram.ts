@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { parseNotifySettings, type NotifySettings } from "@/lib/galmee/notify-settings";
+import type { ConfirmResult } from "@/lib/galmee/telegram-confirm";
 import {
   createCustomerLinkCode,
   createMyLinkCode,
+  decidePendingTelegramChat,
   revokeTelegramLink,
   saveNotifySettings,
   sendStatementTelegram,
@@ -68,4 +71,13 @@ export async function saveMessageTimes(input: NotifySettings): Promise<boolean> 
   const ok = await saveNotifySettings(parsed);
   if (ok) revalidatePath("/[locale]/telegram", "page");
   return ok;
+}
+
+export async function decideTelegramChat(id: unknown, accept: unknown): Promise<ConfirmResult> {
+  await getSession();
+  const parsed = z.object({ id: z.uuid(), accept: z.boolean() }).safeParse({ id, accept });
+  if (!parsed.success) return { ok: false, reason: "generic" };
+  const r = await decidePendingTelegramChat(parsed.data.id, parsed.data.accept);
+  revalidatePath("/[locale]/telegram", "page");
+  return r;
 }

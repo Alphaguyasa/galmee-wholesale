@@ -1,14 +1,15 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, CircleDashed } from "lucide-react";
-import { disconnectTelegram, saveMessageTimes } from "@/actions/telegram";
+import { decideTelegramChat, disconnectTelegram, saveMessageTimes } from "@/actions/telegram";
 import { NotifySettingsForm } from "@/components/galmee/notify-settings-form";
 import { StatusBadge } from "@/components/galmee/status-badge";
+import { TelegramConfirmCard } from "@/components/galmee/telegram-confirm-card";
 import { TelegramConnect } from "@/components/telegram-connect";
 import { Button } from "@/components/ui/button";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { getSession } from "@/server/dal/session";
-import { getNotifySettings, listMyTelegramLinks } from "@/server/dal/telegram";
+import { getNotifySettings, getPendingTelegramChats, listMyTelegramLinks } from "@/server/dal/telegram";
 
 const LANGS = ["am", "om", "en"] as const;
 
@@ -18,7 +19,11 @@ export default async function TelegramPage({ params }: PageProps<"/[locale]/tele
   const locale = rawLocale as AppLocale;
 
   const [session, t] = await Promise.all([getSession(), getTranslations("Telegram")]);
-  const [links, notify] = await Promise.all([listMyTelegramLinks(session.userId), getNotifySettings()]);
+  const [links, waiting, notify] = await Promise.all([
+    listMyTelegramLinks(session.userId),
+    getPendingTelegramChats(),
+    getNotifySettings(),
+  ]);
   const isOwner = session.profile.role === "owner" || session.profile.role === "manager";
 
   return (
@@ -27,6 +32,8 @@ export default async function TelegramPage({ params }: PageProps<"/[locale]/tele
         <h1 className="text-[1.375rem] font-bold">{t("title")}</h1>
         <p className="mt-1 text-muted-foreground">{isOwner ? t("introOwner") : t("introStaff")}</p>
       </div>
+
+      <TelegramConfirmCard lang={locale} chats={waiting} now={new Date().toISOString()} onDecide={decideTelegramChat} />
 
       {links.length === 0 ? (
         <StatusBadge tone="neutral" icon={CircleDashed} className="justify-self-start">

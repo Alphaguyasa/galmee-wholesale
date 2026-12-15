@@ -626,5 +626,21 @@
     "footer": "Gatiin jijjiiramuu danda'a; baay'ee ajajuun dura gaafadhu.",
     "capped": "Meeshaalee jalqabaa 2000 qofatu tarreeffame.",
     "link": "Tarree gatii suuqiiwwaniif"
+  },
+  "Reorder": {
+    "back": "Meeshaalee",
+    "title": "Tarree ajajaa",
+    "intro": "Meeshaalee sadarkaa ajajaa isaanii gadi jiran, ykn saffisa torban lamaan darbeen torban lama biroo hin geenye. Gara dhiyeessaa fudhadhuu waan bitte barreessi.",
+    "print": "Maxxansi",
+    "empty": "Kan ajajamu hin jiru: meeshaaleen hundi sadarkaa isaanii ol jiru, torban lamas ni ga'u.",
+    "count": "{count, plural, one {Meeshaa #} other {Meeshaalee #}}",
+    "cost": "baasii har'aatiin gara {amount}",
+    "line": "{onHand} {unit} hafe · guyyaa 14 keessatti {sold} gurgurame",
+    "out": "Dhumeera",
+    "low": "Sadarkaa ajajaa gadi ({level})",
+    "fast": "Torban lama hin ga'u",
+    "suggest": "gara {qty}",
+    "capped": "Gurgurtaa dhumaa 5000 qofatu dubbifame.",
+    "link": "Tarree ajajaa"
   }
 }

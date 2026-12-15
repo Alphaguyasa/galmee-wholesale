@@ -626,5 +626,21 @@
     "footer": "Prices can change; ask before ordering large quantities.",
     "capped": "Only the first 2000 items are listed.",
     "link": "Price list for shops"
+  },
+  "Reorder": {
+    "back": "Items",
+    "title": "Reorder list",
+    "intro": "Items at or under their reorder level, or that will not last two more weeks at the pace of the last two weeks. Take it to the supplier and write what you buy.",
+    "print": "Print",
+    "empty": "Nothing to reorder: every item is above its level and will last two more weeks.",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "cost": "about {amount} at today's cost",
+    "line": "{onHand} {unit} left · sold {sold} in 14 days",
+    "out": "Out of stock",
+    "low": "At or under the reorder level ({level})",
+    "fast": "Will not last two weeks",
+    "suggest": "about {qty}",
+    "capped": "Only the latest 5000 sales were read.",
+    "link": "Reorder list"
   }
 }

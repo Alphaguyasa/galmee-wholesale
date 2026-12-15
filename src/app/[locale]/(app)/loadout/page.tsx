@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { z } from "zod";
-import { LoadoutPrintButton } from "@/components/loadout-print-button";
+import { PagePrintButton } from "@/components/page-print-button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
@@ -42,7 +42,7 @@ export default async function LoadoutPage({ params, searchParams }: PageProps<"/
             <ChevronRight className="size-4" aria-hidden />
           </Link>
         ) : null}
-        {sheet.drops.length > 0 ? <LoadoutPrintButton label={t("print")} /> : null}
+        {sheet.drops.length > 0 ? <PagePrintButton label={t("print")} /> : null}
       </div>
 
       {sheet.drops.length === 0 ? (

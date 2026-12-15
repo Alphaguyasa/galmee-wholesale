@@ -607,5 +607,24 @@
     "signature": "Kan fudhate:",
     "capped": "Gurgurtaa guyyaa jalqabaa 2000 qofatu tarree kana irra jira.",
     "link": "Tarree fe'umsaa konkolaachisaaf"
+  },
+  "PriceList": {
+    "back": "Meeshaalee",
+    "title": "Tarree gatii",
+    "intro": "Tarree gatii qulqulluu suuqiiwwaniif kennamu ykn suuraan ergamu: meeshaa hundaa gatii isaa wajjin, gatii jumlaa yoo kaa'atte isas.",
+    "whichLabel": "Meeshaalee kam",
+    "inStock": "Kan jiran",
+    "all": "Meeshaalee hunda",
+    "print": "Maxxansi",
+    "empty": "Meeshaan gatii qabu kan agarsiifamu hin jiru.",
+    "printedOn": "Gatii {date}",
+    "currency": "qarshiidhaan",
+    "item": "Meeshaa",
+    "price": "Gatii",
+    "wholesale": "Jumlaa",
+    "per": "{unit} tokkoof",
+    "footer": "Gatiin jijjiiramuu danda'a; baay'ee ajajuun dura gaafadhu.",
+    "capped": "Meeshaalee jalqabaa 2000 qofatu tarreeffame.",
+    "link": "Tarree gatii suuqiiwwaniif"
   }
 }

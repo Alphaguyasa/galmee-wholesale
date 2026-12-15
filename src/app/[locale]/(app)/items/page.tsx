@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { PackageMinus, PackagePlus, Plus, Search } from "lucide-react";
+import { PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -20,7 +20,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const removedId = uuidParam.safeParse(sp.removed);
   const pricedId = uuidParam.safeParse(sp.priced);
 
-  const [t, items, session] = await Promise.all([getTranslations("Items"), listItems(query, locale), getSession()]);
+  const [t, tp, items, session] = await Promise.all([getTranslations("Items"), getTranslations("PriceList"), listItems(query, locale), getSession()]);
   const canAdd = session.profile.role !== "staff";
   const low = items.filter((i) => i.onHand <= i.reorderLevel).length;
   const received = receivedId.success ? items.find((i) => i.id === receivedId.data) : undefined;
@@ -52,6 +52,16 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
           {t("removed", { name: removed.name, qty: formatQty(removed.onHand), unit: removed.unit })}
         </p>
       ) : null}
+
+      <div className="px-4 pt-4 md:px-0">
+        <Link
+          href="/items/price-list"
+          className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <ReceiptText className="size-4" aria-hidden />
+          {tp("link")}
+        </Link>
+      </div>
 
       <form method="get" role="search" className="relative px-4 pt-4 md:px-0">
         <label htmlFor="q" className="sr-only">

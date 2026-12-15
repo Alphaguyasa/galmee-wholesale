@@ -182,3 +182,38 @@ export async function addItems(rows: ItemImportRow[]): Promise<{ added: number; 
   }
   return { added: data.length, stockFailed };
 }
+
+const PRICE_LIST_CAP = 2000;
+
+/** Every active item with both prices and the quantity on hand, for the printed price list. */
+export async function listPriceListItems(locale: Locale): Promise<{ items: ItemRowDTO[]; capped: boolean }> {
+  const supabase = await createClient();
+  const { data: items, error } = await supabase
+    .from("items")
+    .select("id, name_en, name_am, name_om, unit, price, cost, reorder_level")
+    .eq("active", true)
+    .order("name_en")
+    .limit(PRICE_LIST_CAP);
+  if (error) throw new Error("items_load_failed");
+  if (items.length === 0) return { items: [], capped: false };
+  const ids = items.map((i) => i.id);
+  const [{ data: stock, error: stockError }, wholesale] = await Promise.all([
+    supabase.from("item_stock").select("item_id, qty_on_hand").in("item_id", ids),
+    getWholesalePrices(ids),
+  ]);
+  if (stockError) throw new Error("stock_load_failed");
+  const onHand = new Map(stock.map((s) => [s.item_id, s.qty_on_hand ?? 0]));
+  return {
+    items: items.map((row) => ({
+      id: row.id,
+      name: pickName(row, locale),
+      unit: row.unit,
+      price: Number(row.price),
+      cost: Number(row.cost),
+      onHand: Number(onHand.get(row.id) ?? 0),
+      reorderLevel: Number(row.reorder_level),
+      wholesalePrice: wholesale.get(row.id) ?? null,
+    })),
+    capped: items.length >= PRICE_LIST_CAP,
+  };
+}

@@ -607,5 +607,24 @@
     "signature": "Received by:",
     "capped": "Only the first 2000 sales of the day are on this sheet.",
     "link": "Load-out sheet for the driver"
+  },
+  "PriceList": {
+    "back": "Items",
+    "title": "Price list",
+    "intro": "A clean price list to hand to shops or send as a photo: every item with its price, and the wholesale price where you set one.",
+    "whichLabel": "Which items",
+    "inStock": "In stock",
+    "all": "All items",
+    "print": "Print",
+    "empty": "No priced items to show.",
+    "printedOn": "Prices on {date}",
+    "currency": "in birr",
+    "item": "Item",
+    "price": "Price",
+    "wholesale": "Wholesale",
+    "per": "per {unit}",
+    "footer": "Prices can change; ask before ordering large quantities.",
+    "capped": "Only the first 2000 items are listed.",
+    "link": "Price list for shops"
   }
 }

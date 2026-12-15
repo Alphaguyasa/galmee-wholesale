@@ -153,11 +153,29 @@ export function salesByItem(lines: SoldLine[], items: Map<string, ItemInfo>, unk
     .sort((x, y) => num(y.revenue) - num(x.revenue) || String(x.item).localeCompare(String(y.item)));
 }
 
+export type ShopSale = { customerId: string | null; name: string | null; total: number; paid: number };
+
+/** Sales of the period per shop: how many sales, how much bought, paid at the sale and given on credit. Biggest first. */
+export function salesByShop(sales: ShopSale[], walkIn: string): ReportRow[] {
+  const by = new Map<string, { name: string; count: number; total: number; paid: number }>();
+  for (const s of sales) {
+    const key = s.customerId ?? "-";
+    const a = by.get(key) ?? { name: s.customerId ? (s.name ?? "?") : walkIn, count: 0, total: 0, paid: 0 };
+    a.count += 1;
+    a.total = cents(a.total + num(s.total));
+    a.paid = cents(a.paid + num(s.paid));
+    by.set(key, a);
+  }
+  return [...by]
+    .map(([id, a]) => ({ id, customer: a.name, sale_count: a.count, total: a.total, paid: a.paid, credit: cents(Math.max(0, a.total - a.paid)) }))
+    .sort((x, y) => y.total - x.total || x.customer.localeCompare(y.customer));
+}
+
 const L = (en: string, am: string, om: string) => ({ en, am, om });
 const DATE = { key: "created_at", label: L("Date", "ቀን", "Guyyaa"), eth_date: true } as const;
 const CUSTOMER = { key: "customer", label: L("Shop", "ሱቅ", "Suuqii") } as const;
 
-export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff", items: "wh:items" } as const;
+export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff", items: "wh:items", shops: "wh:shops" } as const;
 
 export const WHOLESALE_REPORTS: ReportDef[] = [
   {
@@ -249,6 +267,23 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
       { key: "qty", label: L("Quantity", "ብዛት", "Baay'ina") },
       { key: "revenue", label: L("Sold for", "የተሸጠበት", "Kan itti gurgurame"), money: true },
       { key: "margin", label: L("Margin (est.)", "ትርፍ (ግምት)", "Bu'aa (tilmaama)"), money: true },
+    ],
+  },
+  {
+    key: "shops",
+    title: L("Sales by shop", "ሽያጭ በሱቅ", "Gurgurtaa suuqiin"),
+    source: { view: SOURCES.shops },
+    tiles: [
+      { key: "total", label: L("Sold", "የተሸጠ", "Kan gurgurame"), agg: "sum", col: "total", money: true },
+      { key: "credit", label: L("Given on credit", "በዱቤ የተሰጠ", "Liqaan kenname"), agg: "sum", col: "credit", money: true },
+      { key: "count", label: L("Shops", "ሱቆች", "Suuqota"), agg: "count" },
+    ],
+    columns: [
+      CUSTOMER,
+      { key: "sale_count", label: L("Sales", "ሽያጮች", "Gurgurtaalee") },
+      { key: "total", label: L("Bought", "የገዛው", "Kan bite"), money: true },
+      { key: "paid", label: L("Paid at sale", "በሽያጩ የተከፈለ", "Yeroo gurgurtaa kaffalame"), money: true },
+      { key: "credit", label: L("On credit", "በዱቤ", "Liqaan"), money: true },
     ],
   },
 ];

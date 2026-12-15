@@ -37,6 +37,7 @@
 - [x] Load-out sheet for the driver (Reports → Load-out sheet): any day's sales to shops as one page, what to load on the truck (summed, with how many shops take it) and one block per shop in order-taken order with its lines, amount, what is left to collect and a line to sign; prints on A4 or the phone
 - [x] Price list for shops (Items → Price list): every priced item by name with its price and the wholesale price where set, in-stock only or all, printable or sent as a photo, in the screen language
 - [x] Report "Sales by item" for owners and managers: quantity and money per item for any period, with the margin at today's cost (marked as an estimate), CSV and 80 mm print like the other reports
+- [x] Report "Sales by shop": per shop for any period, number of sales, bought, paid at the sale and given on credit, biggest buyers first
 - [x] Reorder list for the supplier trip (Items → Reorder list): items at or under their reorder level or that will not last two more weeks, out of stock first, with what is left, two weeks of sales, a suggested quantity above a blank, and the money needed at today's cost for owners and managers; printable
 
 ## M0: Foundation (shared pattern for all Galmee products)

@@ -367,7 +367,8 @@
     "title": "Reports",
     "intro": "Sales, repayments and who owes, for today, this week, this Ethiopian month or any days you pick.",
     "ageingNow": "Owed as of now; the period does not change it.",
-    "link": "Reports by week and month"
+    "link": "Reports by week and month",
+    "walkIn": "Walk-in (no shop)"
   },
   "Incoming": {
     "title": "Incoming payments",

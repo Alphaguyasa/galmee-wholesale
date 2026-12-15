@@ -6,7 +6,7 @@ import { createReportFetcher, tileValue } from "@/lib/galmee/report";
 import { reportCsv } from "@/lib/galmee/report-csv";
 import { resolveChoice } from "@/lib/galmee/period-picker";
 import { collectionsByStaff } from "./staff-collections";
-import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
+import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
 
 const def = (key: string) => WHOLESALE_REPORTS.find((d) => d.key === key)!;
 
@@ -152,6 +152,22 @@ describe("salesByItem", () => {
       { id: "sugar", item: "Sugar 50kg", unit: "bag", qty: 1, revenue: 4200, margin: null },
       { id: "oil", item: "Cooking oil 3L", unit: "jerrycan", qty: 3, revenue: 2800, margin: 400 },
       { id: "gone", item: "?", unit: "", qty: 1, revenue: 10, margin: null },
+    ]);
+  });
+});
+
+describe("salesByShop", () => {
+  it("sums sales per shop, biggest first, walk-in sales together", () => {
+    const rows = salesByShop([
+      { customerId: "a", name: "Abdi Shop", total: 1000, paid: 200 },
+      { customerId: null, name: null, total: 300, paid: 300 },
+      { customerId: "a", name: "Abdi Shop", total: 500, paid: 500 },
+      { customerId: "b", name: "Hawi", total: 2000, paid: 0 },
+    ], "Walk-in");
+    expect(rows).toEqual([
+      { id: "b", customer: "Hawi", sale_count: 1, total: 2000, paid: 0, credit: 2000 },
+      { id: "a", customer: "Abdi Shop", sale_count: 2, total: 1500, paid: 700, credit: 800 },
+      { id: "-", customer: "Walk-in", sale_count: 1, total: 300, paid: 300, credit: 0 },
     ]);
   });
 });

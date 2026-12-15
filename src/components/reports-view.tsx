@@ -6,7 +6,7 @@ import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
 import { SummaryPrintButton } from "@/components/galmee/summary-print-button";
 import { createReportFetcher, ROW_CAP } from "@/lib/galmee/report";
-import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
+import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
 import { collectionsByStaff, readAllPages, type CollectionPayment } from "@/lib/staff-collections";
 import { createClient } from "@/lib/supabase/client";
 
@@ -98,6 +98,27 @@ export function ReportsView({
         const names = new Map(people.map((p) => [p.user_id, p.full_name]));
         return { data: collectionsByStaff(res.data, names).map((r) => staffRow(r, tc("staffUnknown"))), error: null };
       },
+      // Every sale of the period, summed per shop.
+      [SOURCES.shops]: async (range) => {
+        if (!range) return fail("range_required");
+        const res = await readAllPages<{ customerId: string | null; name: string | null; total: number; paid: number }>(
+          async (from, to) => {
+            const { data, error } = await supabase
+              .from("sales")
+              .select("id, customer_id, total, paid, customers(name)")
+              .gte("created_at", range.from)
+              .lt("created_at", range.to)
+              .order("id")
+              .range(from, to);
+            if (error) return fail(error.message);
+            return { data: data.map((s) => ({ customerId: s.customer_id, name: s.customers?.name ?? null, total: Number(s.total), paid: Number(s.paid) })), error: null };
+          },
+          PAGE,
+          ROW_CAP * 50,
+        );
+        if (!res.data) return fail(res.error?.message ?? "shops_report_failed");
+        return { data: salesByShop(res.data, t("walkIn")), error: null };
+      },
       // Every sale line of the period, summed per item (owners and managers only: it shows margins).
       [SOURCES.items]: async (range) => {
         if (!range) return fail("range_required");
@@ -131,7 +152,7 @@ export function ReportsView({
       },
     };
     return createReportFetcher(runnerClient(runners));
-  }, [tc, onlyUserId, lang]);
+  }, [tc, t, onlyUserId, lang]);
 
   return (
     <ReportScreen

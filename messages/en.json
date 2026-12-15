@@ -588,5 +588,24 @@
     "error_not_ready": "Reset is not switched on yet.",
     "error_not_allowed": "Only the owner of the demo business can reset it.",
     "error_failed": "Could not reset. Check the connection and try again."
+  },
+  "Loadout": {
+    "title": "Load-out sheet",
+    "intro": "What to put on the truck for the day's sales to shops, then one block per shop to hand over, in the order the orders came in. Print it for the driver.",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "today": "Today, {date}",
+    "print": "Print",
+    "empty": "No sales to shops on this day.",
+    "summary": "{shops, plural, one {# shop} other {# shops}} · {total} · to collect {unpaid}",
+    "pickHeading": "Load on the truck",
+    "shops": "{count, plural, one {for # shop} other {for # shops}}",
+    "dropsHeading": "Deliveries",
+    "sales": "{count, plural, one {# sale} other {# sales}}",
+    "toCollect": "to collect {amount}",
+    "paid": "paid",
+    "signature": "Received by:",
+    "capped": "Only the first 2000 sales of the day are on this sheet.",
+    "link": "Load-out sheet for the driver"
   }
 }

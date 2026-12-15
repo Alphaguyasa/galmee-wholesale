@@ -588,5 +588,24 @@
     "error_not_ready": "Kun ammaaf hin banamne.",
     "error_not_allowed": "Abbaan daldala agarsiisaa qofatu irra deebi'ee jalqabuu danda'a.",
     "error_failed": "Hin milkoofne. Walqunnamtii ilaalii irra deebi'ii yaali."
+  },
+  "Loadout": {
+    "title": "Tarree fe'umsaa",
+    "intro": "Gurgurtaa guyyaa suuqiiwwaniif konkolaataa irratti kan fe'amu, achiis suuqii tokkoon tokkoof kan kennamu, akkaataa ajajni itti dhufeen. Konkolaachisaaf maxxansi.",
+    "previousDay": "Guyyaa darbe",
+    "nextDay": "Guyyaa itti aanu",
+    "today": "Har'a, {date}",
+    "print": "Maxxansi",
+    "empty": "Guyyaa kana suuqiiwwaniif gurgurtaan hin jiru.",
+    "summary": "{shops, plural, one {Suuqii #} other {Suuqiiwwan #}} · {total} · kan sassaabamu {unpaid}",
+    "pickHeading": "Konkolaataa irratti fe'i",
+    "shops": "{count, plural, one {suuqii #f} other {suuqiiwwan #f}}",
+    "dropsHeading": "Geejjiba",
+    "sales": "{count, plural, one {Gurgurtaa #} other {Gurgurtaa #}}",
+    "toCollect": "kan sassaabamu {amount}",
+    "paid": "kaffalameera",
+    "signature": "Kan fudhate:",
+    "capped": "Gurgurtaa guyyaa jalqabaa 2000 qofatu tarree kana irra jira.",
+    "link": "Tarree fe'umsaa konkolaachisaaf"
   }
 }

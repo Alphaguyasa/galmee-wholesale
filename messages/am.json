@@ -588,5 +588,24 @@
     "error_not_ready": "ይህ ገና አልበራም።",
     "error_not_allowed": "ማሳያውን ማስጀመር የሚችለው የማሳያ ንግዱ ባለቤት ብቻ ነው።",
     "error_failed": "አልተሳካም። ግንኙነቱን አረጋግጠው እንደገና ይሞክሩ።"
+  },
+  "Loadout": {
+    "title": "የጭነት ዝርዝር",
+    "intro": "የዕለቱ ለሱቆች የተሸጠው በመኪና የሚጫነው፣ ከዚያም ለእያንዳንዱ ሱቅ የሚሰጠው በትዕዛዝ ቅደም ተከተል። ለሹፌሩ ያትሙት።",
+    "previousDay": "ያለፈው ቀን",
+    "nextDay": "የሚቀጥለው ቀን",
+    "today": "ዛሬ፣ {date}",
+    "print": "አትም",
+    "empty": "በዚህ ቀን ለሱቆች የተሸጠ የለም።",
+    "summary": "{shops, plural, one {# ሱቅ} other {# ሱቆች}} · {total} · የሚሰበሰብ {unpaid}",
+    "pickHeading": "በመኪና የሚጫነው",
+    "shops": "{count, plural, one {ለ# ሱቅ} other {ለ# ሱቆች}}",
+    "dropsHeading": "የሚደርሱ",
+    "sales": "{count, plural, one {# ሽያጭ} other {# ሽያጮች}}",
+    "toCollect": "የሚሰበሰብ {amount}",
+    "paid": "ተከፍሏል",
+    "signature": "የተቀበለው፦",
+    "capped": "በዚህ ዝርዝር ላይ የዕለቱ የመጀመሪያዎቹ 2000 ሽያጮች ብቻ ናቸው።",
+    "link": "ለሹፌሩ የጭነት ዝርዝር"
   }
 }

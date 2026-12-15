@@ -36,6 +36,7 @@
 - [x] Collection round on the Overdue screen: promises due today on top, broken promises flagged, then the oldest debts; shops that promised a later day listed after
 - [x] Load-out sheet for the driver (Reports → Load-out sheet): any day's sales to shops as one page, what to load on the truck (summed, with how many shops take it) and one block per shop in order-taken order with its lines, amount, what is left to collect and a line to sign; prints on A4 or the phone
 - [x] Price list for shops (Items → Price list): every priced item by name with its price and the wholesale price where set, in-stock only or all, printable or sent as a photo, in the screen language
+- [x] Report "Sales by item" for owners and managers: quantity and money per item for any period, with the margin at today's cost (marked as an estimate), CSV and 80 mm print like the other reports
 
 ## M0: Foundation (shared pattern for all Galmee products)
 

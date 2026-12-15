@@ -6,7 +6,7 @@ import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
 import { SummaryPrintButton } from "@/components/galmee/summary-print-button";
 import { createReportFetcher, ROW_CAP } from "@/lib/galmee/report";
-import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, staffRow, WHOLESALE_REPORTS, type SourceRunner } from "@/lib/reports";
+import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
 import { collectionsByStaff, readAllPages, type CollectionPayment } from "@/lib/staff-collections";
 import { createClient } from "@/lib/supabase/client";
 
@@ -98,13 +98,44 @@ export function ReportsView({
         const names = new Map(people.map((p) => [p.user_id, p.full_name]));
         return { data: collectionsByStaff(res.data, names).map((r) => staffRow(r, tc("staffUnknown"))), error: null };
       },
+      // Every sale line of the period, summed per item (owners and managers only: it shows margins).
+      [SOURCES.items]: async (range) => {
+        if (!range) return fail("range_required");
+        const res = await readAllPages<SoldLine>(
+          async (from, to) => {
+            const { data, error } = await supabase
+              .from("sales")
+              .select("id, sale_lines(item_id, qty, price)")
+              .gte("created_at", range.from)
+              .lt("created_at", range.to)
+              .order("id")
+              .range(from, to);
+            if (error) return fail(error.message);
+            return { data: data.flatMap((s) => s.sale_lines.map((l) => ({ itemId: l.item_id, qty: Number(l.qty), price: Number(l.price) }))), error: null };
+          },
+          PAGE,
+          ROW_CAP * 50,
+        );
+        if (!res.data) return fail(res.error?.message ?? "items_report_failed");
+        const ids = [...new Set(res.data.map((l) => l.itemId))];
+        const items = new Map<string, ItemInfo>();
+        for (let i = 0; i < ids.length; i += 200) {
+          const { data, error } = await supabase.from("items").select("id, name_en, name_am, name_om, unit, cost").in("id", ids.slice(i, i + 200));
+          if (error) return fail(error.message);
+          for (const r of data) {
+            const name = (lang === "am" ? r.name_am : lang === "om" ? r.name_om : null) || r.name_en;
+            items.set(r.id, { name, unit: r.unit, cost: Number(r.cost) });
+          }
+        }
+        return { data: salesByItem(res.data, items, "?"), error: null };
+      },
     };
     return createReportFetcher(runnerClient(runners));
-  }, [tc, onlyUserId]);
+  }, [tc, onlyUserId, lang]);
 
   return (
     <ReportScreen
-      defs={WHOLESALE_REPORTS}
+      defs={onlyUserId ? WHOLESALE_REPORTS.filter((d) => d.key !== "items") : WHOLESALE_REPORTS}
       lang={lang}
       today={today}
       fetcher={fetcher}

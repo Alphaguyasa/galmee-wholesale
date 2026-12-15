@@ -6,7 +6,7 @@ import { createReportFetcher, tileValue } from "@/lib/galmee/report";
 import { reportCsv } from "@/lib/galmee/report-csv";
 import { resolveChoice } from "@/lib/galmee/period-picker";
 import { collectionsByStaff } from "./staff-collections";
-import { ageingRow, repaymentRow, runnerClient, saleRow, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
+import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
 
 const def = (key: string) => WHOLESALE_REPORTS.find((d) => d.key === key)!;
 
@@ -132,5 +132,26 @@ describe("wholesale reports", () => {
         expect(Object.values(s).every((v) => v.trim() !== "")).toBe(true);
       }
     }
+  });
+});
+
+describe("salesByItem", () => {
+  const items = new Map([
+    ["oil", { name: "Cooking oil 3L", unit: "jerrycan", cost: 800 }],
+    ["sugar", { name: "Sugar 50kg", unit: "bag", cost: 0 }],
+  ]);
+  it("sums quantity and money per item, most money first, margin at today's cost", () => {
+    const rows = salesByItem([
+      { itemId: "oil", qty: 2, price: 950 },
+      { itemId: "sugar", qty: 1, price: 4200 },
+      { itemId: "oil", qty: 1, price: 900 },
+      { itemId: "gone", qty: 1, price: 10 },
+      { itemId: "oil", qty: 0, price: 950 },
+    ], items, "?");
+    expect(rows).toEqual([
+      { id: "sugar", item: "Sugar 50kg", unit: "bag", qty: 1, revenue: 4200, margin: null },
+      { id: "oil", item: "Cooking oil 3L", unit: "jerrycan", qty: 3, revenue: 2800, margin: 400 },
+      { id: "gone", item: "?", unit: "", qty: 1, revenue: 10, margin: null },
+    ]);
   });
 });

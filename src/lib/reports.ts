@@ -121,11 +121,43 @@ export function staffRow(r: StaffCollectionRow, unknown: string): ReportRow {
   };
 }
 
+export type SoldLine = { itemId: string; qty: number; price: number };
+export type ItemInfo = { name: string; unit: string; cost: number };
+
+/**
+ * Sales of the period per item: quantity, money taken (qty × sale price) and the margin at today's cost (cost is
+ * the item's current cost, not the cost of the batch sold, so it is an estimate and labelled so). Most money first.
+ */
+export function salesByItem(lines: SoldLine[], items: Map<string, ItemInfo>, unknown: string): ReportRow[] {
+  const by = new Map<string, { qty: number; revenue: number }>();
+  for (const l of lines) {
+    if (!(l.qty > 0)) continue;
+    const a = by.get(l.itemId) ?? { qty: 0, revenue: 0 };
+    a.qty = Math.round((a.qty + l.qty) * 1000) / 1000;
+    a.revenue = cents(a.revenue + l.qty * l.price);
+    by.set(l.itemId, a);
+  }
+  return [...by]
+    .map(([id, a]) => {
+      const it = items.get(id);
+      const cost = it ? cents(a.qty * it.cost) : 0;
+      return {
+        id,
+        item: it?.name ?? unknown,
+        unit: it?.unit ?? "",
+        qty: a.qty,
+        revenue: a.revenue,
+        margin: it && it.cost > 0 ? cents(a.revenue - cost) : null,
+      };
+    })
+    .sort((x, y) => num(y.revenue) - num(x.revenue) || String(x.item).localeCompare(String(y.item)));
+}
+
 const L = (en: string, am: string, om: string) => ({ en, am, om });
 const DATE = { key: "created_at", label: L("Date", "ቀን", "Guyyaa"), eth_date: true } as const;
 const CUSTOMER = { key: "customer", label: L("Shop", "ሱቅ", "Suuqii") } as const;
 
-export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff" } as const;
+export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff", items: "wh:items" } as const;
 
 export const WHOLESALE_REPORTS: ReportDef[] = [
   {
@@ -200,6 +232,23 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
       { key: "repayment_count", label: L("Repayments", "ክፍያዎች", "Kaffaltii") },
       { key: "cash", label: L("Cash in hand", "በእጅ ያለ ጥሬ ገንዘብ", "Maallaqa harkaa"), money: true },
       { key: "total", label: L("Total", "ጠቅላላ", "Waliigala"), money: true },
+    ],
+  },
+  {
+    key: "items",
+    title: L("Sales by item", "ሽያጭ በዕቃ", "Gurgurtaa meeshaan"),
+    source: { view: SOURCES.items },
+    tiles: [
+      { key: "revenue", label: L("Sold", "የተሸጠ", "Kan gurgurame"), agg: "sum", col: "revenue", money: true },
+      { key: "margin", label: L("Margin at today's cost", "ትርፍ በዛሬ ወጪ", "Bu'aa baasii har'aatiin"), agg: "sum", col: "margin", money: true },
+      { key: "count", label: L("Items sold", "የተሸጡ ዕቃዎች", "Meeshaalee gurguraman"), agg: "count" },
+    ],
+    columns: [
+      { key: "item", label: L("Item", "ዕቃ", "Meeshaa") },
+      { key: "unit", label: L("Unit", "መለኪያ", "Safartuu") },
+      { key: "qty", label: L("Quantity", "ብዛት", "Baay'ina") },
+      { key: "revenue", label: L("Sold for", "የተሸጠበት", "Kan itti gurgurame"), money: true },
+      { key: "margin", label: L("Margin (est.)", "ትርፍ (ግምት)", "Bu'aa (tilmaama)"), money: true },
     ],
   },
 ];

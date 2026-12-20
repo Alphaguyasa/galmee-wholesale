@@ -8,7 +8,7 @@ import { refreshSession } from "@/lib/supabase/proxy";
 const handleI18nRouting = createIntlMiddleware(routing);
 
 // Paths (after the locale) a logged-out visitor may open.
-const PUBLIC_PATHS = ["", "/login", "/signup", "/join"];
+const PUBLIC_PATHS = ["", "/login", "/signup", "/join", "/trust"];
 
 /** /join/<code> is public too: a new staffer opens the invite link before signing in. */
 function isPublic(inner: string): boolean {

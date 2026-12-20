@@ -107,3 +107,4 @@
 - [x] Self-audit (the security guidelines section 9) recorded in the dev log
 - [x] Password asked again for sensitive changes when it was last typed more than 15 minutes ago: staff roles, deactivating, and the bulk CSV downloads (checked on the server from the sign-in time in the session token)
 - [x] Log out on a shared phone leaves no saved shop pages behind (and waits while records are still queued)
+- [x] Public "Your data and Galmee" page (`/trust`, am/om/en): whose data it is, who sees it, history that cannot be edited, selling without network, leaving with your data, how to report a problem; each sentence is shown only when the feature behind it has shipped here (claims checklist checked by tests). `/.well-known/security.txt`; link on the login and sign-up pages

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookOpenText, CalendarClock, ListOrdered, WifiOff } from "lucide-react";
+import { TrustLink } from "@/components/galmee/trust-screen";
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
@@ -57,6 +58,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           <Button size="lg" variant="outline" asChild>
             <Link href="/login">{t("Home.logIn")}</Link>
           </Button>
+          <TrustLink lang={locale} href={`/${locale}/trust`} className="text-center" />
         </div>
       </div>
     </main>

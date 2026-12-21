@@ -1,10 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
+import { EthDayField } from "@/components/galmee/eth-day-field";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
 import { buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { addisToday, isIsoDay, shiftIsoDay } from "@/lib/daily-cash";
@@ -61,15 +61,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         <Link href={dayHref(shiftIsoDay(day, -1))} className={navLink} aria-label={t("previousDay")}>
           <ChevronLeft className="size-5" aria-hidden />
         </Link>
-        <form action={`/${locale}/cash`} className="flex min-w-0 flex-1 gap-2">
-          <label htmlFor="cash-day" className="sr-only">
-            {t("dayLabel")}
-          </label>
-          <Input id="cash-day" name="day" type="date" defaultValue={day} max={today} className="num h-12 min-w-0 flex-1" />
-          <button type="submit" aria-label={t("show")} className={navLink}>
-            <CalendarDays className="size-5" aria-hidden />
-          </button>
-        </form>
+        <p className="money min-w-0 flex-1 self-center text-center font-bold">{formatEthiopianDate(day, locale)}</p>
         {isToday ? (
           <span aria-hidden className={cn(navLink, "pointer-events-none opacity-40")}>
             <ChevronRight className="size-5" />
@@ -80,6 +72,14 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
           </Link>
         )}
       </nav>
+      {/* Jump to any day, picked in the Ethiopian calendar. */}
+      <form action={`/${locale}/cash`} className="grid gap-2 md:max-w-md">
+        <EthDayField name="day" label={t("dayLabel")} lang={locale} defaultValue={day} max={today} today={today} />
+        <button type="submit" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
+          <CalendarDays className="size-5" aria-hidden />
+          {t("show")}
+        </button>
+      </form>
 
       <MoneySummaryCard
         tone="in"

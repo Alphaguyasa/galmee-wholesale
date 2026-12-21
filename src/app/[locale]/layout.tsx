@@ -5,7 +5,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
-import { parseTheme, THEME_COOKIE } from "@/lib/galmee/theme";
+import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
 import { ethiopic, latin } from "../fonts";
 import "../globals.css";
 
@@ -27,11 +27,13 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   };
 }
 
-export const viewport: Viewport = {
-  themeColor: "#0f4c5c",
-  width: "device-width",
-  initialScale: 1,
-};
+/** The app's --trade colour (globals.css): the address bar follows the header in the chosen theme. */
+const TRADE = "#0f4c5c";
+
+export async function generateViewport(): Promise<Viewport> {
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  return { themeColor: themeColorFor(theme, TRADE), width: "device-width", initialScale: 1 };
+}
 
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale } = await params;

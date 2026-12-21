@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { parseTheme, THEME_COOKIE } from "@/lib/galmee/theme";
 import { ethiopic, latin } from "../fonts";
 import "../globals.css";
 
@@ -35,9 +37,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
+  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
 
   return (
-    <html lang={locale} className={`h-full ${latin.variable} ${ethiopic.variable}`}>
+    <html lang={locale} data-theme={theme} className={`h-full ${latin.variable} ${ethiopic.variable}`}>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />

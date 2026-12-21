@@ -4,6 +4,8 @@
 // (or `npx playwright install chromium` locally).
 // Every screen is also run through axe-core (WCAG 2.1 A/AA, colour contrast included, since the real
 // stylesheet is loaded here); violations count as problems. SHOTS=0 checks without saving PNGs.
+// Each screen is checked in the light and the dark theme (THEMES=light,dark,system to choose; "system" runs
+// with the browser set to dark). PNGs of the dark theme get a -dark suffix.
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
 
@@ -18,6 +20,7 @@ try {
 const AXE = require.resolve("axe-core/axe.min.js");
 const AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const SHOTS = process.env.SHOTS !== "0";
+const THEMES = (process.env.THEMES ?? "light,dark").split(",").map((t) => t.trim()).filter(Boolean);
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const pages = [
@@ -38,8 +41,13 @@ const viewports = [
 
 const browser = await playwright.chromium.launch();
 let problems = 0;
+for (const theme of THEMES) {
 for (const vp of viewports) {
-  const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+  const page = await browser.newPage({
+    viewport: { width: vp.width, height: vp.height },
+    colorScheme: theme === "light" ? "light" : "dark",
+  });
+  await page.context().addCookies([{ name: "galmee-theme", value: theme, url: base }]);
   page.on("pageerror", (e) => {
     problems++;
     console.error("pageerror", e.message);
@@ -52,7 +60,7 @@ for (const vp of viewports) {
       );
       if (overflow) {
         problems++;
-        console.error(`horizontal scroll: ${locale}${p.path} @${vp.name}`);
+        console.error(`horizontal scroll: ${theme} ${locale}${p.path} @${vp.name}`);
       }
       await page.addScriptTag({ path: AXE });
       const violations = await page.evaluate(async (tags) => {
@@ -61,15 +69,16 @@ for (const vp of viewports) {
       }, AXE_TAGS);
       for (const v of violations) {
         problems++;
-        console.error(`axe ${locale}${p.path} @${vp.name}: ${v}`);
+        console.error(`axe ${theme} ${locale}${p.path} @${vp.name}: ${v}`);
       }
       if (!SHOTS) continue;
-      const file = `docs/screenshots/${p.name}-${locale}-${vp.name}.png`;
+      const file = `docs/screenshots/${p.name}-${locale}-${vp.name}${theme === "light" ? "" : `-${theme}`}.png`;
       await page.screenshot({ path: file });
       console.log("saved", file);
     }
   }
   await page.close();
+}
 }
 await browser.close();
 process.exit(problems ? 1 : 0);

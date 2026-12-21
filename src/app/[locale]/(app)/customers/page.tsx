@@ -13,6 +13,7 @@ import { searchParam } from "@/server/validation";
 import { countGrades, filterByGrade, GRADES, parseGrade } from "@/lib/grade";
 import { listGrades } from "@/server/dal/grades";
 import { cn } from "@/lib/utils";
+import { ThemeSetting } from "@/components/galmee/theme-setting";
 
 export default async function CustomersPage({ params, searchParams }: PageProps<"/[locale]/customers">) {
   const [{ locale: rawLocale }, sp] = await Promise.all([params, searchParams]);
@@ -43,7 +44,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
 
   return (
     <div>
-      <section className="bg-jerrycan px-4 py-5 text-ink md:rounded-md">
+      <section className="bg-jerrycan px-4 py-5 text-on-jerrycan md:rounded-md">
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("totalOwed")}</h1>
         <p className="money mt-1 text-[2.5rem] leading-none break-words">{formatBirr(summary.totalOwed, locale)}</p>
         <p className="mt-2">{t("debtors", { count: summary.debtors })}</p>
@@ -133,6 +134,8 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           </Link>
         </Button>
       </div>
+      {/* On a phone the header has no room: the screen theme sits at the end of the customer list, the first screen (the side bar has it on wide screens). */}
+      <ThemeSetting className="px-4 md:hidden" />
     </div>
   );
 }

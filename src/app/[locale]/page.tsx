@@ -32,7 +32,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <LanguageSwitcher inverse />
       </header>
 
-      <section className="bg-jerrycan px-4 py-8 text-ink">
+      <section className="bg-jerrycan px-4 py-8 text-on-jerrycan">
         <div className="mx-auto max-w-xl">
           <h1 className="text-[1.75rem] leading-tight font-bold text-balance">{t("App.tagline")}</h1>
           <p className="mt-3 text-sm">

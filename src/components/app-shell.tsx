@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { AppNav } from "@/components/app-nav";
 import { OfflineBanner } from "@/components/galmee/offline-banner";
+import { ThemeSetting } from "@/components/galmee/theme-setting";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { LogoutButton } from "@/components/logout-button";
 import { Logo } from "@/components/logo";
@@ -53,6 +54,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
             <div className="text-muted-foreground">{roleLabel}</div>
           </div>
           <LanguageSwitcher />
+          <ThemeSetting />
           <LogoutButton variant="side" />
         </div>
       </aside>

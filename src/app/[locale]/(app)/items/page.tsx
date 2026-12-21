@@ -35,7 +35,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
 
   return (
     <div>
-      <section className="bg-jerrycan px-4 py-5 text-ink md:rounded-md">
+      <section className="bg-jerrycan px-4 py-5 text-on-jerrycan md:rounded-md">
         <h1 className="text-base font-bold">{t("title")}</h1>
         <p className="money mt-1 text-[2.5rem] leading-none">{formatQty(items.length)}</p>
         <p className="mt-2">{t("lowCount", { count: low })}</p>

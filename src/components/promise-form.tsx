@@ -6,6 +6,9 @@ import { TriangleAlert } from "lucide-react";
 import { addPromise } from "@/actions/promises";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { EthDateFields } from "@/components/galmee/period-picker";
+import { isoToEth } from "@/lib/galmee/eth-calendar";
+import { fieldsToDay } from "@/lib/galmee/period-picker";
 import { Label } from "@/components/ui/label";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
@@ -18,6 +21,7 @@ export function PromiseForm({ customerId, today, maxDay }: { customerId: string;
   const [state, formAction, pending] = useActionState(addPromise, undefined);
   const quick = quickPromiseDays(today);
   const [day, setDay] = useState(quick[0].day);
+  const outOfRange = day < today || day > maxDay;
 
   return (
     <form action={formAction} className="grid gap-4">
@@ -40,23 +44,14 @@ export function PromiseForm({ customerId, today, maxDay }: { customerId: string;
             </button>
           ))}
         </div>
-        <Label htmlFor="promisedOn" className="mt-2">
-          {t("otherDay")}
-        </Label>
-        <Input
-          id="promisedOn"
-          name="promisedOn"
-          type="date"
-          required
-          min={today}
-          max={maxDay}
-          value={day}
-          onChange={(e) => setDay(e.target.value)}
-          aria-describedby="promisedOn-hint"
-          className="num h-12 text-base"
-        />
-        <p id="promisedOn-hint" className="text-sm font-semibold">
-          {day ? formatEthiopianDate(day, locale) : null}
+        {/* Picked in the Ethiopian calendar; the form sends the matching Gregorian day. Years start from the
+            last allowed day so a promise can cross into the next Ethiopian year. */}
+        <input type="hidden" name="promisedOn" value={day} />
+        <div className="mt-2">
+          <EthDateFields legend={t("otherDay")} lang={locale} today={maxDay} value={isoToEth(day)} onChange={(e) => setDay(fieldsToDay(e))} />
+        </div>
+        <p id="promisedOn-hint" aria-live="polite" className={cn("text-sm font-semibold", outOfRange && "text-destructive")}>
+          {outOfRange ? t("errorPromiseDate") : formatEthiopianDate(day, locale)}
         </p>
       </fieldset>
       <div className="grid gap-2">
@@ -76,7 +71,7 @@ export function PromiseForm({ customerId, today, maxDay }: { customerId: string;
           {t(state.error)}
         </p>
       ) : null}
-      <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
+      <Button type="submit" size="lg" disabled={pending || outOfRange} aria-busy={pending}>
         {t("save")}
       </Button>
     </form>

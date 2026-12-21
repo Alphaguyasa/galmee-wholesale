@@ -63,6 +63,7 @@
 ## M-polish: shop-floor details
 
 - [x] Share a shop's statement from the phone's share menu (Telegram, WhatsApp, SMS, or copy): balance and the last 5 entries with Ethiopian dates, in the shop's message language; works before the bot or SMS credit are set up, and the app sends nothing by itself
+- [x] Payment promise day picked in the Ethiopian calendar (day, month, year) instead of a Gregorian date box, next to the quick 1/3/7-day buttons; a day outside today..90 days says so before saving
 
 ## M2: Galmee Wholesale features
 

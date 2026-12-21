@@ -24,6 +24,8 @@ import { canSeeGradeNumbers } from "@/lib/grade";
 import { getCustomerGrade } from "@/server/dal/grades";
 import { CustomerStatementSend } from "@/components/customer-statement-send";
 import { CustomerTelegramInvite } from "@/components/customer-telegram-invite";
+import { StatementShareButton } from "@/components/statement-share-button";
+import { statementShareText } from "@/lib/statement-share";
 import { disconnectCustomerTelegram } from "@/actions/telegram";
 import { listCustomerTelegramLinks } from "@/server/dal/telegram";
 
@@ -228,6 +230,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
               <Download className="size-4" aria-hidden />
               {t("downloadStatement")}
             </a>
+          ) : null}
+          {statement.length > 0 ? (
+            <StatementShareButton
+              text={statementShareText({ lang: sms.lang, business: session.tenant.name, shop: customer.name, balance: customer.balance, rows: statement })}
+            />
           ) : null}
         </div>
         {statement.length === 0 ? (

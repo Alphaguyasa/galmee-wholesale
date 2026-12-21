@@ -4,6 +4,10 @@ import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { CloudOff, Gauge, Plus, Trash2, TriangleAlert } from "lucide-react";
 import { giveOnCredit, type SaleFormState } from "@/actions/sales";
+import { EthDateFields } from "@/components/galmee/period-picker";
+import { isoToEth } from "@/lib/galmee/eth-calendar";
+import { fieldsToDay } from "@/lib/galmee/period-picker";
+import { addisToday, shiftIsoDay } from "@/lib/daily-cash";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -232,12 +236,26 @@ export function CreditSaleForm({
           ))}
         </select>
       </div>
+      {/* Pay-back day in the Ethiopian calendar; the form sends the matching Gregorian day (or nothing). */}
       <div className="grid gap-2">
-        <Label htmlFor="due">{t("due")}</Label>
-        <Input id="due" name="due" type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-describedby="due-hint" />
-        <p id="due-hint" className="text-sm text-muted-foreground">
-          {due ? formatEthiopianDate(due, locale) : t("dueHint")}
-        </p>
+        <input type="hidden" name="due" value={due} />
+        {due ? (
+          <>
+            <EthDateFields legend={t("due")} lang={locale} today={shiftIsoDay(addisToday(), 366)} value={isoToEth(due)} onChange={(e) => setDue(fieldsToDay(e))} />
+            <p className="text-sm font-semibold">{formatEthiopianDate(due, locale)}</p>
+            <Button type="button" variant="ghost" className="min-h-12 justify-self-start px-0 underline underline-offset-4" onClick={() => setDue("")}>
+              {t("dueRemove")}
+            </Button>
+          </>
+        ) : (
+          <>
+            <p className="text-sm font-bold">{t("due")}</p>
+            <p className="text-sm text-muted-foreground">{t("dueHint")}</p>
+            <Button type="button" variant="outline" className="min-h-12 justify-self-start" onClick={() => setDue(shiftIsoDay(addisToday(), 7))}>
+              {t("dueAdd")}
+            </Button>
+          </>
+        )}
       </div>
 
       <div className="flex items-baseline justify-between gap-3 rounded-md bg-muted p-3">

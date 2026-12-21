@@ -235,6 +235,8 @@
     "paidHint": "Leave empty if nothing is paid today.",
     "due": "Pay back by (optional)",
     "dueHint": "The date the customer promised to pay.",
+    "dueAdd": "Add a pay-back day",
+    "dueRemove": "No pay-back day",
     "onCredit": "Goes on credit",
     "submit": "Record sale",
     "noItems": "No items in stock yet.",

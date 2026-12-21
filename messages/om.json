@@ -235,6 +235,8 @@
     "paidHint": "Har'a homtuu yoo hin kaffalamne duwwaa dhiisi.",
     "due": "Guyyaa deebisu (filannoo)",
     "dueHint": "Guyyaa maamilli kaffaluuf waadaa gale.",
+    "dueAdd": "Guyyaa deebisu dabali",
+    "dueRemove": "Guyyaa deebisu malee",
     "onCredit": "Liqiitti hafa",
     "submit": "Gurgurtaa galmeessi",
     "noItems": "Ammaaf kuusaa keessa meeshaan hin jiru.",

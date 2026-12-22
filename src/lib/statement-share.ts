@@ -8,9 +8,9 @@ import { smsAmount, type SmsLang } from "./weekly-sms";
 
 export const SHARE_ROWS = 5;
 
-export type ShareRow = { isDebt: boolean; amount: number; at: string; isOpening: boolean };
+export type ShareRow = { isDebt: boolean; amount: number; at: string; isOpening: boolean; isReturn?: boolean };
 
-const WORDS: Record<SmsLang, { owe: (a: string) => string; none: string; latest: string; debt: string; paid: string; opening: string; birr: (a: string) => string; thanks: string }> = {
+const WORDS: Record<SmsLang, { owe: (a: string) => string; none: string; latest: string; debt: string; paid: string; opening: string; back: string; birr: (a: string) => string; thanks: string }> = {
   am: {
     owe: (a) => `ያለብዎት ዱቤ፦ ${a} ብር`,
     none: "ምንም ዱቤ የለብዎትም።",
@@ -18,6 +18,7 @@ const WORDS: Record<SmsLang, { owe: (a: string) => string; none: string; latest:
     debt: "ዱቤ",
     paid: "ክፍያ",
     opening: "የቆየ ዱቤ",
+    back: "የተመለሰ ዕቃ",
     birr: (a) => `${a} ብር`,
     thanks: "እናመሰግናለን።",
   },
@@ -28,6 +29,7 @@ const WORDS: Record<SmsLang, { owe: (a: string) => string; none: string; latest:
     debt: "Liqii",
     paid: "Kaffaltii",
     opening: "Liqii duraa",
+    back: "Meeshaa deebi'e",
     birr: (a) => `birrii ${a}`,
     thanks: "Galatoomaa.",
   },
@@ -38,6 +40,7 @@ const WORDS: Record<SmsLang, { owe: (a: string) => string; none: string; latest:
     debt: "Credit",
     paid: "Paid",
     opening: "Opening balance",
+    back: "Goods returned",
     birr: (a) => `${a} birr`,
     thanks: "Thank you.",
   },
@@ -51,6 +54,6 @@ export function statementShareText(input: { lang: SmsLang; business: string; sho
   const latest = [...input.rows]
     .sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0))
     .slice(0, SHARE_ROWS)
-    .map((r) => `• ${formatEthiopianDate(r.at, input.lang, { era: false })} · ${r.isOpening ? w.opening : r.isDebt ? w.debt : w.paid} ${w.birr(smsAmount(r.amount))}`);
+    .map((r) => `• ${formatEthiopianDate(r.at, input.lang, { era: false })} · ${r.isOpening ? w.opening : r.isReturn ? w.back : r.isDebt ? w.debt : w.paid} ${w.birr(smsAmount(r.amount))}`);
   return [head, w.owe(smsAmount(input.balance)), ...(latest.length ? ["", w.latest, ...latest] : []), "", w.thanks].join("\n");
 }

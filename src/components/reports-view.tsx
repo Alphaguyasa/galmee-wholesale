@@ -1,13 +1,15 @@
 "use client";
 
 import { useMemo } from "react";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useTranslations } from "next-intl";
 import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
 import { SummaryPrintButton } from "@/components/galmee/summary-print-button";
 import { createReportFetcher, ROW_CAP } from "@/lib/galmee/report";
 import { readPages } from "@/lib/read-pages";
-import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
+import { ageingRow, repaymentRow, returnRow, RETURNS_REPORT, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
+import { takingsAfterReturns } from "@/lib/sale-return";
 import { collectionsByStaff, readAllPages, type CollectionPayment } from "@/lib/staff-collections";
 import { createClient } from "@/lib/supabase/client";
 
@@ -23,6 +25,11 @@ async function paged<T, R>(page: Parameters<typeof readPages<T>>[0], limit: numb
 }
 const PAGE = 1000;
 
+type Returned = {
+  id: string; created_at: string; created_by: string; reason: string; total: number; off_debt: number; money_back: number; method: string | null;
+  customers: { name: string } | null; wh_sale_return_lines: { item_id: string; qty: number; price: number }[];
+};
+
 /**
  * The reports screen: credit sales, repayments, the ageing snapshot and money taken in per
  * staff member over the Galmee period picker. Rows come straight from Supabase with the
@@ -35,17 +42,41 @@ export function ReportsView({
   canExport,
   tenantName,
   onlyUserId,
+  hasReturns,
 }: {
   lang: string;
   today: string;
   canExport: boolean;
   tenantName: string;
   onlyUserId: string | null;
+  /** Whether this database can record goods brought back. */
+  hasReturns: boolean;
 }) {
   const t = useTranslations("Reports");
   const tc = useTranslations("Cash");
   const fetcher = useMemo(() => {
     const supabase = createClient();
+    /** What shops brought back in the period; throws when it cannot be read, so no total is silently wrong. */
+    const returned = async (range: { from: string; to: string }): Promise<Returned[]> => {
+      if (!hasReturns) return [];
+      // Not in the generated types until the returns tables are on the live database.
+      const { rows, capped } = await readPages<Returned>(
+        async (from, to) => {
+          const { data, error } = await (supabase as unknown as SupabaseClient)
+            .from("wh_sale_returns")
+            .select("id, created_at, created_by, reason, total, off_debt, money_back, method, customers(name), wh_sale_return_lines(item_id, qty, price)")
+            .gte("created_at", range.from)
+            .lt("created_at", range.to)
+            .order("created_at")
+            .order("id")
+            .range(from, to);
+          return { data: data as unknown as Returned[] | null, error };
+        },
+        ROW_CAP * 5,
+      );
+      if (capped) throw new Error("too_many_rows");
+      return rows;
+    };
     const runners: Record<string, SourceRunner> = {
       [SOURCES.sales]: async (range, limit) => {
         if (!range) return fail("range_required");
@@ -121,7 +152,10 @@ export function ReportsView({
         const { data: people, error } = await supabase.from("profiles").select("user_id, full_name");
         if (error) return fail(error.message);
         const names = new Map(people.map((p) => [p.user_id, p.full_name]));
-        return { data: collectionsByStaff(res.data, names).map((r) => staffRow(r, tc("staffUnknown"))), error: null };
+        const back = (await returned(range))
+          .filter((r) => !onlyUserId || r.created_by === onlyUserId)
+          .map((r) => ({ day: "", method: r.method, staffId: r.created_by, staffName: names.get(r.created_by) ?? "", count: 1, returned: Number(r.total), offDebt: Number(r.off_debt), moneyBack: Number(r.money_back) }));
+        return { data: takingsAfterReturns(collectionsByStaff(res.data, names), back).map((r) => staffRow(r, tc("staffUnknown"))), error: null };
       },
       // Every sale of the period, summed per shop.
       [SOURCES.shops]: async (range) => {
@@ -163,7 +197,8 @@ export function ReportsView({
           ROW_CAP * 50,
         );
         if (!res.data) return fail(res.error?.message ?? "items_report_failed");
-        const ids = [...new Set(res.data.map((l) => l.itemId))];
+        const back = (await returned(range)).flatMap((r) => r.wh_sale_return_lines.map((l) => ({ itemId: l.item_id, qty: Number(l.qty), price: Number(l.price) })));
+        const ids = [...new Set([...res.data, ...back].map((l) => l.itemId))];
         const items = new Map<string, ItemInfo>();
         for (let i = 0; i < ids.length; i += 200) {
           const { data, error } = await supabase.from("items").select("id, name_en, name_am, name_om, unit, cost").in("id", ids.slice(i, i + 200));
@@ -173,15 +208,24 @@ export function ReportsView({
             items.set(r.id, { name, unit: r.unit, cost: Number(r.cost) });
           }
         }
-        return { data: salesByItem(res.data, items, "?"), error: null };
+        return { data: salesByItem(res.data, items, "?", back), error: null };
+      },
+      [SOURCES.returns]: async (range) => {
+        if (!range) return fail("range_required");
+        const rows = await returned(range);
+        return {
+          data: rows.map((r) => returnRow({ id: r.id, at: r.created_at, customer: r.customers?.name ?? null, reason: r.reason, total: r.total, offDebt: r.off_debt, moneyBack: r.money_back })),
+          error: null,
+        };
       },
     };
     return createReportFetcher(runnerClient(runners));
-  }, [tc, t, onlyUserId, lang]);
+  }, [tc, t, onlyUserId, lang, hasReturns]);
+  const all = hasReturns ? [...WHOLESALE_REPORTS, RETURNS_REPORT] : WHOLESALE_REPORTS;
 
   return (
     <ReportScreen
-      defs={onlyUserId ? WHOLESALE_REPORTS.filter((d) => d.key !== "items") : WHOLESALE_REPORTS}
+      defs={onlyUserId ? all.filter((d) => d.key !== "items") : all}
       lang={lang}
       today={today}
       fetcher={fetcher}

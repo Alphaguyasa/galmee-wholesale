@@ -27,6 +27,25 @@ export type Loadout = { pick: PickLine[]; drops: Drop[]; total: number; unpaid: 
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const money = (n: number) => Math.round(n * 100) / 100;
 
+/** The day's sales without what has come back of them since; a sale that came back whole is left out. */
+export function withoutReturned(sales: LoadoutSale[], returns: readonly { saleId: string; total: number; moneyBack: number; lines: readonly { itemId: string; qty: number }[] }[]): LoadoutSale[] {
+  if (returns.length === 0) return sales;
+  return sales.flatMap((s) => {
+    const back = returns.filter((r) => r.saleId === s.saleId);
+    if (back.length === 0) return [s];
+    const gone = new Map<string, number>();
+    for (const l of back.flatMap((r) => r.lines)) gone.set(l.itemId, round((gone.get(l.itemId) ?? 0) + l.qty));
+    const lines = s.lines.flatMap((l) => {
+      const off = Math.min(l.qty, gone.get(l.itemId) ?? 0);
+      gone.set(l.itemId, round((gone.get(l.itemId) ?? 0) - off));
+      return round(l.qty - off) > 0 ? [{ ...l, qty: round(l.qty - off) }] : [];
+    });
+    if (lines.length === 0) return [];
+    const total = money(s.total - back.reduce((n, r) => n + r.total, 0));
+    return [{ ...s, lines, total, paid: money(s.paid - back.reduce((n, r) => n + r.moneyBack, 0)) }];
+  });
+}
+
 export function buildLoadout(sales: LoadoutSale[], items: Map<string, LoadoutItem>): Loadout {
   const sorted = [...sales].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.saleId.localeCompare(b.saleId));
   const pick = new Map<string, { qty: number; shops: Set<string> }>();

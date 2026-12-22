@@ -13,6 +13,8 @@ import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getDailyCash, getStaffCollections } from "@/server/dal/reports";
+import { returnTotals, takingsAfterReturns } from "@/lib/sale-return";
+import { getReturnsByDay } from "@/server/dal/returns";
 import { getSession } from "@/server/dal/session";
 
 // Cash and Telebirr are always listed (the owner looks for them); the rest only when used that day.
@@ -25,7 +27,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, tsms, report, session, byStaff] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, tsms, report, session, collected, returns] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
@@ -36,15 +38,19 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
     getDailyCash(day),
     getSession(),
     getStaffCollections(day),
+    getReturnsByDay(day, day),
   ]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
+  const back = returnTotals(returns);
+  // Staff see their own line only; what others gave back is not theirs to hand over.
+  const byStaff = takingsAfterReturns(collected, canExport ? returns : returns.filter((r) => r.staffId === session.userId));
   const isToday = day === today;
   const credit = report.rows.find((r) => r.method === "credit");
   const methodRows = report.rows.filter(
     (r) => r.method !== "credit" && (ALWAYS_SHOWN.has(r.method) || r.salesCount > 0 || r.salesCollected + r.repayments > 0),
   );
-  const nothing = report.salesCount === 0 && report.totalIn === 0;
+  const nothing = report.salesCount === 0 && report.totalIn === 0 && back.count === 0;
   const dayHref = (d: string) => (d === today ? "/cash" : `/cash?day=${d}`);
   const navLink = cn(buttonVariants({ variant: "outline", size: "lg" }), "shrink-0 px-3");
 
@@ -85,8 +91,8 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
       <MoneySummaryCard
         tone="in"
         label={t("cashIn")}
-        figure={formatBirr(report.cashIn, locale)}
-        sub={`${t("totalIn", { amount: formatBirr(report.totalIn, locale) })} · ${t("salesCount", { count: report.salesCount })}`}
+        figure={formatBirr(report.cashIn - back.cashBack, locale)}
+        sub={`${t("totalIn", { amount: formatBirr(report.totalIn - back.moneyBack, locale) })} · ${t("salesCount", { count: report.salesCount })}`}
       />
       <div className="grid gap-3 sm:grid-cols-2">
         <MoneySummaryCard
@@ -104,6 +110,13 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
           sub={t("creditSub", { count: report.creditSales })}
         />
       </div>
+
+      {back.count > 0 ? (
+        <p className="num rounded-md border bg-card p-3">
+          <span className="font-semibold">{t("broughtBack", { amount: formatBirr(back.returned, locale) })}</span>{" "}
+          {t("broughtBackSub", { money: formatBirr(back.moneyBack, locale), debt: formatBirr(back.offDebt, locale) })}
+        </p>
+      ) : null}
 
       {nothing ? (
         <EmptyState icon={CalendarDays} message={t("empty")} />
@@ -169,9 +182,10 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
                     <span className="num">
                       {t("staffLine", { count: row.repaymentCount, cash: formatBirr(row.cash, locale) })}
                     </span>
+                    {row.givenBack > 0 ? <span className="num">{t("givenBack", { amount: formatBirr(row.givenBack, locale) })}</span> : null}
                   </>
                 }
-                right={<span className="num font-bold text-money-in">{formatBirr(row.total, locale)}</span>}
+                right={<span className={cn("num font-bold", row.total < 0 ? "text-owed" : "text-money-in")}>{formatBirr(row.total, locale)}</span>}
               />
             ))}
           </ListSheet>

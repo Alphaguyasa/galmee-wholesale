@@ -127,11 +127,12 @@ export type ItemInfo = { name: string; unit: string; cost: number };
 /**
  * Sales of the period per item: quantity, money taken (qty × sale price) and the margin at today's cost (cost is
  * the item's current cost, not the cost of the batch sold, so it is an estimate and labelled so). Most money first.
+ * What shops brought back in the period (`back`) is taken off again.
  */
-export function salesByItem(lines: SoldLine[], items: Map<string, ItemInfo>, unknown: string): ReportRow[] {
+export function salesByItem(lines: SoldLine[], items: Map<string, ItemInfo>, unknown: string, back: SoldLine[] = []): ReportRow[] {
   const by = new Map<string, { qty: number; revenue: number }>();
-  for (const l of lines) {
-    if (!(l.qty > 0)) continue;
+  for (const l of [...lines, ...back.map((b) => ({ ...b, qty: -b.qty }))]) {
+    if (!l.qty || Number.isNaN(l.qty)) continue;
     const a = by.get(l.itemId) ?? { qty: 0, revenue: 0 };
     a.qty = Math.round((a.qty + l.qty) * 1000) / 1000;
     a.revenue = cents(a.revenue + l.qty * l.price);
@@ -151,6 +152,13 @@ export function salesByItem(lines: SoldLine[], items: Map<string, ItemInfo>, unk
       };
     })
     .sort((x, y) => num(y.revenue) - num(x.revenue) || String(x.item).localeCompare(String(y.item)));
+}
+
+export type ReturnedRow = { id: string; at: string; customer: string | null; reason: string; total: number; offDebt: number; moneyBack: number };
+
+/** One line of the "brought back" report. */
+export function returnRow(r: ReturnedRow): ReportRow {
+  return { id: r.id, created_at: r.at, customer: r.customer ?? "", total: num(r.total), off_debt: num(r.offDebt), money_back: num(r.moneyBack), reason: r.reason };
 }
 
 export type ShopSale = { customerId: string | null; name: string | null; total: number; paid: number };
@@ -175,7 +183,7 @@ const L = (en: string, am: string, om: string) => ({ en, am, om });
 const DATE = { key: "created_at", label: L("Date", "ቀን", "Guyyaa"), eth_date: true } as const;
 const CUSTOMER = { key: "customer", label: L("Shop", "ሱቅ", "Suuqii") } as const;
 
-export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff", items: "wh:items", shops: "wh:shops" } as const;
+export const SOURCES = { sales: "wh:sales", repayments: "wh:repayments", ageing: "wh:ageing", staff: "wh:staff", items: "wh:items", shops: "wh:shops", returns: "wh:returns" } as const;
 
 export const WHOLESALE_REPORTS: ReportDef[] = [
   {
@@ -287,3 +295,24 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
     ],
   },
 ];
+
+/** Listed after the others once the business's database can record returns. */
+export const RETURNS_REPORT: ReportDef = {
+  key: "returns",
+  title: L("Brought back", "የተመለሰ ዕቃ", "Meeshaa deebi'e"),
+  source: { view: SOURCES.returns },
+  tiles: [
+    { key: "total", label: L("Goods brought back", "የተመለሰ ዕቃ", "Meeshaa deebi'e"), agg: "sum", col: "total", money: true },
+    { key: "off_debt", label: L("Taken off debts", "ከዕዳ የተቀነሰ", "Liqii irraa kan hir'ate"), agg: "sum", col: "off_debt", money: true },
+    { key: "money_back", label: L("Money given back", "የተመለሰ ገንዘብ", "Maallaqa deebi'e"), agg: "sum", col: "money_back", money: true },
+    { key: "count", label: L("Times", "ጊዜ", "Yeroo"), agg: "count" },
+  ],
+  columns: [
+    DATE,
+    CUSTOMER,
+    { key: "total", label: L("Goods", "ዕቃ", "Meeshaa"), money: true },
+    { key: "off_debt", label: L("Off the debt", "ከዕዳ", "Liqii irraa"), money: true },
+    { key: "money_back", label: L("In money", "በገንዘብ", "Maallaqaan"), money: true },
+    { key: "reason", label: L("Reason", "ምክንያት", "Sababa") },
+  ],
+};

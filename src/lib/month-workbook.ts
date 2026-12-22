@@ -9,6 +9,8 @@ import type { XlsxCell, XlsxSheet } from "@/lib/xlsx";
 export type WorkbookSale = { at: string; customerId: string | null; total: number; paid: number };
 export type WorkbookRepayment = { at: string; customerId: string; amount: number };
 
+export type WorkbookReturn = { at: string; customerId: string | null; total: number; offDebt: number; moneyBack: number };
+
 export type WorkbookLabels = {
   sheet: { summary: string; days: string; items: string; shops: string };
   business: string;
@@ -23,6 +25,9 @@ export type WorkbookLabels = {
   credit: string;
   repaid: string;
   moneyIn: string;
+  broughtBack: string;
+  offDebt: string;
+  givenBack: string;
   item: string;
   shop: string;
   walkIn: string;
@@ -37,9 +42,9 @@ export type WorkbookLabels = {
   loss: Record<Profit["losses"][number]["kind"], string>;
 };
 
-type Tally = { count: number; total: number; paid: number; credit: number; repaid: number };
+type Tally = { count: number; total: number; paid: number; credit: number; repaid: number; back: number; offDebt: number; moneyBack: number };
 const toCents = (n: number) => Math.round(n * 100);
-const empty = (): Tally => ({ count: 0, total: 0, paid: 0, credit: 0, repaid: 0 });
+const empty = (): Tally => ({ count: 0, total: 0, paid: 0, credit: 0, repaid: 0, back: 0, offDebt: 0, moneyBack: 0 });
 const WALK_IN = "";
 
 export function monthWorkbook({
@@ -47,6 +52,7 @@ export function monthWorkbook({
   period,
   sales,
   repayments,
+  returns = [],
   profit,
   ethiopian,
   itemName,
@@ -57,6 +63,8 @@ export function monthWorkbook({
   period: string;
   sales: readonly WorkbookSale[];
   repayments: readonly WorkbookRepayment[];
+  /** Goods taken back in the month; their columns appear only when there are any. */
+  returns?: readonly WorkbookReturn[];
   profit: Profit;
   ethiopian: (isoDay: string) => string;
   itemName: (id: string) => string;
@@ -82,9 +90,17 @@ export function monthWorkbook({
       t.credit += Math.max(0, toCents(s.total) - toCents(s.paid));
     });
   for (const r of repayments) each(r.at, r.customerId, (t) => (t.repaid += toCents(r.amount)));
+  for (const r of returns)
+    each(r.at, r.customerId ?? WALK_IN, (t) => {
+      t.back += toCents(r.total);
+      t.offDebt += toCents(r.offDebt);
+      t.moneyBack += toCents(r.moneyBack);
+    });
+  const anyBack = returns.length > 0;
+  const moneyIn = (t: Tally) => (t.paid + t.repaid - t.moneyBack) / 100;
 
-  const figures = (t: Tally): XlsxCell[] => [t.count, t.total / 100, t.paid / 100, t.credit / 100, t.repaid / 100, (t.paid + t.repaid) / 100];
-  const heads = [l.sales, l.salesTotal, l.paidAtSale, l.credit, l.repaid, l.moneyIn];
+  const figures = (t: Tally): XlsxCell[] => [t.count, t.total / 100, t.paid / 100, t.credit / 100, t.repaid / 100, ...(anyBack ? [t.back / 100, t.offDebt / 100, t.moneyBack / 100] : []), moneyIn(t)];
+  const heads = [l.sales, l.salesTotal, l.paidAtSale, l.credit, l.repaid, ...(anyBack ? [l.broughtBack, l.offDebt, l.givenBack] : []), l.moneyIn];
 
   const summary: XlsxCell[][] = [
     [l.business, business],
@@ -95,7 +111,8 @@ export function monthWorkbook({
     [l.paidAtSale, all.paid / 100],
     [l.credit, all.credit / 100],
     [l.repaid, all.repaid / 100],
-    [l.moneyIn, (all.paid + all.repaid) / 100],
+    ...(anyBack ? [[l.broughtBack, all.back / 100], [l.offDebt, all.offDebt / 100], [l.givenBack, all.moneyBack / 100]] : []),
+    [l.moneyIn, moneyIn(all)],
     [],
     [l.sold, profit.sold],
     ...(profit.soldUnknownCost > 0 ? [[l.unknownCost, profit.soldUnknownCost]] : []),

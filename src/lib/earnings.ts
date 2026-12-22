@@ -27,7 +27,7 @@ export type Profit = {
 const LOSS_ORDER: LossKind[] = ["damaged", "expired", "own_use", "count", "other"];
 const isLoss = (k: MovementKind): k is LossKind => (LOSS_ORDER as string[]).includes(k);
 
-export function computeProfit(lines: readonly ProfitSaleLine[], movements: readonly ProfitMovement[]): Profit {
+export function computeProfit(lines: readonly ProfitSaleLine[], movements: readonly ProfitMovement[], back: { lines: readonly ProfitSaleLine[]; stock: readonly { itemId: string; qty: number; cost: number }[] } = { lines: [], stock: [] }): Profit {
   const sold = new Map<string, number>();
   const cost = new Map<string, number>();
   const unknown = new Set<string>();
@@ -44,6 +44,16 @@ export function computeProfit(lines: readonly ProfitSaleLine[], movements: reado
       else unknown.add(m.itemId);
     } else if (kind === "returned") returned += -change * m.cost * 100;
     else if (isLoss(kind)) add(losses, kind, -change * m.cost * 100);
+  }
+
+  // Brought back in this period: the money is no longer earned, and what went back on the shelf is no longer spent.
+  for (const l of back.lines) {
+    add(sold, l.itemId, -l.qty * l.price * 100);
+    if (!unknown.has(l.itemId)) add(cost, l.itemId, 0);
+  }
+  for (const m of back.stock) {
+    if (m.cost > 0) add(cost, m.itemId, -m.qty * m.cost * 100);
+    else unknown.add(m.itemId);
   }
 
   let total = 0;

@@ -5,7 +5,7 @@ import { monthWorkbook, type WorkbookLabels } from "./month-workbook";
 const labels = {
   sheet: { summary: "Summary", days: "Days", items: "Items", shops: "Shops" },
   business: "Business", period: "Period", amount: "Birr", total: "Total", date: "Date", ethiopianDate: "Eth", sales: "Sales", salesTotal: "Sales total",
-  paidAtSale: "Paid at sale", credit: "On credit", repaid: "Repaid", moneyIn: "Money in", item: "Item", shop: "Shop", walkIn: "Walk-in",
+  paidAtSale: "Paid at sale", credit: "On credit", repaid: "Repaid", moneyIn: "Money in", broughtBack: "Back", offDebt: "Off debt", givenBack: "Given back", item: "Item", shop: "Shop", walkIn: "Walk-in",
   sold: "Sold", cost: "Cost", unknownCost: "No cost", earned: "Earned", percent: "Percent", lostTotal: "Lost", returned: "Returned", explain: "Before rent",
   loss: { damaged: "Damaged", expired: "Expired", own_use: "Own use", count: "Count", other: "Other" },
 } satisfies WorkbookLabels;
@@ -48,6 +48,21 @@ describe("monthWorkbook", () => {
   });
   it("lists the shops by what they bought, one that only paid back included", () => {
     expect(shops.rows.slice(1, -1).map((r) => r[0])).toEqual(["Shop a", "Walk-in", "Shop b"]);
+  });
+  it("takes money given back out of the money in, and adds its columns only when something came back", () => {
+    expect(days.rows[0]).not.toContain("Back");
+    const [s, d] = monthWorkbook({
+      business: "Test Wholesale", period: "Tahsas 2019", profit, ethiopian: (x) => x, itemName: (id) => id, shopName: (id) => id, labels, repayments: [],
+      sales: [{ at: "2026-12-10T08:00:00Z", customerId: "a", total: 100, paid: 60 }],
+      returns: [{ at: "2026-12-11T08:00:00Z", customerId: "a", total: 50, offDebt: 40, moneyBack: 10 }],
+    });
+    expect(d.rows).toEqual([
+      ["Date", "Eth", "Sales", "Sales total", "Paid at sale", "On credit", "Repaid", "Back", "Off debt", "Given back", "Money in"],
+      ["2026-12-10", "2026-12-10", 1, 100, 60, 40, 0, 0, 0, 0, 60],
+      ["2026-12-11", "2026-12-11", 0, 0, 0, 0, 0, 50, 40, 10, -10],
+      ["Total", null, 1, 100, 60, 40, 0, 50, 40, 10, 50],
+    ]);
+    expect(s.rows.find((r) => r[0] === "Money in")?.[1]).toBe(50);
   });
   it("has columns that match their total rows", () => {
     for (const [sheet, first] of [[days, 2], [items, 1], [shops, 1]] as const) {

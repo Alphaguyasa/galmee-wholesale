@@ -2,6 +2,8 @@ import "server-only";
 import { formatEthiopianShort } from "@/lib/ethiopian-calendar";
 import { addisDay, addisTime, toCsv, type CsvCell, type ExportKind } from "@/lib/csv";
 import { createClient } from "@/lib/supabase/server";
+import { readByIds } from "@/lib/read-pages";
+import { listReturns } from "./returns";
 import { getUserId } from "./session";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
@@ -126,6 +128,35 @@ async function salesCsv(supabase: Client): Promise<string> {
   );
 }
 
+/** Every return: what came back, from whom, and where the money went. */
+async function returnsCsv(supabase: Client): Promise<string> {
+  const returns = await listReturns("2000-01-01T00:00:00Z", new Date(Date.now() + 86_400_000).toISOString());
+  const names = async (table: "customers" | "items", ids: string[]) =>
+    table === "customers"
+      ? new Map((await readByIds(ids, (some, a, b) => supabase.from("customers").select("id, name").in("id", some).order("id").range(a, b))).map((r) => [r.id, r.name]))
+      : new Map((await readByIds(ids, (some, a, b) => supabase.from("items").select("id, name_en").in("id", some).order("id").range(a, b))).map((r) => [r.id, r.name_en]));
+  const [shops, items] = await Promise.all([
+    names("customers", [...new Set(returns.flatMap((r) => (r.customerId ? [r.customerId] : [])))]),
+    names("items", [...new Set(returns.flatMap((r) => r.lines.map((l) => l.itemId)))]),
+  ]);
+  return toCsv(
+    [...DATE_HEADER, "receipt", "customer", "goods", "total", "off_debt", "money_back", "method", "reason"],
+    [...returns]
+      .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
+      .map((r) => [
+        ...dateCells(r.at),
+        `#${r.saleId.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
+        r.customerId ? shops.get(r.customerId) : null,
+        r.lines.map((l) => `${items.get(l.itemId) ?? "?"} x ${l.qty}`).join("; "),
+        r.total,
+        r.offDebt,
+        r.moneyBack,
+        r.method,
+        r.reason,
+      ]),
+  );
+}
+
 async function itemsCsv(supabase: Client): Promise<string> {
   const [items, stock] = await Promise.all([
     readAll((from, to) =>
@@ -172,6 +203,8 @@ export async function buildExport(kind: ExportKind): Promise<string> {
       return paymentsCsv(supabase);
     case "sales":
       return salesCsv(supabase);
+    case "returns":
+      return returnsCsv(supabase);
     case "items":
       return itemsCsv(supabase);
   }

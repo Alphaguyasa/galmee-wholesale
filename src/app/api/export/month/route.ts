@@ -37,6 +37,7 @@ export async function GET(request: Request) {
     period: `${formatEthMonth(period.ethYear, period.ethMonth, locale)} (${period.fromDay} – ${period.toDay})`,
     sales: book.sales,
     repayments: book.repayments,
+    returns: book.returns,
     profit: book.profit,
     ethiopian: (day) => formatEthDay(day, locale, false),
     itemName: (id) => book.items.get(id) ?? t("unnamed"),
@@ -44,7 +45,7 @@ export async function GET(request: Request) {
     labels: {
       sheet: { summary: t("summary"), days: t("days"), items: t("items"), shops: t("shops") },
       business: t("business"), period: t("period"), amount: t("amount"), total: t("total"), date: t("date"), ethiopianDate: t("ethiopianDate"),
-      sales: t("sales"), salesTotal: t("salesTotal"), paidAtSale: t("paidAtSale"), credit: t("credit"), repaid: t("repaid"), moneyIn: t("moneyIn"),
+      sales: t("sales"), salesTotal: t("salesTotal"), paidAtSale: t("paidAtSale"), credit: t("credit"), repaid: t("repaid"), moneyIn: t("moneyIn"), broughtBack: t("broughtBack"), offDebt: t("offDebt"), givenBack: t("givenBack"),
       item: t("item"), shop: t("shop"), walkIn: tr("walkIn"), percent: t("percent"), returned: t("returned"),
       sold: te("sold"), cost: te("cost"), unknownCost: te("unknownCost"), earned: te("earned"), lostTotal: te("lostTotal"), explain: te("explain"),
       loss: { damaged: tk("damaged"), expired: tk("expired"), own_use: tk("own_use"), count: tk("count"), other: tk("other") },

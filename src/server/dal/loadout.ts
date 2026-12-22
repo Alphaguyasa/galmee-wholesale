@@ -1,9 +1,10 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import { dayStartUtc, shiftDay } from "@/lib/galmee/eth-calendar";
-import { buildLoadout, type Loadout, type LoadoutItem } from "@/lib/loadout";
+import { buildLoadout, withoutReturned, type Loadout, type LoadoutItem } from "@/lib/loadout";
 import { readByIds, readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
+import { listReturnsOfSales } from "./returns";
 import { getSession } from "./session";
 
 /** A wholesale day has far fewer sales to shops than this. */
@@ -54,5 +55,7 @@ export async function getLoadout(day: string, locale: AppLocale): Promise<Loadou
         }]
       : [],
   );
-  return { ...buildLoadout(sales, items), capped };
+  // Goods brought back (or a wrong sale undone) must not go on the truck.
+  const left = withoutReturned(sales, await listReturnsOfSales(sales.map((s) => s.saleId)));
+  return { ...buildLoadout(left, items), capped };
 }

@@ -3,13 +3,14 @@ import { TrendingUp, Truck, UserX } from "lucide-react";
 import { ReportsView } from "@/components/reports-view";
 import { Link } from "@/i18n/navigation";
 import { addisDay } from "@/lib/galmee/eth-calendar";
+import { returnsAvailable } from "@/server/dal/returns";
 import { getSession } from "@/server/dal/session";
 
 export default async function ReportsPage({ params }: PageProps<"/[locale]/reports">) {
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, tl, tb, session] = await Promise.all([getTranslations("Reports"), getTranslations("Loadout"), getTranslations("Buys"), getSession()]);
+  const [t, tl, tb, session, hasReturns] = await Promise.all([getTranslations("Reports"), getTranslations("Loadout"), getTranslations("Buys"), getSession(), returnsAvailable()]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
   return (
@@ -51,6 +52,7 @@ export default async function ReportsPage({ params }: PageProps<"/[locale]/repor
         canExport={canExport}
         tenantName={session.tenant.name}
         onlyUserId={canExport ? null : session.userId}
+        hasReturns={hasReturns}
       />
     </div>
   );

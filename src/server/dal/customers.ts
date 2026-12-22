@@ -33,6 +33,8 @@ export type StatementRowDTO = {
   note: string | null;
   /** A balance carried over from before (typed in or read from the notebook), not a sale. */
   isOpening: boolean;
+  /** Goods brought back: the debt went down without money. */
+  isReturn: boolean;
   /** The sale or payment this row came from, for reprinting its receipt. */
   receipt: { kind: "sale" | "payment"; id: string } | null;
 };
@@ -235,6 +237,7 @@ export async function getStatement(customerId: string): Promise<StatementRowDTO[
             at: row.created_at,
             note: row.note,
             isOpening: row.ref_table === "wh_opening_balances" || row.ref_table === "import_drafts",
+            isReturn: row.ref_table === "wh_sale_returns",
             receipt:
               row.ref_id && row.ref_table === "sales"
                 ? { kind: "sale" as const, id: row.ref_id }

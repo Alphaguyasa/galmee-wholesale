@@ -259,7 +259,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
               <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 md:px-2">
                 <span className={`flex items-center gap-1.5 font-bold ${row.isDebt ? "text-owed" : "text-paid"}`}>
                   {row.isDebt ? <ArrowUpRight className="size-4 shrink-0" aria-hidden /> : <ArrowDownLeft className="size-4 shrink-0" aria-hidden />}
-                  {row.isDebt ? t("debt") : t("repayment")}
+                  {row.isReturn ? t("broughtBack") : row.isDebt ? t("debt") : t("repayment")}
                 </span>
                 <span className="money whitespace-nowrap">{formatBirr(row.amount, locale)}</span>
                 <time dateTime={row.at} className="text-sm text-muted-foreground">
@@ -270,7 +270,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                 </span>
                 {row.isOpening ? (
                   <span className="col-span-2 text-sm text-muted-foreground">{t("openingBalance")}</span>
-                ) : row.note ? (
+                ) : row.note && !row.isReturn ? (
                   <span className="col-span-2 text-sm text-muted-foreground">{row.note}</span>
                 ) : null}
                 {row.receipt ? (

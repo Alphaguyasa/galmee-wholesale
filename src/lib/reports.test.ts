@@ -6,7 +6,7 @@ import { createReportFetcher, tileValue } from "@/lib/galmee/report";
 import { reportCsv } from "@/lib/galmee/report-csv";
 import { resolveChoice } from "@/lib/galmee/period-picker";
 import { collectionsByStaff } from "./staff-collections";
-import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
+import { ageingRow, repaymentRow, returnRow, RETURNS_REPORT, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type Range } from "./reports";
 
 const def = (key: string) => WHOLESALE_REPORTS.find((d) => d.key === key)!;
 
@@ -132,6 +132,19 @@ describe("wholesale reports", () => {
         expect(Object.values(s).every((v) => v.trim() !== "")).toBe(true);
       }
     }
+  });
+});
+
+describe("goods brought back", () => {
+  it("come off the item's quantity, money and margin", () => {
+    const items = new Map([["oil", { name: "Oil", unit: "can", cost: 800 }]]);
+    expect(salesByItem([{ itemId: "oil", qty: 3, price: 900 }], items, "?", [{ itemId: "oil", qty: 1, price: 900 }])).toEqual([
+      { id: "oil", item: "Oil", unit: "can", qty: 2, revenue: 1800, margin: 200 },
+    ]);
+  });
+  it("make a report row, with every column of the report filled", () => {
+    const row = returnRow({ id: "r1", at: "2026-12-22T08:00:00Z", customer: "Shop", reason: "Wrong item", total: 100, offDebt: 80, moneyBack: 20 });
+    for (const c of RETURNS_REPORT.columns) expect(row[c.key]).not.toBeUndefined();
   });
 });
 

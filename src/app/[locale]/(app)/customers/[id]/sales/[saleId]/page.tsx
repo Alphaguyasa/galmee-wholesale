@@ -10,6 +10,8 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { creditSaleReceiptData } from "@/lib/wholesale-receipt";
+import { SaleReturns } from "@/components/sale-returns";
+import { getSaleReturns } from "@/server/dal/returns";
 import { getSaleReceipt } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
@@ -23,7 +25,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
   if (!uuidParam.safeParse(id).success || !uuidParam.safeParse(saleId).success) notFound();
   const width = receiptWidthParam(sp.w);
 
-  const [{ tenant }, t, sale] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale)]);
+  const [{ tenant, profile }, t, sale, back] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale), getSaleReturns(saleId)]);
   if (!sale) notFound();
   const telegram = await getReceiptTelegram("sale", sale.id, sale.customerId);
 
@@ -62,6 +64,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
         <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
       </div>
       {telegram ? <ReceiptTelegram kind="sale" id={sale.id} customerId={sale.customerId} {...telegram} /> : null}
+      {back ? <SaleReturns sale={sale} back={back} canReturn={profile.role === "owner" || profile.role === "manager"} /> : null}
     </div>
   );
 }

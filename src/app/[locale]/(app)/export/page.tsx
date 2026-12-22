@@ -6,13 +6,14 @@ import { ReauthLink } from "@/components/galmee/reauth-link";
 import { ListSheet } from "@/components/galmee/list-row";
 import { EXPORT_KINDS } from "@/lib/csv";
 import { canResetDemo } from "@/lib/demo";
+import { returnsAvailable } from "@/server/dal/returns";
 import { getSession } from "@/server/dal/session";
 
 export default async function ExportPage({ params, searchParams }: PageProps<"/[locale]/export">) {
   const [{ locale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
 
-  const [t, tDemo, session] = await Promise.all([getTranslations("Export"), getTranslations("Demo"), getSession()]);
+  const [t, tDemo, session, hasReturns] = await Promise.all([getTranslations("Export"), getTranslations("Demo"), getSession(), returnsAvailable()]);
   const allowed = session.profile.role === "owner" || session.profile.role === "manager";
   const demo = canResetDemo(session.tenant.name, session.profile.role);
 
@@ -32,7 +33,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/[
       {allowed ? (
         <>
           <ListSheet>
-            {EXPORT_KINDS.map((kind) => (
+            {EXPORT_KINDS.filter((k) => k !== "returns" || hasReturns).map((kind) => (
               <li key={kind}>
                 <ReauthLink
                   href={`/api/export/${kind}`}

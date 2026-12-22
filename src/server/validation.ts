@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { INVITE_CODE } from "@/lib/galmee/staff";
+import { RETURN_METHODS } from "@/lib/sale-return";
 
 export const MIN_PASSWORD = 10;
 
@@ -183,3 +184,12 @@ export const creditSaleSchema = z.object({
 });
 
 export type CreditSaleInput = z.infer<typeof creditSaleSchema>;
+
+export const saleReturnSchema = z.object({
+  saleId: uuidParam,
+  lines: z.array(z.object({ lineId: uuidParam, qty: z.number().positive().max(10_000_000) })).min(1).max(200),
+  reason: z.string().trim().min(3).max(200),
+  restock: z.boolean(),
+  method: z.enum(RETURN_METHODS).optional(),
+  clientRef: uuidParam,
+});

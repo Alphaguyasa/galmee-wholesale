@@ -69,7 +69,7 @@ export type SaleReceiptDTO = {
   total: number;
   paid: number;
   method: string | null;
-  lines: { name: string; unit: string; qty: number; price: number }[];
+  lines: { lineId: string; name: string; unit: string; qty: number; price: number }[];
   /** Customer balance right after this sale; null when nothing went on credit. */
   balanceAfter: number | null;
   dueDate: string | null;
@@ -89,7 +89,7 @@ export async function getSaleReceipt(saleId: string, customerId: string, locale:
   const supabase = await createClient();
   const { data: sale, error } = await supabase
     .from("sales")
-    .select("id, customer_id, total, paid, method, created_at, customers(name), sale_lines(item_id, qty, price)")
+    .select("id, customer_id, total, paid, method, created_at, customers(name), sale_lines(id, item_id, qty, price)")
     .eq("id", saleId)
     .eq("customer_id", customerId)
     .maybeSingle();
@@ -134,7 +134,7 @@ export async function getSaleReceipt(saleId: string, customerId: string, locale:
     method: sale.method,
     lines: sale.sale_lines.map((l) => {
       const item = byId.get(l.item_id);
-      return { name: item ? itemName(item, locale) : "", unit: item?.unit ?? "", qty: l.qty, price: l.price };
+      return { lineId: l.id, name: item ? itemName(item, locale) : "", unit: item?.unit ?? "", qty: l.qty, price: l.price };
     }),
     balanceAfter,
     dueDate: debt?.due_date ?? null,

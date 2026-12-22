@@ -55,7 +55,7 @@ export default async function EarningsPage({ params, searchParams }: PageProps<"
 
       {e === null ? (
         <p role="status">{t("tooMany")}</p>
-      ) : e.sold === 0 && e.losses.length === 0 && e.returned === 0 ? (
+      ) : e.sold === 0 && e.broughtBack === 0 && e.losses.length === 0 && e.returned === 0 ? (
         <p role="status">{t("none")}</p>
       ) : (
         <>
@@ -69,6 +69,7 @@ export default async function EarningsPage({ params, searchParams }: PageProps<"
           <div className="grid gap-2">
             <dl className="divide-y rounded-md border bg-card">
               <Line label={t("sold")} value={formatBirr(e.sold, locale)} />
+              {e.broughtBack > 0 ? <Line label={t("broughtBack")} value={formatBirr(e.broughtBack, locale)} /> : null}
               {e.soldUnknownCost > 0 ? <Line label={t("unknownCost")} value={formatBirr(e.soldUnknownCost, locale)} /> : null}
               <Line label={t("cost")} value={formatBirr(e.cost, locale)} />
             </dl>

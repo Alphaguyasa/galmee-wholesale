@@ -1,12 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getLocale } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
 import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
 import { planItemImport } from "@/lib/item-import";
 import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } from "@/server/dal/items";
+import { correctBatch, setItemActive, updateItem } from "@/server/dal/item-book";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { formToObject, itemSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { correctBatchSchema, formToObject, itemSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
 import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
 import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
@@ -50,22 +52,64 @@ export async function removeStock(_prev: FormState, formData: FormData): Promise
 
 const ITEM_FIELDS = ["nameEn", "nameAm", "nameOm", "unit", "price", "cost", "reorderLevel"] as const;
 
+function itemFieldError(field: PropertyKey | undefined): { error: string } {
+  if (field === "unit") return { error: "errorUnit" };
+  if (field === "price" || field === "cost" || field === "reorderLevel") return { error: "errorNumber" };
+  return { error: "errorItemName" };
+}
+
 export async function createItem(_prev: FormState, formData: FormData): Promise<FormState> {
   // Selling prices are the owner's decision: staff can receive goods but not add priced items.
   const session = await getSession();
   if (session.profile.role === "staff") return { error: "errorRole" };
 
   const parsed = itemSchema.safeParse(formToObject(formData, ITEM_FIELDS));
-  if (!parsed.success) {
-    const field = parsed.error.issues[0]?.path[0];
-    if (field === "unit") return { error: "errorUnit" };
-    if (field === "price" || field === "cost" || field === "reorderLevel") return { error: "errorNumber" };
-    return { error: "errorItemName" };
-  }
+  if (!parsed.success) return itemFieldError(parsed.error.issues[0]?.path[0]);
 
   const created = await addItem(parsed.data);
   if (!created) return { error: "errorSave" };
   return redirectTo(`/items/${created.id}/receive`);
+}
+
+/** Owner or manager: names, unit, prices and warning level of an item. */
+export async function editItem(_prev: FormState, formData: FormData): Promise<FormState> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { error: "errorRole" };
+  const id = uuidParam.safeParse(formData.get("item"));
+  if (!id.success) return { error: "errorEditSave" };
+  const parsed = itemSchema.safeParse(formToObject(formData, ITEM_FIELDS));
+  if (!parsed.success) return itemFieldError(parsed.error.issues[0]?.path[0]);
+  const result = await updateItem({ id: id.data, ...parsed.data });
+  if (result === "unit_locked") return { error: "errorUnitLocked" };
+  if (result !== "ok") return { error: "errorEditSave" };
+  return redirectTo(`/items/${id.data}`);
+}
+
+export type ItemActionState = { ok?: true; error?: string } | undefined;
+
+/** Owner or manager: hide an item no longer sold, or show it again. */
+export async function setItemVisible(_prev: ItemActionState, formData: FormData): Promise<ItemActionState> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { error: "errorRole" };
+  const id = uuidParam.safeParse(formData.get("item"));
+  if (!id.success) return { error: "errorEditSave" };
+  const result = await setItemActive(id.data, formData.get("active") === "1");
+  if (result !== "ok") return { error: result === "has_stock" ? "hideNeedsZero" : "errorEditSave" };
+  revalidatePath("/[locale]/items", "layout");
+  return { ok: true };
+}
+
+/** Owner or manager: write what was really counted in one delivery. */
+export async function saveCount(_prev: ItemActionState, formData: FormData): Promise<ItemActionState> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { error: "errorOutRole" };
+  const parsed = correctBatchSchema.safeParse(formToObject(formData, ["item", "batch", "book", "found"]));
+  if (!parsed.success || String(formData.get("found")).trim() === "") return { error: "errorCount" };
+  if (parsed.data.book === parsed.data.found) return { error: "errorCountSame" };
+  const result = await correctBatch(parsed.data);
+  if (result === "failed") return { error: "errorEditSave" };
+  revalidatePath("/[locale]/items", "layout");
+  return result === "changed" ? { error: "errorCountChanged" } : { ok: true };
 }
 
 export type ItemImportState = { error?: string; added?: number; skipped?: number; stockFailed?: number } | undefined;

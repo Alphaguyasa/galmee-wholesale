@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ClipboardList, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
+import { ClipboardList, EyeOff, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -74,6 +74,15 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
           <ReceiptText className="size-4" aria-hidden />
           {tp("link")}
         </Link>
+        {canAdd ? (
+          <Link
+            href="/items/hidden"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <EyeOff className="size-4" aria-hidden />
+            {t("hiddenTitle")}
+          </Link>
+        ) : null}
       </div>
 
       <form method="get" role="search" className="relative px-4 pt-4 md:px-0">
@@ -93,7 +102,9 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
             return (
               <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 md:px-2">
                 <div className="grid min-w-0 gap-0.5">
-                  <span className="truncate font-bold">{i.name}</span>
+                  <Link href={`/items/${i.id}`} prefetch={false} className="-my-1.5 inline-block truncate py-1.5 font-bold text-primary underline-offset-4 hover:underline">
+                    {i.name}
+                  </Link>
                   <span className={`money text-sm ${isLow ? "font-bold text-owed" : "text-muted-foreground"}`}>
                     {t("onHand", { qty: formatQty(i.onHand), unit: i.unit })}
                     {isLow ? ` · ${t("low")}` : ""}

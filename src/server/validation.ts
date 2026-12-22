@@ -72,6 +72,15 @@ export function formToObject(formData: FormData, keys: readonly string[]) {
   return Object.fromEntries(keys.map((k) => [k, formData.get(k) ?? ""]));
 }
 
+const stockCount = z.coerce
+  .number()
+  .min(0)
+  .max(10_000_000)
+  .refine((n) => Math.round(n * 1000) === n * 1000);
+
+/** `book` is the number the screen showed: a sale made meanwhile must not be written over. */
+export const correctBatchSchema = z.object({ item: uuidParam, batch: uuidParam, book: stockCount, found: stockCount });
+
 /** Why goods leave the shelf without a sale; the database accepts exactly these. */
 export const STOCK_OUT_REASONS = ["damaged", "expired", "own_use", "returned", "count"] as const;
 

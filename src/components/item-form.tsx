@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
-import { createItem } from "@/actions/items";
+import { createItem, editItem } from "@/actions/items";
+import { MarginLine } from "@/components/margin-line";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,23 +20,53 @@ const NUMBER_FIELDS = [
   { name: "reorderLevel", key: "reorderLevel", required: false },
 ] as const;
 
-export function ItemForm() {
+export type ItemFormValues = {
+  id: string;
+  nameEn: string;
+  nameAm: string;
+  nameOm: string;
+  unit: string;
+  price: number;
+  cost: number;
+  reorderLevel: number;
+  /** The unit cannot change while goods are counted in it. */
+  unitLocked: boolean;
+};
+
+const amount = (text: string) => (text.trim() === "" ? Number.NaN : Number(text.trim()));
+
+/** Adds an item, or changes the one in `item`. */
+export function ItemForm({ item }: { item?: ItemFormValues }) {
   const t = useTranslations("Items");
-  const [state, formAction, pending] = useActionState(createItem, undefined);
+  const [state, formAction, pending] = useActionState(item ? editItem : createItem, undefined);
+  const [numbers, setNumbers] = useState({
+    price: item ? String(item.price) : "",
+    cost: item ? String(item.cost) : "",
+    reorderLevel: String(item?.reorderLevel ?? 0),
+  });
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      className="grid gap-4"
+      onSubmit={(e) => {
+        // Not `action={...}`: React would empty the form after a refused save.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+    >
+      {item ? <input type="hidden" name="item" value={item.id} /> : null}
       {TEXT_FIELDS.map((f) => (
         <div key={f.name} className="grid gap-2">
           <Label htmlFor={f.name}>{t(f.key)}</Label>
-          <Input id={f.name} name={f.name} lang={f.lang} required={f.required} maxLength={120} autoComplete="off" className="h-12 text-base" />
+          <Input id={f.name} name={f.name} defaultValue={item?.[f.name]} lang={f.lang} required={f.required} maxLength={120} autoComplete="off" className="h-12 text-base" />
         </div>
       ))}
       <div className="grid gap-2">
         <Label htmlFor="unit">{t("unit")}</Label>
-        <Input id="unit" name="unit" required maxLength={20} autoComplete="off" aria-describedby="unit-hint" className="h-12 text-base" />
+        <Input id="unit" name="unit" defaultValue={item?.unit} readOnly={item?.unitLocked} required maxLength={20} autoComplete="off" aria-describedby="unit-hint" className="h-12 text-base read-only:bg-muted read-only:text-muted-foreground" />
         <p id="unit-hint" className="text-sm text-muted-foreground">
-          {t("unitHint")}
+          {t(item?.unitLocked ? "unitLocked" : "unitHint")}
         </p>
       </div>
       {NUMBER_FIELDS.map((f) => (
@@ -46,10 +77,12 @@ export function ItemForm() {
             name={f.name}
             inputMode="decimal"
             required={f.required}
-            defaultValue={f.name === "reorderLevel" ? "0" : undefined}
+            value={numbers[f.name]}
+            onChange={(e) => setNumbers((n) => ({ ...n, [f.name]: e.target.value }))}
             autoComplete="off"
             className="money h-12 text-base"
           />
+          {f.name === "cost" ? <MarginLine price={amount(numbers.price)} cost={amount(numbers.cost)} /> : null}
         </div>
       ))}
       {state?.error ? (
@@ -58,7 +91,7 @@ export function ItemForm() {
         </p>
       ) : null}
       <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
-        {t("saveItem")}
+        {t(item ? "saveChanges" : "saveItem")}
       </Button>
     </form>
   );

@@ -67,6 +67,16 @@
 - [x] Credit sale pay-back day also picked in the Ethiopian calendar: "Add a pay-back day" (a week ahead to start), change day/month/year, or remove it
 - [x] Daily cash report: jump to any day picked in the Ethiopian calendar (a day after today is flagged)
 
+## M-items: every item has its own page
+
+- [x] Item page (tap a name in the item list): in stock, selling and wholesale price with what each one earns on the last buying cost (a price below cost is red), deliveries still in stock in the order they are sold, the last 30 stock changes with who and which shop, and past price changes
+- [x] Edit an item: names, unit, selling price, cost, warning level; shows the earning while typing; the unit is fixed while there is stock; a refused save keeps what was typed (also for a new item)
+- [x] Correct the count of a delivery, up or down; refused when a sale changed the stock meanwhile
+- [x] Hide an item no longer sold (only at zero stock) and show it again from "Hidden items"
+- [x] Long lists are read completely: price list, reorder list, load-out sheet, imports and the sales, repayment and ageing reports now read past the first 1000 rows
+- [ ] Price check: items whose selling or wholesale price no longer covers the last delivery, worst first, with the new price saved on the spot
+- [ ] Not selling: items in stock with no sale for 30, 60 or 90 days, with the money sitting in them
+
 ## M2: Galmee Wholesale features
 
 - [x] Customers sorted by amount owed (from `customer_balances`)

@@ -48,6 +48,8 @@ function gap(days: readonly string[]): number | null {
   return Math.round(middle(at.slice(1).map((d, i) => d - at[i])));
 }
 
+const last = (all: Iterable<string>) => [...all].reduce((a, b) => (b > a ? b : a));
+
 const tidy = (n: number) => Math.round(n * 1000) / 1000;
 
 export function shopHabits(sales: readonly HabitSale[], today: string): ShopHabits {
@@ -66,7 +68,6 @@ export function shopHabits(sales: readonly HabitSale[], today: string): ShopHabi
       items.set(l.itemId, it);
     }
   }
-  const last = (all: Iterable<string>) => [...all].reduce((a, b) => (b > a ? b : a));
   const list = [...items]
     .map(([itemId, { byDay, cents: c }]): HabitItem => {
       const lastDay = last(byDay.keys());
@@ -101,4 +102,26 @@ export function sameAgain<T extends { itemId: string; qty: number }>(last: reado
   for (const l of last) qty.set(l.itemId, tidy((qty.get(l.itemId) ?? 0) + l.qty));
   const ids = [...qty.keys()];
   return { lines: ids.filter((id) => inStock.has(id)).map((item) => ({ item, qty: qty.get(item)! })), missing: ids.filter((id) => !inStock.has(id)) };
+}
+
+export type QuietShop = { customerId: string; days: number; value: number; lastDay: string; daysSince: number; every: number };
+
+/** Shops that came regularly and have now stayed away for more than twice their usual time (at least two weeks). The most valuable first. */
+export function quietShops(sales: readonly { customerId: string; at: string; total: number }[], today: string): QuietShop[] {
+  const now = isoToJdn(today);
+  const shops = new Map<string, { days: Set<string>; cents: number }>();
+  for (const s of sales) {
+    const shop = shops.get(s.customerId) ?? { days: new Set<string>(), cents: 0 };
+    shop.days.add(addisDay(new Date(s.at)));
+    shop.cents += Math.round(s.total * 100);
+    shops.set(s.customerId, shop);
+  }
+  return [...shops]
+    .flatMap(([customerId, { days, cents }]) => {
+      const every = gap([...days]);
+      const lastDay = last(days);
+      const daysSince = now - isoToJdn(lastDay);
+      return every !== null && daysSince > Math.max(MIN_DAYS, 2 * every) ? [{ customerId, days: days.size, value: cents / 100, lastDay, daysSince, every }] : [];
+    })
+    .sort((a, b) => b.value - a.value || a.customerId.localeCompare(b.customerId));
 }

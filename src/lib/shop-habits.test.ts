@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sameAgain, shopHabits, type HabitSale } from "./shop-habits";
+import { quietShops, sameAgain, shopHabits, type HabitSale } from "./shop-habits";
 
 const sale = (day: string, ...lines: [string, number, number][]): HabitSale => ({ at: `${day}T08:00:00Z`, lines: lines.map(([itemId, qty, price]) => ({ itemId, qty, price })) });
 const sales = [
@@ -37,5 +37,22 @@ describe("sameAgain", () => {
   it("adds up repeated lines and leaves out what is not in stock", () => {
     const last = [{ itemId: "a", qty: 1.5 }, { itemId: "b", qty: 2 }, { itemId: "a", qty: 0.5 }];
     expect(sameAgain(last, new Set(["a", "c"]))).toEqual({ lines: [{ item: "a", qty: 2 }], missing: ["b"] });
+  });
+});
+
+describe("quietShops", () => {
+  const visits = (customerId: string, total: number, ...days: string[]) => days.map((d) => ({ customerId, total, at: `${d}T08:00:00Z` }));
+  const today = "2026-12-22";
+  it("lists shops past twice their usual time, the most valuable first", () => {
+    const list = quietShops(
+      [...visits("small", 100, "2026-10-01", "2026-10-11", "2026-10-21"), ...visits("big", 900, "2026-10-01", "2026-10-08", "2026-10-15"), ...visits("fine", 500, "2026-11-30", "2026-12-10", "2026-12-20")],
+      today,
+    );
+    expect(list.map((s) => s.customerId)).toEqual(["big", "small"]);
+    expect(list[0]).toEqual({ customerId: "big", days: 3, value: 2700, lastDay: "2026-10-15", daysSince: 68, every: 7 });
+  });
+  it("leaves out a shop seen twice, one away for less than two weeks, and one that comes rarely", () => {
+    const seen = [...visits("twice", 100, "2026-09-01", "2026-09-08"), ...visits("daily", 100, "2026-12-08", "2026-12-09", "2026-12-10"), ...visits("rare", 100, "2026-08-01", "2026-09-10", "2026-10-20")];
+    expect(quietShops(seen, today)).toEqual([]);
   });
 });

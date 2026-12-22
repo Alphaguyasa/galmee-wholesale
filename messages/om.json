@@ -848,6 +848,13 @@
     "stoppedLine": "Yeroo dhumaaf kan bite guyyaa {days} dura; duraan guyyaa {every} {every} keessatti bita ture",
     "most": "Kan baay'ee bitu",
     "times": "Si'a {count}",
-    "usual": "yeroo baay'ee {qty} {unit}"
+    "usual": "yeroo baay'ee {qty} {unit}",
+    "quietTitle": "Suuqota dhufuu dhiisan",
+    "quietIntro": "Ji'oota 6 darban keessatti yeroo hunda bitaa turan; amma yeroo isaanii barame dachaa lamaa ol turaniiru. Warra baay'ee bitan dura.",
+    "quietNone": "Suuqonni yeroo hunda dhufan hundi yeroo isaanii barametti dhufaniiru.",
+    "quietLine": "Yeroo dhumaaf kan dhufe {ago}; duraan guyyaa {every} {every} keessatti dhufa ture",
+    "quietValue": "Ji'a 6 keessatti {amount} bite",
+    "quietOwes": "Liqii {amount} qaba",
+    "call": "{name}f bilbili"
   }
 }

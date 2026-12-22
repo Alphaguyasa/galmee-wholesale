@@ -848,6 +848,13 @@
     "stoppedLine": "ለመጨረሻ ጊዜ የገዛው ከ {days} ቀን በፊት ነው፤ ቀድሞ በየ {every} ቀኑ ይገዛ ነበር",
     "most": "ብዙ የሚገዛው",
     "times": "{count} ጊዜ",
-    "usual": "ብዙ ጊዜ {qty} {unit}"
+    "usual": "ብዙ ጊዜ {qty} {unit}",
+    "quietTitle": "መምጣት ያቆሙ ሱቆች",
+    "quietIntro": "ባለፉት 6 ወራት ዘወትር ይገዙ ነበር፤ አሁን ከተለመደው ጊዜያቸው ከእጥፍ በላይ ቆይተዋል። ብዙ የሚገዙት መጀመሪያ።",
+    "quietNone": "ዘወትር የሚመጡ ሱቆች ሁሉ በተለመደው ጊዜያቸው መጥተዋል።",
+    "quietLine": "ለመጨረሻ ጊዜ የመጣው {ago} ነው፤ ቀድሞ በየ {every} ቀኑ ይመጣ ነበር",
+    "quietValue": "በ6 ወር {amount} ገዝቷል",
+    "quietOwes": "{amount} ዱቤ አለበት",
+    "call": "ለ{name} ደውል"
   }
 }

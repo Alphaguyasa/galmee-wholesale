@@ -138,3 +138,4 @@
 - [x] The month as an Excel file for the accountant: totals, each day, each item with what it earned, each shop
 - [x] On a shop's page: what it buys most, how often it comes, and what it has not bought lately
 - [x] Sell the same as last time: start a shop's credit sale from its previous one
+- [x] Shops that stopped coming: regular buyers away for more than twice their usual time, biggest first, with a call button and what they owe

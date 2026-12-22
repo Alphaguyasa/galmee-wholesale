@@ -848,6 +848,13 @@
     "stoppedLine": "Last bought {days} days ago; it used to be every {every, plural, one {day} other {# days}}",
     "most": "Buys the most",
     "times": "{count, plural, one {# time} other {# times}}",
-    "usual": "usually {qty} {unit}"
+    "usual": "usually {qty} {unit}",
+    "quietTitle": "Shops that stopped coming",
+    "quietIntro": "They bought regularly in the last 6 months and have now stayed away for more than twice their usual time. The biggest buyers first.",
+    "quietNone": "Every regular shop has been here in its usual time.",
+    "quietLine": "Last here {ago}; it used to come every {every, plural, one {day} other {# days}}",
+    "quietValue": "Bought {amount} in 6 months",
+    "quietOwes": "Owes {amount}",
+    "call": "Call {name}"
   }
 }

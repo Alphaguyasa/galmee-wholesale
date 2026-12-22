@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { margin } from "@/lib/item-book";
 import { formatBirr, formatQty } from "@/lib/money";
+import { getItemBook } from "@/server/dal/item-book";
 import { listItems } from "@/server/dal/items";
 import { getSession } from "@/server/dal/session";
 import { searchParam, uuidParam } from "@/server/validation";
@@ -41,6 +43,10 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   ];
   const low = items.filter((i) => i.onHand <= i.reorderLevel).length;
   const received = receivedId.success ? items.find((i) => i.id === receivedId.data) : undefined;
+  // What was just paid, when a price no longer covers it (or barely does). Costs are for owners and managers.
+  const book = received && canAdd ? await getItemBook(received.id) : null;
+  const tooLow =
+    book && [book.price, book.wholesalePrice].some((p) => p !== null && (margin(p, book.latestCost)?.state ?? "ok") !== "ok") ? book.latestCost : null;
   const removed = removedId.success ? items.find((i) => i.id === removedId.data) : undefined;
   const priced = pricedId.success ? items.find((i) => i.id === pricedId.data) : undefined;
 
@@ -55,6 +61,14 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
       {received ? (
         <p role="status" className="mx-4 mt-4 rounded-md border border-primary bg-card px-3 py-2 md:mx-0">
           {t("received", { name: received.name, qty: formatQty(received.onHand), unit: received.unit })}
+        </p>
+      ) : null}
+      {received && tooLow ? (
+        <p className="mx-4 mt-2 rounded-md border border-warn bg-card px-3 py-2 md:mx-0">
+          <span className="font-semibold text-warn">{t("priceTooLow", { cost: formatBirr(tooLow, locale) })}</span>{" "}
+          <Link href="/items/prices" className="inline-flex min-h-6 items-center text-primary underline underline-offset-4">
+            {t("priceTooLowLink")}
+          </Link>
         </p>
       ) : null}
       {priced ? (

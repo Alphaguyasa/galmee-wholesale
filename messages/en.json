@@ -280,7 +280,9 @@
     "hiddenHint": "Not in the lists and not for sale. Open one to show it again.",
     "tools": "Lists and tools",
     "toolPrices": "Price check",
-    "toolSlow": "Not selling"
+    "toolSlow": "Not selling",
+    "priceTooLow": "This delivery cost {cost} each. The selling or wholesale price no longer covers it well.",
+    "priceTooLowLink": "Check the prices"
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -446,7 +448,8 @@
     "intro": "Sales, repayments and who owes, for today, this week, this Ethiopian month or any days you pick.",
     "ageingNow": "Owed as of now; the period does not change it.",
     "link": "Reports by week and month",
-    "walkIn": "Walk-in (no shop)"
+    "walkIn": "Walk-in (no shop)",
+    "earningsLink": "What the sales earned"
   },
   "Incoming": {
     "title": "Incoming payments",
@@ -752,5 +755,27 @@
     "total": "{count, plural, one {Money sitting in # item} other {Money sitting in # items}}",
     "idle": "Last sold {days} days ago",
     "never": "Not sold in {days} days here"
+  },
+  "Earnings": {
+    "title": "What the sales earned",
+    "back": "Back to reports",
+    "month": "Month",
+    "earlier": "Month before",
+    "later": "Month after",
+    "earned": "Earned on sales",
+    "share": "{percent}% of what was sold",
+    "sold": "Sold for",
+    "unknownCost": "Of that, cost not known (left out)",
+    "cost": "Those goods cost",
+    "explain": "Before rent, pay, transport, tax and other costs. Each sale counts what its own delivery cost. Credit sales count when sold, not when paid.",
+    "lostTitle": "Goods lost, at cost",
+    "lostNone": "No goods lost in this month.",
+    "lostTotal": "Total lost",
+    "returned": "Returned to suppliers: {amount}",
+    "atLoss": "Sold at a loss",
+    "best": "Earned the most",
+    "soldFor": "Sold for {amount}",
+    "none": "No sales in this month.",
+    "tooMany": "Too many sales to add up at once in this month."
   }
 }

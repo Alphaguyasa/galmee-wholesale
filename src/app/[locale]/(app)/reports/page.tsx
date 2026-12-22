@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Truck } from "lucide-react";
+import { TrendingUp, Truck } from "lucide-react";
 import { ReportsView } from "@/components/reports-view";
 import { Link } from "@/i18n/navigation";
 import { addisDay } from "@/lib/galmee/eth-calendar";
@@ -18,13 +18,25 @@ export default async function ReportsPage({ params }: PageProps<"/[locale]/repor
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
-      <Link
-        href="/loadout"
-        className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-      >
-        <Truck className="size-4" aria-hidden />
-        {tl("link")}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/loadout"
+          className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+        >
+          <Truck className="size-4" aria-hidden />
+          {tl("link")}
+        </Link>
+        {canExport ? (
+          <Link
+            href="/reports/earnings"
+            prefetch={false}
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <TrendingUp className="size-4" aria-hidden />
+            {t("earningsLink")}
+          </Link>
+        ) : null}
+      </div>
       <ReportsView
         lang={locale}
         today={addisDay()}

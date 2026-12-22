@@ -139,3 +139,11 @@
 - [x] On a shop's page: what it buys most, how often it comes, and what it has not bought lately
 - [x] Sell the same as last time: start a shop's credit sale from its previous one
 - [x] Shops that stopped coming: regular buyers away for more than twice their usual time, biggest first, with a call button and what they owe
+
+## M7: Corrections and hard days
+
+- [x] An unpaid business is read-only everywhere: the credit sale, repayment and customer forms say why, and records that waited offline are kept and sent once it is paid
+- [x] Correct a customer: name, phone, credit limit and a note only the staff see; a phone number already in the book is refused with a link to that customer
+- [x] A record that does not exist shows a clear page inside the app, with the navigation still there
+- [ ] Take a sale back, all of it or some lines: off the shop's debt first, the rest paid back, stock back on the shelf
+- [ ] Print the list of shops that stopped coming, for the seller who visits them

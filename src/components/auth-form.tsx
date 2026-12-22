@@ -27,7 +27,7 @@ export function AuthForm({
   action: (prev: FormState, formData: FormData) => Promise<FormState>;
   fields: Field[];
   submitLabel: string;
-  namespace: "Auth" | "Onboarding" | "Customers";
+  namespace: "Auth" | "Onboarding";
   /** Extra values sent with the form, e.g. where to go after signing in. */
   hidden?: Record<string, string>;
 }) {

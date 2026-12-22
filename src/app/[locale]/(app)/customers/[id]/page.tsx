@@ -1,17 +1,18 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, Download, Handshake, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, Download, Handshake, Pencil, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
-import { getCustomer, getStatement } from "@/server/dal/customers";
+import { getCustomer, getCustomerDetails, getStatement } from "@/server/dal/customers";
 import { getCustomerPromises, type PromiseDTO } from "@/server/dal/promises";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { WholesaleBuyerToggle } from "@/components/wholesale-buyer-toggle";
+import { canEditCustomer } from "@/lib/customer-edit";
 import { canSetWholesale } from "@/lib/wholesale-price";
 import { uuidParam } from "@/server/validation";
 import { CustomerSmsForm } from "@/components/customer-sms-form";
@@ -35,7 +36,8 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
+  const [details, t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
+    getCustomerDetails(id),
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Buys"),
@@ -72,6 +74,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             <span dir="ltr">{customer.phone}</span>
           </a>
         ) : null}
+        {canEditCustomer(session.profile.role) ? (
+          <Link href={`/customers/${customer.id}/edit`} prefetch={false} className={`inline-flex min-h-12 items-center gap-2 text-primary underline underline-offset-4 ${customer.phone ? "ml-5" : ""}`}>
+            <Pencil className="size-4" aria-hidden />
+            {t("edit")}
+          </Link>
+        ) : null}
+        {details?.notes ? <p className="mt-1 max-w-prose break-words whitespace-pre-line text-muted-foreground">{details.notes}</p> : null}
       </div>
 
       <dl className="mt-4 divide-y divide-border border-y">

@@ -97,18 +97,55 @@ export async function getCustomer(id: string): Promise<CustomerDetailDTO | null>
   };
 }
 
-export async function addCustomer(input: {
-  name: string;
-  phone: string | null;
-  creditLimit: number | null;
-}): Promise<{ id: string } | null> {
+export type CustomerInput = { name: string; phone: string | null; creditLimit: number | null; notes: string | null };
+
+export type CustomerSaveResult =
+  | { ok: true; id: string }
+  | { ok: false; reason: "phone_taken"; other: { id: string; name: string } }
+  | { ok: false; reason: "locked" | "failed" };
+
+const saveError = (message: string | undefined): CustomerSaveResult => ({
+  ok: false,
+  reason: /^(locked|paused)$/.test(message?.trim() ?? "") ? "locked" : "failed",
+});
+
+/** The customer who already has this phone, however it was written (0911…, +251911…), or null. */
+async function phoneOwner(phone: string, exceptId?: string): Promise<{ id: string; name: string } | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("customers")
-    .insert({ name: input.name, phone: input.phone, credit_limit: input.creditLimit })
-    .select("id")
-    .single();
-  return error ? null : { id: data.id };
+  const digits = phone.replace(/^(\+251|0)/, "");
+  let query = supabase.from("customers").select("id, name").in("phone", [`0${digits}`, `+251${digits}`]).order("created_at").limit(1);
+  if (exceptId) query = query.neq("id", exceptId);
+  const { data } = await query;
+  return data?.[0] ?? null;
+}
+
+const toRow = (input: CustomerInput) => ({ name: input.name, phone: input.phone, credit_limit: input.creditLimit, notes: input.notes });
+
+export async function addCustomer(input: CustomerInput): Promise<CustomerSaveResult> {
+  const other = input.phone ? await phoneOwner(input.phone) : null;
+  if (other) return { ok: false, reason: "phone_taken", other };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").insert(toRow(input)).select("id").single();
+  return error ? saveError(error.message) : { ok: true, id: data.id };
+}
+
+/** Owner and manager only: the policy on customers lets nobody else change a row (then nothing comes back). */
+export async function updateCustomer(id: string, input: CustomerInput): Promise<CustomerSaveResult> {
+  const other = input.phone ? await phoneOwner(input.phone, id) : null;
+  if (other) return { ok: false, reason: "phone_taken", other };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").update(toRow(input)).eq("id", id).select("id");
+  return error || data.length !== 1 ? saveError(error?.message) : { ok: true, id };
+}
+
+export type CustomerDetailsDTO = CustomerInput & { id: string };
+
+/** What the edit screen changes, and the note on the customer's page. */
+export async function getCustomerDetails(id: string): Promise<CustomerDetailsDTO | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("customers").select("id, name, phone, credit_limit, notes").eq("id", id).maybeSingle();
+  if (error) throw new Error("customer_load_failed");
+  return data ? { id: data.id, name: data.name, phone: data.phone, creditLimit: data.credit_limit, notes: data.notes } : null;
 }
 
 /** Every phone number already on a customer of the business (RLS limits it to the caller's business). */

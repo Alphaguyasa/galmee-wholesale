@@ -1,28 +1,56 @@
 "use server";
 
 import { MAX_IMPORT_CHARS, planImport } from "@/lib/customer-import";
+import { canEditCustomer } from "@/lib/customer-edit";
 import { canSetWholesale } from "@/lib/wholesale-price";
-import { addCustomer, addCustomers, getCustomer, listCustomerPhones } from "@/server/dal/customers";
+import { addCustomer, addCustomers, getCustomer, listCustomerPhones, updateCustomer, type CustomerSaveResult } from "@/server/dal/customers";
 import { setWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { customerSchema, formToObject, uuidParam } from "@/server/validation";
 import type { FormState } from "./auth";
 
-export async function createCustomer(_prev: FormState, formData: FormData): Promise<FormState> {
+export type CustomerFormState =
+  | {
+      error: string;
+      /** Who already has the phone, for a link to that customer. */
+      other?: { id: string; name: string };
+    }
+  | undefined;
+
+function readCustomer(formData: FormData) {
+  const parsed = customerSchema.safeParse(formToObject(formData, ["name", "phone", "creditLimit", "notes"]));
+  if (parsed.success) return { ok: true, data: parsed.data } as const;
+  const field = parsed.error.issues[0]?.path[0];
+  const error = field === "phone" ? "errorPhone" : field === "creditLimit" ? "errorLimit" : field === "notes" ? "errorNotes" : "errorName";
+  return { ok: false, error } as const;
+}
+
+function refused(r: Exclude<CustomerSaveResult, { ok: true }>): CustomerFormState {
+  if (r.reason === "phone_taken") return { error: "errorPhoneTaken", other: r.other };
+  return { error: r.reason === "locked" ? "errorLocked" : "errorSave" };
+}
+
+export async function createCustomer(_prev: CustomerFormState, formData: FormData): Promise<CustomerFormState> {
   // Any active member of the shop may add a customer (RLS enforces the tenant).
   await getSession();
-
-  const parsed = customerSchema.safeParse(formToObject(formData, ["name", "phone", "creditLimit"]));
-  if (!parsed.success) {
-    const field = parsed.error.issues[0]?.path[0];
-    if (field === "phone") return { error: "errorPhone" };
-    if (field === "creditLimit") return { error: "errorLimit" };
-    return { error: "errorName" };
-  }
-
-  const created = await addCustomer(parsed.data);
-  if (!created) return { error: "errorSave" };
+  const read = readCustomer(formData);
+  if (!read.ok) return { error: read.error };
+  const created = await addCustomer(read.data);
+  if (!created.ok) return refused(created);
   return redirectTo(`/customers/${created.id}`);
+}
+
+/** Owner or manager: the name, phone, credit limit and note of a customer. */
+export async function editCustomer(_prev: CustomerFormState, formData: FormData): Promise<CustomerFormState> {
+  const session = await getSession();
+  if (!canEditCustomer(session.profile.role)) return { error: "errorEditRole" };
+  const id = uuidParam.safeParse(formData.get("customer"));
+  if (!id.success) return { error: "errorSave" };
+  const read = readCustomer(formData);
+  if (!read.ok) return { error: read.error };
+  const saved = await updateCustomer(id.data, read.data);
+  if (!saved.ok) return refused(saved);
+  return redirectTo(`/customers/${id.data}`);
 }
 
 export type ImportState = { error?: string; added?: number; skipped?: number } | undefined;

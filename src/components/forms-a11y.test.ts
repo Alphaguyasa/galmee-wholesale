@@ -14,6 +14,7 @@ import en from "../../messages/en.json";
 import om from "../../messages/om.json";
 import { axeViolations } from "@/lib/galmee/a11y-check";
 import { CreditSaleForm } from "./credit-sale-form";
+import { CustomerForm } from "./customer-form";
 import { CustomerSmsForm } from "./customer-sms-form";
 import { ItemForm } from "./item-form";
 import { PromiseForm } from "./promise-form";
@@ -24,6 +25,7 @@ import { WholesalePriceForm } from "./wholesale-price-form";
 
 // Forms post to server actions and use the app router; the check only renders them.
 vi.mock("@/actions/items", () => ({ createItem: async () => undefined, addStock: async () => undefined, removeStock: async () => undefined, saveWholesalePrice: async () => undefined }));
+vi.mock("@/actions/customers", () => ({ createCustomer: async () => undefined, editCustomer: async () => undefined }));
 vi.mock("@/actions/sales", () => ({ giveOnCredit: async () => undefined }));
 vi.mock("@/actions/promises", () => ({ addPromise: async () => undefined }));
 vi.mock("@/actions/sms", () => ({ saveCustomerSms: async () => undefined }));
@@ -39,6 +41,8 @@ const LANGS = ["en", "am", "om"] as const;
 const TODAY = "2026-12-21";
 
 const cases: [string, () => ReactElement][] = [
+  ["CustomerForm", () => createElement(CustomerForm)],
+  ["CustomerForm (edit)", () => createElement(CustomerForm, { customer: { id: "c1", name: "Bole Suuq", phone: "0911000000", creditLimit: 5000, notes: "Next to the mill" } })],
   ["ItemForm", () => createElement(ItemForm)],
   ["PromiseForm", () => createElement(PromiseForm, { customerId: "c1", today: TODAY, maxDay: "2027-03-21" })],
   ["RepaymentForm", () => createElement(RepaymentForm, { customerId: "c1", balance: 120000 })],

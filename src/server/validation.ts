@@ -37,8 +37,15 @@ export const customerSchema = z.object({
   name: z.string().trim().min(2).max(120),
   phone: z.union([z.literal(""), phoneSchema]).transform((v) => v || null),
   creditLimit: z
-    .union([z.literal(""), z.coerce.number().min(0).max(100_000_000)])
-    .transform((v) => (v === "" ? null : v)),
+    .string()
+    .trim()
+    .transform((v) => (v === "" ? null : Number(v.replace(/,/g, ""))))
+    .pipe(z.number().min(0).max(100_000_000).nullable()),
+  notes: z
+    .string()
+    .trim()
+    .max(300)
+    .transform((v) => v || null),
 });
 
 export const PAY_METHODS = ["cash", "telebirr", "cbe_birr", "bank", "other"] as const;

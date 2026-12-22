@@ -2,6 +2,7 @@ import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import { dayStartUtc, shiftDay } from "@/lib/galmee/eth-calendar";
 import { buildLoadout, type Loadout, type LoadoutItem } from "@/lib/loadout";
+import { readByIds, readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "./session";
 
@@ -18,21 +19,26 @@ function itemName(item: { name_en: string; name_am: string | null; name_om: stri
 export async function getLoadout(day: string, locale: AppLocale): Promise<Loadout & { capped: boolean }> {
   await getSession();
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("sales")
-    .select("id, customer_id, total, paid, created_at, customers(name), sale_lines(item_id, qty)")
-    .not("customer_id", "is", null)
-    .gte("created_at", dayStartUtc(day))
-    .lt("created_at", dayStartUtc(shiftDay(day, 1)))
-    .order("created_at")
-    .limit(DAY_SALES_CAP);
-  if (error) throw new Error("loadout_failed");
+  const { rows: data, capped } = await readPages(
+    (from, to) =>
+      supabase
+        .from("sales")
+        .select("id, customer_id, total, paid, created_at, customers(name), sale_lines(item_id, qty)")
+        .not("customer_id", "is", null)
+        .gte("created_at", dayStartUtc(day))
+        .lt("created_at", dayStartUtc(shiftDay(day, 1)))
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    DAY_SALES_CAP,
+  );
 
   const ids = [...new Set(data.flatMap((s) => s.sale_lines.map((l) => l.item_id)))];
   const items = new Map<string, LoadoutItem>();
   if (ids.length > 0) {
-    const { data: rows, error: itemsError } = await supabase.from("items").select("id, name_en, name_am, name_om, unit").in("id", ids);
-    if (itemsError) throw new Error("loadout_failed");
+    const rows = await readByIds(ids, (some, from, to) =>
+      supabase.from("items").select("id, name_en, name_am, name_om, unit").in("id", some).order("id").range(from, to),
+    );
     for (const r of rows) items.set(r.id, { itemId: r.id, name: itemName(r, locale), unit: r.unit });
   }
   const sales = data.flatMap((s) =>
@@ -48,5 +54,5 @@ export async function getLoadout(day: string, locale: AppLocale): Promise<Loadou
         }]
       : [],
   );
-  return { ...buildLoadout(sales, items), capped: data.length >= DAY_SALES_CAP };
+  return { ...buildLoadout(sales, items), capped };
 }

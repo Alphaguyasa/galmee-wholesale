@@ -1,5 +1,6 @@
 import "server-only";
 import { receiptNumber } from "@/server/dal/receipt-number";
+import { readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 
 export type CustomerRowDTO = {
@@ -113,9 +114,11 @@ export async function addCustomer(input: {
 /** Every phone number already on a customer of the business (RLS limits it to the caller's business). */
 export async function listCustomerPhones(): Promise<string[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("customers").select("phone").not("phone", "is", null).limit(10_000);
-  if (error) throw new Error("customers_load_failed");
-  return data.flatMap((r) => (r.phone ? [r.phone] : []));
+  const { rows } = await readPages(
+    (from, to) => supabase.from("customers").select("phone").not("phone", "is", null).order("id").range(from, to),
+    50_000,
+  );
+  return rows.flatMap((r) => (r.phone ? [r.phone] : []));
 }
 
 /** Adds many customers in one insert; all or nothing. Returns how many were added, or null on error. */

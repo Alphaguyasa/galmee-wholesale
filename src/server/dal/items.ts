@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { itemKey, type ItemImportRow } from "@/lib/item-import";
+import { readByIds, readPages } from "@/lib/read-pages";
 import { getWholesalePrices } from "@/server/dal/wholesale-prices";
 
 export type ItemRowDTO = {
@@ -23,6 +24,15 @@ function pickName(row: { name_en: string; name_am: string | null; name_om: strin
   return row.name_en;
 }
 
+/** Quantity on hand per item. */
+async function onHandOf(ids: string[]): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  const rows = await readByIds(ids, (some, from, to) =>
+    supabase.from("item_stock").select("item_id, qty_on_hand").in("item_id", some).order("item_id").range(from, to),
+  );
+  return new Map(rows.flatMap((s) => (s.item_id ? [[s.item_id, Number(s.qty_on_hand ?? 0)]] : [])));
+}
+
 /** Active items with quantity on hand. Low stock first, then by name. `query` is already sanitised. */
 export async function listItems(query: string, locale: Locale): Promise<ItemRowDTO[]> {
   const supabase = await createClient();
@@ -38,16 +48,8 @@ export async function listItems(query: string, locale: Locale): Promise<ItemRowD
   if (error) throw new Error("items_load_failed");
   if (items.length === 0) return [];
 
-  const { data: stock, error: stockError } = await supabase
-    .from("item_stock")
-    .select("item_id, qty_on_hand")
-    .in(
-      "item_id",
-      items.map((i) => i.id),
-    );
-  if (stockError) throw new Error("stock_load_failed");
-  const onHand = new Map(stock.map((s) => [s.item_id, s.qty_on_hand ?? 0]));
-  const wholesale = await getWholesalePrices(items.map((i) => i.id));
+  const ids = items.map((i) => i.id);
+  const [onHand, wholesale] = await Promise.all([onHandOf(ids), getWholesalePrices(ids)]);
 
   return items
     .map((row) => ({
@@ -143,9 +145,8 @@ export async function addItem(input: {
 /** Every item's English name (the import's duplicate check). */
 export async function listItemNames(): Promise<string[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("items").select("name_en").limit(10_000);
-  if (error) throw new Error("items_load_failed");
-  return data.map((r) => r.name_en);
+  const { rows } = await readPages((from, to) => supabase.from("items").select("name_en").order("id").range(from, to), 50_000);
+  return rows.map((r) => r.name_en);
 }
 
 /**
@@ -188,21 +189,20 @@ const PRICE_LIST_CAP = 2000;
 /** Every active item with both prices and the quantity on hand, for the printed price list. */
 export async function listPriceListItems(locale: Locale): Promise<{ items: ItemRowDTO[]; capped: boolean }> {
   const supabase = await createClient();
-  const { data: items, error } = await supabase
-    .from("items")
-    .select("id, name_en, name_am, name_om, unit, price, cost, reorder_level")
-    .eq("active", true)
-    .order("name_en")
-    .limit(PRICE_LIST_CAP);
-  if (error) throw new Error("items_load_failed");
+  const { rows: items, capped } = await readPages(
+    (from, to) =>
+      supabase
+        .from("items")
+        .select("id, name_en, name_am, name_om, unit, price, cost, reorder_level")
+        .eq("active", true)
+        .order("name_en")
+        .order("id")
+        .range(from, to),
+    PRICE_LIST_CAP,
+  );
   if (items.length === 0) return { items: [], capped: false };
   const ids = items.map((i) => i.id);
-  const [{ data: stock, error: stockError }, wholesale] = await Promise.all([
-    supabase.from("item_stock").select("item_id, qty_on_hand").in("item_id", ids),
-    getWholesalePrices(ids),
-  ]);
-  if (stockError) throw new Error("stock_load_failed");
-  const onHand = new Map(stock.map((s) => [s.item_id, s.qty_on_hand ?? 0]));
+  const [onHand, wholesale] = await Promise.all([onHandOf(ids), getWholesalePrices(ids)]);
   return {
     items: items.map((row) => ({
       id: row.id,
@@ -214,7 +214,7 @@ export async function listPriceListItems(locale: Locale): Promise<{ items: ItemR
       reorderLevel: Number(row.reorder_level),
       wholesalePrice: wholesale.get(row.id) ?? null,
     })),
-    capped: items.length >= PRICE_LIST_CAP,
+    capped,
   };
 }
 
@@ -223,14 +223,18 @@ export async function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: 
   const supabase = await createClient();
   const since = new Date(now.getTime() - 14 * 86_400_000).toISOString();
   const CAP = 5000;
-  const { data, error } = await supabase
-    .from("sales")
-    .select("sale_lines(item_id, qty)")
-    .gte("created_at", since)
-    .order("created_at", { ascending: false })
-    .limit(CAP);
-  if (error) throw new Error("sales_load_failed");
+  const { rows, capped } = await readPages(
+    (from, to) =>
+      supabase
+        .from("sales")
+        .select("id, sale_lines(item_id, qty)")
+        .gte("created_at", since)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, to),
+    CAP,
+  );
   const sold = new Map<string, number>();
-  for (const s of data) for (const l of s.sale_lines) sold.set(l.item_id, (sold.get(l.item_id) ?? 0) + Number(l.qty));
-  return { sold, capped: data.length >= CAP };
+  for (const s of rows) for (const l of s.sale_lines) sold.set(l.item_id, (sold.get(l.item_id) ?? 0) + Number(l.qty));
+  return { sold, capped };
 }

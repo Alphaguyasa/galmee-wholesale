@@ -6,11 +6,21 @@ import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
 import { SummaryPrintButton } from "@/components/galmee/summary-print-button";
 import { createReportFetcher, ROW_CAP } from "@/lib/galmee/report";
+import { readPages } from "@/lib/read-pages";
 import { ageingRow, repaymentRow, runnerClient, saleRow, salesByItem, salesByShop, SOURCES, staffRow, WHOLESALE_REPORTS, type ItemInfo, type SoldLine, type SourceRunner } from "@/lib/reports";
 import { collectionsByStaff, readAllPages, type CollectionPayment } from "@/lib/staff-collections";
 import { createClient } from "@/lib/supabase/client";
 
 const fail = (message: string) => ({ data: null, error: { message } });
+
+/** Reads up to `limit` rows page by page: one answer holds at most 1000, so "too many" would never be noticed. */
+async function paged<T, R>(page: Parameters<typeof readPages<T>>[0], limit: number, row: (r: T) => R) {
+  try {
+    return { data: (await readPages(page, limit)).rows.map(row), error: null };
+  } catch (e) {
+    return fail(e instanceof Error ? e.message : "report_failed");
+  }
+}
 const PAGE = 1000;
 
 /**
@@ -39,38 +49,53 @@ export function ReportsView({
     const runners: Record<string, SourceRunner> = {
       [SOURCES.sales]: async (range, limit) => {
         if (!range) return fail("range_required");
-        const { data, error } = await supabase
-          .from("sales")
-          .select("id, created_at, total, paid, customers(name)")
-          .gte("created_at", range.from)
-          .lt("created_at", range.to)
-          .order("created_at")
-          .limit(limit);
-        return error ? fail(error.message) : { data: data.map(saleRow), error: null };
+        return paged(
+          (from, to) =>
+            supabase
+              .from("sales")
+              .select("id, created_at, total, paid, customers(name)")
+              .gte("created_at", range.from)
+              .lt("created_at", range.to)
+              .order("created_at")
+              .order("id")
+              .range(from, to),
+          limit,
+          saleRow,
+        );
       },
       [SOURCES.repayments]: async (range, limit) => {
         if (!range) return fail("range_required");
         // A repayment is a payment from a shop that is not part of a sale (same rule as the cash report).
-        const { data, error } = await supabase
-          .from("payments")
-          .select("id, created_at, amount, method, reference, customers(name)")
-          .is("ref_table", null)
-          .not("customer_id", "is", null)
-          .gte("created_at", range.from)
-          .lt("created_at", range.to)
-          .order("created_at")
-          .limit(limit);
-        return error ? fail(error.message) : { data: data.map((r) => repaymentRow(r, (m) => (tc.has(`methods.${m}`) ? tc(`methods.${m}`) : m))), error: null };
+        return paged(
+          (from, to) =>
+            supabase
+              .from("payments")
+              .select("id, created_at, amount, method, reference, customers(name)")
+              .is("ref_table", null)
+              .not("customer_id", "is", null)
+              .gte("created_at", range.from)
+              .lt("created_at", range.to)
+              .order("created_at")
+              .order("id")
+              .range(from, to),
+          limit,
+          (r) => repaymentRow(r, (m) => (tc.has(`methods.${m}`) ? tc(`methods.${m}`) : m)),
+        );
       },
       // The ageing view is "who owes right now": the period does not apply to it.
       [SOURCES.ageing]: async (_range, limit) => {
-        const { data, error } = await supabase
-          .from("wh_customer_ageing")
-          .select("customer_id, name, phone, total, days_0_30, days_31_60, days_over_60, oldest_days")
-          .gt("total", 0)
-          .order("total", { ascending: false })
-          .limit(Math.min(limit, ROW_CAP + 1));
-        return error ? fail(error.message) : { data: data.map(ageingRow), error: null };
+        return paged(
+          (from, to) =>
+            supabase
+              .from("wh_customer_ageing")
+              .select("customer_id, name, phone, total, days_0_30, days_31_60, days_over_60, oldest_days")
+              .gt("total", 0)
+              .order("total", { ascending: false })
+              .order("customer_id")
+              .range(from, to),
+          Math.min(limit, ROW_CAP + 1),
+          ageingRow,
+        );
       },
       // Payments grouped by who recorded them (same split as the daily cash screen). Every
       // payment in the period is read, so no one's total is cut short.

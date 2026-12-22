@@ -1,4 +1,5 @@
 import "server-only";
+import { readByIds } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -9,9 +10,10 @@ import { createClient } from "@/lib/supabase/server";
 export async function getWholesalePrices(itemIds: string[]): Promise<Map<string, number>> {
   if (itemIds.length === 0) return new Map();
   const supabase = await createClient();
-  const { data, error } = await supabase.from("wh_item_prices").select("item_id, wholesale_price").in("item_id", itemIds);
-  if (error) throw new Error("wholesale_prices_load_failed");
-  return new Map(data.map((r) => [r.item_id, Number(r.wholesale_price)]));
+  const rows = await readByIds(itemIds, (some, from, to) =>
+    supabase.from("wh_item_prices").select("item_id, wholesale_price").in("item_id", some).order("item_id").range(from, to),
+  );
+  return new Map(rows.map((r) => [r.item_id, Number(r.wholesale_price)]));
 }
 
 export async function isWholesaleCustomer(customerId: string): Promise<boolean> {

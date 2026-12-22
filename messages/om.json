@@ -281,7 +281,18 @@
     "widthLabel": "Waraqaa",
     "width58": "58 mm",
     "width80": "80 mm",
-    "repaidLine": "Liqii deebifame"
+    "repaidLine": "Liqii deebifame",
+    "tgSend": "Gara Telegram ergi",
+    "tgSending": "Ergaa jira…",
+    "tgSent": "Gara Telegram suuqichaa deemaa jira. Daqiiqaa tokko yookaan lama keessatti ga'a.",
+    "tgSentBefore": "{count, plural, one {Yeroo tokko ergameera.} other {Yeroo # ergameera.}}",
+    "tgLimit": "Nagaheen kun yeroo 3 ergameera. Maxxansi yookaan bilbila irratti agarsiisi.",
+    "tgNotConnected": "Suuqni kun ammallee Telegram irratti hin argamu. Abbaan qabeenyaa yookaan hoggantootni fuula suuqichaa irraa affeeruu danda'u.",
+    "tgNoNumber": "Nagaheen kun ammallee lakkoofsa hin qabu. Yeroo quunnamtiin gaarii ta'u irra deebi'ii bani, achiis ergi.",
+    "tgNotFound": "Nagaheen kun hin argamne.",
+    "tgError": "Erguun hin danda'amne. Quunnamtii kee mirkaneessii irra deebi'ii yaali.",
+    "tgInvite": "Suuqni kun ammallee nagahee Telegram irratti hin argatu.",
+    "tgInviteLink": "Fuula isaa irraa affeeri"
   },
   "Cash": {
     "title": "Maallaqa guyyaa",

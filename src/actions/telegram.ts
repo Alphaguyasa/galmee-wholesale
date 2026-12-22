@@ -12,6 +12,7 @@ import {
   saveNotifySettings,
   sendStatementTelegram,
 } from "@/server/dal/telegram";
+import { sendReceiptTelegram } from "@/server/dal/receipt-telegram";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -60,6 +61,20 @@ export async function sendCustomerStatement(_prev: StatementState, formData: For
   if (!id.success) return { error: "statementError" };
   const result = await sendStatementTelegram(id.data);
   return result.ok ? { sent: result.sent } : { error: result.error };
+}
+
+/** Anyone at the counter: send a sale or repayment receipt to the shop's Telegram (limit and business checked by the database). */
+export async function sendReceipt(_prev: StatementState, formData: FormData): Promise<StatementState> {
+  await getSession();
+  const parsed = z
+    .object({ kind: z.enum(["sale", "repayment"]), id: uuidParam, customer: uuidParam })
+    .safeParse({ kind: formData.get("kind"), id: formData.get("id"), customer: formData.get("customer") });
+  if (!parsed.success) return { error: "tgError" };
+  const { kind, id, customer } = parsed.data;
+  const result = await sendReceiptTelegram(kind, id, customer);
+  if (!result.ok) return { error: result.error };
+  revalidatePath("/[locale]/customers/[id]", "layout");
+  return { sent: result.sent };
 }
 
 /** Owner or manager: the business's quiet hours and the holidays it keeps. */

@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Check } from "lucide-react";
 import { PrintReceiptButton } from "@/components/galmee/print-receipt-button";
 import { Receipt } from "@/components/galmee/receipt";
+import { ReceiptTelegram } from "@/components/receipt-telegram";
+import { getReceiptTelegram } from "@/server/dal/receipt-telegram";
 import { ReceiptWidthToggle, receiptWidthParam } from "@/components/receipt-width-toggle";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -23,6 +25,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
 
   const [{ tenant }, t, sale] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale)]);
   if (!sale) notFound();
+  const telegram = await getReceiptTelegram("sale", sale.id, sale.customerId);
 
   const data = creditSaleReceiptData(sale, {
     tenant: { name: tenant.name },
@@ -58,6 +61,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
       <div className="print:hidden">
         <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
       </div>
+      {telegram ? <ReceiptTelegram kind="sale" id={sale.id} customerId={sale.customerId} {...telegram} /> : null}
     </div>
   );
 }

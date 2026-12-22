@@ -281,7 +281,18 @@
     "widthLabel": "Paper",
     "width58": "58 mm",
     "width80": "80 mm",
-    "repaidLine": "Paid back on credit"
+    "repaidLine": "Paid back on credit",
+    "tgSend": "Send to Telegram",
+    "tgSending": "Sending…",
+    "tgSent": "On its way to the shop's Telegram. It arrives in a minute or two.",
+    "tgSentBefore": "{count, plural, one {Sent once already.} other {Sent # times already.}}",
+    "tgLimit": "This receipt was sent 3 times. Print it or show it on the phone.",
+    "tgNotConnected": "This shop is not on Telegram yet. The owner or a manager can invite it from the shop's page.",
+    "tgNoNumber": "This receipt has no number yet. Open it again when the connection is good, then send.",
+    "tgNotFound": "This receipt was not found.",
+    "tgError": "Could not send. Check the connection and try again.",
+    "tgInvite": "This shop does not get receipts on Telegram yet.",
+    "tgInviteLink": "Invite it from its page"
   },
   "Cash": {
     "title": "Daily cash",

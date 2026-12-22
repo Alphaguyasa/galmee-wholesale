@@ -5,7 +5,7 @@
 - [x] Receipt layout (58 mm, EN/AM) for credit sale
 - [x] Receipt for repayment + reprint from statement
 - [x] Gapless receipt numbers per business (WS- for credit sales, WR- for repayments), same number on reprint
-- [ ] Telegram receipt via notifications queue
+- [x] Telegram receipt: "Send to Telegram" under every credit sale and repayment receipt, in the shop's message language, up to 3 sends; when the shop is not connected it says how to invite it
 
 ## M-after: Tier 2 and 3
 
@@ -25,9 +25,9 @@
 - [x] Staff invite + per-staff collections view
 - [x] Per-staff takings over any period on the reports screen (week, Ethiopian month, picked dates), staff see their own line
 - [x] Excel/CSV import of customers (name, phone, credit limit) with a preview of added and skipped lines
-- [ ] Opening balances for imported customers (export everything: done)
+- [x] Opening balances for imported customers (export everything: done)
   - Credit notebook by photo on `/customers/notebook` (owner and manager): photograph each page, check every line beside the photo, then confirm; balances land on existing shops (matched by phone, else exact name) or new ones. Screens done; pages are read once a reading key is set on the hosting, until then they are saved and wait
-  - Type opening balances one by one on `/customers/opening` (name, phone, balance, Enter, next; safe to retry). Screen done; it switches on once its database part is applied
+  - Type opening balances one by one on `/customers/opening` (name, phone, balance, Enter, next; safe to retry)
 - [x] Invite a shop to Telegram from its page (one-time QR, link or printed 58 mm slip), see and stop the connection
 - [x] Send a shop its statement on Telegram: owner or manager presses Send on the shop page once the shop is connected; the shop gets its last entries and balance in its own language (at most 3 a day)
 - [x] Pays-back grade per shop (A / B / C / New, from this business's own book, never blocks a sale) on the shop page, the credit sale, the customer list and the collection round
@@ -91,12 +91,12 @@
 - [x] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
 - [ ] 5-minute demo path works on a phone in airplane mode for the main action
   - Checked in a 360 px phone browser on the production build: the shop's repay and sell pages open from the phone's copy with the network off, a repayment and a credit sale are kept on the phone (sync chip shows 2), and with the network back each is sent once with its own reference. Still to do on a real phone against the live demo
-- [ ] Reset the demo business to its scripted start before a visit (owner of the demo business only, on the export page; 60 items, 25 shops owing 212,400 birr across all three ageing buckets, one shop over its limit, one promise due today). Screen done; it switches on once its database part is applied
+- [x] Reset the demo business to its scripted start before a visit (owner of the demo business only, on the export page; 60 items, 25 shops owing 212,400 birr across all three ageing buckets, one shop over its limit, one promise due today).
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
 
 ## M5: Client ready
 
-- [ ] Receipt printing (58/80 mm thermal) and Telegram receipt
+- [x] Receipt printing (58/80 mm thermal) and Telegram receipt
 - [x] Data import from Excel/CSV (customers; items with prices and opening stock)
 - [x] Export all tenant data to Excel (CSV for Excel: customers, credit book, payments, sales, items)
 - [x] Error monitoring hook (Sentry, DSN via env): server errors and screens that crash in the browser, route pattern only, nothing sent while the DSN is unset

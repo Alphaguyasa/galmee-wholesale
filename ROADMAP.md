@@ -147,3 +147,4 @@
 - [x] A record that does not exist shows a clear page inside the app, with the navigation still there
 - [ ] Take a sale back, all of it or some lines: off the shop's debt first, the rest paid back, stock back in the store. The screens, daily cash, earnings, reports, load-out sheet and downloads are ready and appear once its tables are in the database
 - [x] Print the list of shops that stopped coming, for the seller who visits them
+- [x] Change many prices at once: type them or move all (or the ones searched for) by a percentage, with a warning under cost; a price changed elsewhere meanwhile is left alone

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { INVITE_CODE } from "@/lib/galmee/staff";
+import { PRICE_BATCH } from "@/lib/price-change";
 import { RETURN_METHODS } from "@/lib/sale-return";
 
 export const MIN_PASSWORD = 10;
@@ -193,3 +194,5 @@ export const saleReturnSchema = z.object({
   method: z.enum(RETURN_METHODS).optional(),
   clientRef: uuidParam,
 });
+
+export const priceChangesSchema = z.array(priceChangeSchema).min(1).max(PRICE_BATCH);

@@ -1,7 +1,7 @@
 import "server-only";
 import type { AppLocale } from "@/i18n/routing";
 import { addisDay } from "@/lib/galmee/eth-calendar";
-import { findPriceProblems, type PriceKind, type PriceProblem } from "@/lib/price-check";
+import { findPriceProblems, type CheckedItem, type PriceKind, type PriceProblem } from "@/lib/price-check";
 import { readPages } from "@/lib/read-pages";
 import type { CountItem } from "@/lib/shelf-count";
 import { slowStock, type SlowItem } from "@/lib/slow-stock";
@@ -16,8 +16,8 @@ function pickName(row: { name_en: string; name_am: string | null; name_om: strin
   return (locale === "am" ? row.name_am : locale === "om" ? row.name_om : null) || row.name_en;
 }
 
-/** Selling and wholesale prices against the newest delivery's cost. For owners and managers: it shows costs. */
-export async function getPriceCheck(locale: AppLocale): Promise<{ problems: PriceProblem[]; markup: Record<PriceKind, number | null> }> {
+/** Every item on sale with its prices and the newest delivery's cost. For owners and managers: it shows costs. */
+export async function listPricedItems(locale: AppLocale): Promise<CheckedItem[]> {
   await getSession();
   const supabase = await createClient();
   const { rows } = await readPages(
@@ -34,16 +34,19 @@ export async function getPriceCheck(locale: AppLocale): Promise<{ problems: Pric
     ITEM_CAP,
   );
   const wholesale = await getWholesalePrices(rows.map((i) => i.id));
-  return findPriceProblems(
-    rows.map((i) => ({
-      id: i.id,
-      name: pickName(i, locale),
-      unit: i.unit,
-      cost: Number(i.stock_batches[0]?.cost ?? i.cost),
-      retail: Number(i.price),
-      wholesale: wholesale.get(i.id) ?? null,
-    })),
-  );
+  return rows.map((i) => ({
+    id: i.id,
+    name: pickName(i, locale),
+    unit: i.unit,
+    cost: Number(i.stock_batches[0]?.cost ?? i.cost),
+    retail: Number(i.price),
+    wholesale: wholesale.get(i.id) ?? null,
+  }));
+}
+
+/** Selling and wholesale prices that no longer fit what the newest delivery cost. */
+export async function getPriceCheck(locale: AppLocale): Promise<{ problems: PriceProblem[]; markup: Record<PriceKind, number | null> }> {
+  return findPriceProblems(await listPricedItems(locale));
 }
 
 /** Saves one price, only if it is still the one the screen showed. */

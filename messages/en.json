@@ -294,7 +294,8 @@
     "toolSlow": "Not selling",
     "priceTooLow": "This delivery cost {cost} each. The selling or wholesale price no longer covers it well.",
     "priceTooLowLink": "Check the prices",
-    "toolCount": "Count the store"
+    "toolCount": "Count the store",
+    "toolChangePrices": "Change many prices"
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -929,5 +930,33 @@
       "paused": "Recording is paused by Galmee for now. Please call us.",
       "generic": "Not saved. Check the connection and try again."
     }
+  },
+  "ChangePrices": {
+    "title": "Change many prices",
+    "intro": "Type the new prices, or move them all by a percentage. Nothing changes until you save.",
+    "noItems": "No items on sale yet.",
+    "which": "Which price",
+    "retail": "Selling price",
+    "wholesale": "Wholesale price",
+    "search": "Search items",
+    "percent": "{count, plural, one {Move this price by (%)} other {Move these # prices by (%)}}",
+    "apply": "Fill in",
+    "percentHint": "For example 5 to raise, -3 to lower. Rounded to 50 cents, 1 birr or 5 birr. Search first to move only some.",
+    "noMatch": "No item with that name.",
+    "noWholesale": "No item has a wholesale price yet.",
+    "now": "Now {amount} per {unit}",
+    "cost": "Last cost {amount}",
+    "belowCost": "Below what it cost",
+    "save": "{count, plural, =0 {Save} one {Save # price} other {Save # prices}}",
+    "saving": "Saving…",
+    "clear": "Clear what I typed",
+    "saved": "{count, plural, one {# price saved.} other {# prices saved.}}",
+    "someChanged": "{count, plural, one {# price was changed somewhere else meanwhile and was left alone. Check it again.} other {# prices were changed somewhere else meanwhile and were left alone. Check them again.}}",
+    "someFailed": "{count, plural, one {# price was not saved. Try again.} other {# prices were not saved. Try again.}}",
+    "errorPercent": "Type a percentage between -50 and 200, for example 5 or -3.",
+    "errorPrice": "One of the prices cannot be read. Type birr, for example 1250 or 1250.50.",
+    "errorRole": "Only the owner or a manager can set prices.",
+    "errorSave": "Not saved. Check the connection and try again.",
+    "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page."
   }
 }

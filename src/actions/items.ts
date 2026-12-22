@@ -10,7 +10,7 @@ import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } fro
 import { correctBatch, setItemActive, updateItem } from "@/server/dal/item-book";
 import { setPrice } from "@/server/dal/shelf";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, shelfCountSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, priceChangesSchema, shelfCountSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
 import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
 import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
@@ -185,4 +185,18 @@ export async function saveWholesalePrice(_prev: FormState, formData: FormData): 
   if (!found) return { error: "errorSave" };
   if (!(await setItemWholesalePrice(found.id, parsed.price))) return { error: "errorSave" };
   return redirectTo(`/items?priced=${found.id}`);
+}
+
+export type SavePricesResult = { ok: true; outcomes: ("ok" | "changed" | "failed")[] } | { ok: false; error: "errorRole" | "errorPrice" | "errorSave" };
+
+/** Saves several prices, each only if it is still the one the screen showed; says for every one how it went. */
+export async function savePrices(input: unknown): Promise<SavePricesResult> {
+  const session = await getSession();
+  if (!canSetWholesale(session.profile.role)) return { ok: false, error: "errorRole" };
+  const parsed = priceChangesSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "errorPrice" };
+  const outcomes: ("ok" | "changed" | "failed")[] = [];
+  for (let at = 0; at < parsed.data.length; at += 10) outcomes.push(...(await Promise.all(parsed.data.slice(at, at + 10).map((c) => setPrice(c)))));
+  revalidatePath("/", "layout");
+  return { ok: true, outcomes };
 }

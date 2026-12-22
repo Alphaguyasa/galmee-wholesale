@@ -294,7 +294,8 @@
     "toolSlow": "Kan hin gurguramne",
     "priceTooLow": "Meeshaan kun tokkoon {cost} gale. Gatiin gurgurtaa yookaan jumlaa gaarii isa hin haguugu.",
     "priceTooLowLink": "Gatiiwwan ilaali",
-    "toolCount": "Kuusaa lakkaa'i"
+    "toolCount": "Kuusaa lakkaa'i",
+    "toolChangePrices": "Gatii baay'ee jijjiiri"
   },
   "Sales": {
     "title": "Liqiidhaan {name}f kenni",
@@ -929,5 +930,33 @@
       "paused": "Galmeessuun yeroof Galmeedhaan dhaabbateera. Maaloo nuuf bilbilaa.",
       "generic": "Hin olkaa'amne. Neetworkii ilaaliitii irra deebi'ii yaali."
     }
+  },
+  "ChangePrices": {
+    "title": "Gatii baay'ee jijjiiri",
+    "intro": "Gatii haaraa galchi, yookaan hunda dhibbeentaan jijjiiri. Hamma galmeessitutti homtuu hin jijjiiramu.",
+    "noItems": "Meeshaan gurguramu ammallee hin jiru.",
+    "which": "Gatii kam",
+    "retail": "Gatii gurgurtaa",
+    "wholesale": "Gatii jumlaa",
+    "search": "Meeshaa barbaadi",
+    "percent": "{count, plural, one {Gatii kana hammamiin jijjiirta (%)} other {Gatiiwwan # kana hammamiin jijjiirta (%)}}",
+    "apply": "Guuti",
+    "percentHint": "Fakkeenyaaf dabaluuf 5, hir'isuuf -3. Gara saantima 50, qarshii 1 yookaan qarshii 5tti dhiyeeffama. Muraasa qofa jijjiiruuf dura barbaadi.",
+    "noMatch": "Meeshaan maqaa kanaan hin jiru.",
+    "noWholesale": "Meeshaan gatii jumlaa qabu ammallee hin jiru.",
+    "now": "Amma {amount}, {unit} tokkoof",
+    "cost": "Gatii bittaa dhumaa {amount}",
+    "belowCost": "Gatii bittaa gadi",
+    "save": "{count, plural, =0 {Galmeessi} one {Gatii # galmeessi} other {Gatii # galmeessi}}",
+    "saving": "Galmeessaa jira…",
+    "clear": "Kan barreesse haqi",
+    "saved": "{count, plural, one {Gatiin # galmaa'eera.} other {Gatiiwwan # galmaa'aniiru.}}",
+    "someChanged": "{count, plural, one {Gatiin # gidduutti bakka biraatti waan jijjiirameef hin tuqamne. Irra deebi'ii ilaali.} other {Gatiiwwan # gidduutti bakka biraatti waan jijjiiramaniif hin tuqamne. Irra deebi'ii ilaali.}}",
+    "someFailed": "{count, plural, one {Gatiin # hin galmoofne. Irra deebi'ii yaali.} other {Gatiiwwan # hin galmoofne. Irra deebi'ii yaali.}}",
+    "errorPercent": "Dhibbeentaa -50 hanga 200 gidduu galchi, fakkeenyaaf 5 yookaan -3.",
+    "errorPrice": "Gatiiwwan keessaa tokko dubbifamuu hin dandeenye. Qarshiin galchi, fakkeenyaaf 1250 yookaan 1250.50.",
+    "errorRole": "Gatii kaa'uu kan danda'an abbaa qabeenyaa yookaan hoggantoota qofa.",
+    "errorSave": "Hin galmoofne. Quunnamtii kee mirkaneessii irra deebi'ii yaali.",
+    "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a."
   }
 }

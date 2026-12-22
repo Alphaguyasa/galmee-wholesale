@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatBirr, parseBirrAmount } from "@/lib/money";
+import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { createClient } from "@/lib/supabase/client";
 
@@ -31,6 +33,7 @@ export function RepaymentForm({ customerId, balance }: { customerId: string; bal
   const t = useTranslations("Customers");
   const locale = useLocale() as AppLocale;
   const router = useRouter();
+  const { locked } = useBilling();
   const [clientRef] = useState(() => crypto.randomUUID());
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,10 +66,11 @@ export function RepaymentForm({ customerId, balance }: { customerId: string; bal
       if (result.status === "queued") {
         setQueued(amount);
       } else {
-        setError(result.status === "rejected" && result.error.message.includes("bad_amount") ? "errorAmount" : "errorSave");
+        const message = result.status === "rejected" ? result.error.message.trim() : "";
+        setError(message.includes("bad_amount") ? "errorAmount" : /^(locked|paused)$/.test(message) ? "errorLocked" : "errorSave");
       }
-    } catch {
-      setError("errorSave");
+    } catch (e) {
+      setError(e instanceof QueueClosedError ? "errorLocked" : "errorSave");
     }
     setPending(false);
   }
@@ -108,12 +112,12 @@ export function RepaymentForm({ customerId, balance }: { customerId: string; bal
           {t("referenceHint")}
         </p>
       </div>
-      {error ? (
+      {error || locked ? (
         <p role="alert" className="text-sm text-destructive">
-          {t(error)}
+          {t(locked ? "errorLocked" : error!)}
         </p>
       ) : null}
-      <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
+      <Button type="submit" size="lg" disabled={pending || locked} aria-busy={pending}>
         {t("recordRepayment")}
       </Button>
     </form>

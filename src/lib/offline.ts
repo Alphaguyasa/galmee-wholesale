@@ -7,6 +7,12 @@ import { createClient } from "@/lib/supabase/client";
 /** Money RPCs that may wait on this phone for the network; each is idempotent on `p_client_ref`. */
 export const QUEUEABLE_RPCS = ["record_repayment", "wh_record_credit_sale"] as const;
 
+/** Says whether the business is read-only (unpaid after the grace days, or closed). Set by the signed-in frame. */
+let writeLocked: () => boolean = () => false;
+export function setWriteLock(check: (() => boolean) | null): void {
+  writeLocked = check ?? (() => false);
+}
+
 let instance: { queue: OfflineQueue; engine: SyncEngine } | null = null;
 
 /** One queue and one replay engine per browser tab. */
@@ -19,6 +25,6 @@ export function getOffline(): { queue: OfflineQueue; engine: SyncEngine } {
     return { data, error, status };
   };
   const queue = createOfflineQueue({ dbName: "galmee-wholesale-queue", rpcs: QUEUEABLE_RPCS });
-  instance = { queue, engine: createSyncEngine({ queue, call }) };
+  instance = { queue, engine: createSyncEngine({ queue, call, isClosed: () => writeLocked() }) };
   return instance;
 }

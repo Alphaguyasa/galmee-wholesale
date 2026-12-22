@@ -139,7 +139,16 @@
     "wholesaleTurnOff": "Back to normal price",
     "errorWholesaleRole": "Only the owner or a manager can change this.",
     "errorWholesaleSave": "Could not save. Try again.",
-    "openingBalance": "Opening balance (owed from before)"
+    "openingBalance": "Opening balance (owed from before)",
+    "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page.",
+    "edit": "Edit",
+    "editTitle": "Edit customer",
+    "notes": "Note (optional)",
+    "notesHint": "Only your staff see it, for example where the shop is or who collects.",
+    "errorNotes": "The note is too long (300 letters at most).",
+    "errorPhoneTaken": "{name} already has this phone number.",
+    "openCustomer": "Open that customer",
+    "errorEditRole": "Only the owner or a manager can change this."
   },
   "Overdue": {
     "title": "Overdue by age",
@@ -324,7 +333,8 @@
     "wholesaleStaffRetail": "Wholesale buyer: for now only the owner or a manager can sell at the wholesale price, so normal prices are used.",
     "aboveCeiling": "After this sale the shop owes {after}, above its suggested ceiling of {ceiling}. You decide; only the credit limit stops a sale.",
     "again": "Same as last time ({date})",
-    "againMissing": "Not in stock now, left out: {names}"
+    "againMissing": "Not in stock now, left out: {names}",
+    "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page."
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",

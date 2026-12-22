@@ -16,6 +16,8 @@ import type { AppLocale } from "@/i18n/routing";
 import { balanceAboveCeiling } from "@/lib/credit-ceiling";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
+import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 
 export type SaleItemOption = { id: string; name: string; unit: string; price: number; onHand: number };
@@ -57,6 +59,7 @@ export function CreditSaleForm({
   const t = useTranslations("Sales");
   const tc = useTranslations("Customers");
   const locale = useLocale() as AppLocale;
+  const { locked } = useBilling();
   const [lines, setLines] = useState<Line[]>([{ key: 0, item: "", qty: "" }]);
   const [paid, setPaid] = useState("");
   const [due, setDue] = useState("");
@@ -83,16 +86,23 @@ export function CreditSaleForm({
     if (chosen.length === 0) return { error: "errorLines" };
     if (paidNow > total) return { error: "errorPaidTooMuch" };
     const method = String(formData.get("method") ?? "cash");
-    const result = await getOffline().engine.callOrQueue("wh_record_credit_sale", {
-      p_lines: chosen,
-      p_customer: customerId,
-      p_paid: paidNow,
-      p_method: METHODS.some((m) => m.value === method) ? method : "cash",
-      p_client_ref: clientRef,
-      p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
-      p_override: false,
-      p_reason: null,
-    });
+    const { engine } = getOffline();
+    let result;
+    try {
+      result = await engine.callOrQueue("wh_record_credit_sale", {
+        p_lines: chosen,
+        p_customer: customerId,
+        p_paid: paidNow,
+        p_method: METHODS.some((m) => m.value === method) ? method : "cash",
+        p_client_ref: clientRef,
+        p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
+        p_override: false,
+        p_reason: null,
+      });
+    } catch (e) {
+      if (e instanceof QueueClosedError) return { error: "errorLocked" };
+      throw e;
+    }
     if (result.status === "queued") {
       setQueued(onCredit);
       return undefined;
@@ -294,10 +304,10 @@ export function CreditSaleForm({
         </p>
       ) : null}
 
-      {state?.error ? (
+      {state?.error || locked ? (
         <p role="alert" className="flex items-start gap-2 text-destructive">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          {t(state.error)}
+          {t(locked ? "errorLocked" : state!.error!)}
         </p>
       ) : null}
 
@@ -315,7 +325,7 @@ export function CreditSaleForm({
         </fieldset>
       ) : null}
 
-      <Button type="submit" size="lg" disabled={pending || filled.length === 0} aria-busy={pending}>
+      <Button type="submit" size="lg" disabled={pending || locked || filled.length === 0} aria-busy={pending}>
         {t("submit")}
       </Button>
     </form>

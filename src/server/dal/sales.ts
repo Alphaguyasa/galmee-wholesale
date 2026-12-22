@@ -9,13 +9,15 @@ import type { CreditSaleInput } from "@/server/validation";
 
 export type CreditSaleResult =
   | { ok: true; saleId: string }
-  | { ok: false; reason: "over_limit" | "override_not_allowed" | "no_stock" | "paid_too_much" | "unknown_item" | "failed" };
+  | { ok: false; reason: "over_limit" | "override_not_allowed" | "no_stock" | "paid_too_much" | "unknown_item" | "locked" | "failed" };
 
 const DB_ERRORS: Record<string, Exclude<CreditSaleResult, { ok: true }>["reason"]> = {
   credit_limit_exceeded: "over_limit",
   override_not_allowed: "override_not_allowed",
   insufficient_stock: "no_stock",
   paid_exceeds_total: "paid_too_much",
+  locked: "locked",
+  paused: "locked",
 };
 
 /**

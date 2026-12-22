@@ -139,7 +139,16 @@
     "wholesaleTurnOff": "Gara gatii idileetti deebisi",
     "errorWholesaleRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
     "errorWholesaleSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
-    "openingBalance": "Liqii jalqabaa (kan duraa)"
+    "openingBalance": "Liqii jalqabaa (kan duraa)",
+    "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a.",
+    "edit": "Sirreessi",
+    "editTitle": "Maamila sirreessi",
+    "notes": "Yaadannoo (yoo jiraate)",
+    "notesHint": "Hojjettoota keessan qofatu arga, fakkeenyaaf suuqichi eessa akka jiru ykn eenyu akka fudhatu.",
+    "errorNotes": "Yaadannichi baay'ee dheeraadha (yoo baay'ate qubee 300).",
+    "errorPhoneTaken": "Lakkoofsi bilbilaa kun maqaa {name}tiin galmaa'eera.",
+    "openCustomer": "Maamila sana bani",
+    "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa."
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",
@@ -324,7 +333,8 @@
     "wholesaleStaffRetail": "Bittaa jumlaa: yeroof gatii jumlaatiin kan gurguruu danda'an abbaa qabeenyaa ykn hoggantoota qofa waan ta'eef gatii idilee fayyadama.",
     "aboveCeiling": "Gurgurtaa kana booda suuqichi {after} qaba; kun daangaa yaadame ({ceiling}) ol. Murtiin keessan; gurgurtaa kan dhaabu daangaa liqii qofa.",
     "again": "Akka yeroo darbee ({date})",
-    "againMissing": "Amma kuusaa keessa hin jiran, hafaniiru: {names}"
+    "againMissing": "Amma kuusaa keessa hin jiran, hafaniiru: {names}",
+    "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a."
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",

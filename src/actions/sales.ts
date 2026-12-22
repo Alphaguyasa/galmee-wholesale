@@ -13,6 +13,7 @@ const ERROR_KEYS = {
   no_stock: "errorNoStock",
   paid_too_much: "errorPaidTooMuch",
   unknown_item: "errorItem",
+  locked: "errorLocked",
   failed: "errorSave",
 } as const;
 

@@ -148,7 +148,8 @@
     "errorNotes": "Yaadannichi baay'ee dheeraadha (yoo baay'ate qubee 300).",
     "errorPhoneTaken": "Lakkoofsi bilbilaa kun maqaa {name}tiin galmaa'eera.",
     "openCustomer": "Maamila sana bani",
-    "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa."
+    "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
+    "broughtBack": "Meeshaan deebi'e"
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",
@@ -275,7 +276,8 @@
       "own_use": "Suuqii yookaan manaaf oole",
       "returned": "Dhiyeessaaf deebi'e",
       "count": "Lakkoofsi sirreeffame",
-      "other": "Jijjiirame"
+      "other": "Jijjiirame",
+      "brought_back": "Suuqiin kan deebise"
     },
     "priceHistory": "Jijjiirama gatii",
     "priceFromTo": "{from} irraa gara {to}",
@@ -399,7 +401,10 @@
     "byStaff": "Kan fudhate",
     "staffUnknown": "Nama asitti hin galmeeffamne",
     "staffLine": "{count, plural, =0 {Kaffaltiin hin jiru} =1 {Kaffaltii 1} other {Kaffaltii #}} · maallaqa harkaa {cash}",
-    "byMe": "Kan ati fudhatte"
+    "byMe": "Kan ati fudhatte",
+    "broughtBack": "Meeshaa deebi'e: {amount}.",
+    "broughtBackSub": "Maallaqa deebi'e {money}, liqii irraa kan hir'ate {debt}.",
+    "givenBack": "Meeshaa deebi'eef {amount} deebise"
   },
   "Export": {
     "title": "Galmee kee buusi",
@@ -427,6 +432,10 @@
       "items": {
         "title": "Meeshaalee fi kuusaa",
         "sub": "Gatii, gatii bittaa fi baay'ina jiru"
+      },
+      "returns": {
+        "title": "Meeshaalee deebi'an",
+        "sub": "Maaltu deebi'e, maaliif, liqii irraa ykn maallaqaan"
       }
     }
   },
@@ -789,7 +798,8 @@
     "best": "Kan baay'ee buusan",
     "soldFor": "Kan ittiin gurgurame {amount}",
     "none": "Ji'a kana gurgurtaan hin jiru.",
-    "tooMany": "Gurgurtaan ji'a kanaa yeroo tokkotti ida'uuf baay'ee dha."
+    "tooMany": "Gurgurtaan ji'a kanaa yeroo tokkotti ida'uuf baay'ee dha.",
+    "broughtBack": "Kan deebi'e (hir'ifameera)"
   },
   "ShelfCount": {
     "title": "Kuusaa lakkaa'i",
@@ -839,7 +849,10 @@
     "shop": "Suuqii",
     "percent": "Bu'aa, gurgurtaa irraa %",
     "returned": "Dhiyeessitootaaf kan deebi'e",
-    "unnamed": "Tarree keessaa kan ba'e"
+    "unnamed": "Tarree keessaa kan ba'e",
+    "broughtBack": "Meeshaa deebi'e",
+    "offDebt": "Liqii irraa kan hir'ate",
+    "givenBack": "Maallaqa deebi'e"
   },
   "Buys": {
     "title": "Kan suuqiin kun bitu",
@@ -865,6 +878,56 @@
     "quietLine": "Yeroo dhumaaf kan dhufe {ago}; duraan guyyaa {every} {every} keessatti dhufa ture",
     "quietValue": "Ji'a 6 keessatti {amount} bite",
     "quietOwes": "Liqii {amount} qaba",
-    "call": "{name}f bilbili"
+    "call": "{name}f bilbili",
+    "quietPrint": "Tarree maxxansi",
+    "quietSaid": "Maal jedhan:"
+  },
+  "SaleReturn": {
+    "wrongTitle": "Gurgurtaa kana irra dogoggorri jiraa?",
+    "returnedTitle": "Kan deebi'e",
+    "take": "Deebisii fudhu",
+    "title": "Gurgurtaa deebisuu",
+    "backToSale": "Gara nagaheetti deebi'i",
+    "what": "Maaltu deebi'a?",
+    "everything": "Hunda",
+    "sold": "{qty} gurgurame, {price}",
+    "alreadyBack": "{qty} duraan deebi'eera",
+    "allBack": "Gurgurtaa kana irraa hundi duraan deebi'eera.",
+    "why": "Maaliif?",
+    "reasons": {
+      "wrongItem": "Meeshaa dogoggoraatu gurgurame",
+      "wrongQty": "Hamma dogoggoraatu gurgurame",
+      "broughtBack": "Suuqichatu deebisee fide",
+      "other": "Sababa biraa"
+    },
+    "otherLabel": "Sababa barreessi",
+    "shelf": "Deebi'ee gurguramuu danda'aa?",
+    "restock": "Eeyyee, gara kuusaatti haa deebi'u",
+    "restockHint": "Kuusaa keessaa hin baane, ykn osoo hin miidhamin deebi'e.",
+    "noRestock": "Lakki, deebi'ee hin gurguramu",
+    "noRestockHint": "Tarsa'eera, jiidheera ykn miidhameera. Kuusaan akkuma jirutti hafa.",
+    "howBack": "Maallaqa akkamitti deebista?",
+    "offDebt": "Liqii {name} irraa hir'ifama",
+    "moneyBack": "Maallaqa deebi'u",
+    "save": "Deebisii fudhu",
+    "saving": "Olkaa'aa jira…",
+    "gave": "{amount} deebi'e ({method})",
+    "tookOffDebt": "{amount} liqii irraa hir'ate",
+    "wentBack": "gara kuusaatti deebi'e",
+    "notBack": "deebi'ee hin gurguramu",
+    "errors": {
+      "nothing": "Meeqa akka deebi'u barreessi.",
+      "tooMany": "Kan gurgurame irra caala.",
+      "restock": "Deebi'ee gurguramuu akka danda'u filadhu.",
+      "notAllowed": "Gurgurtaa deebisuu kan danda'u abbaa qabeenyaa ykn hoggansa qofa.",
+      "moreThanSold": "Kana keessaa gariin duraan deebi'eera. Nagahee irra deebi'ii bani.",
+      "batchExpired": "Yeroon meeshaa sanaa erga sana darbeera. «Deebi'ee hin gurguramu» filadhu.",
+      "methodRequired": "Suuqichi gidduutti gar tokko kaffaleera. Meeqa akka deebi'u ilaaluuf fuula irra deebi'ii bani.",
+      "reasonRequired": "Sababa filadhu ykn barreessi.",
+      "notFound": "Gurgurtaan kun hin argamne.",
+      "locked": "Ilaaluuf qofa: kaffaltiin hin kaffalamne.",
+      "paused": "Galmeessuun yeroof Galmeedhaan dhaabbateera. Maaloo nuuf bilbilaa.",
+      "generic": "Hin olkaa'amne. Neetworkii ilaaliitii irra deebi'ii yaali."
+    }
   }
 }

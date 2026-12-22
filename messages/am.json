@@ -148,7 +148,8 @@
     "errorNotes": "ማስታወሻው በጣም ረዝሟል (ቢበዛ 300 ፊደላት)።",
     "errorPhoneTaken": "ይህ ስልክ ቁጥር በ{name} ስም አስቀድሞ ተመዝግቧል።",
     "openCustomer": "ያንን ደንበኛ ክፈት",
-    "errorEditRole": "ይህን መቀየር የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።"
+    "errorEditRole": "ይህን መቀየር የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
+    "broughtBack": "ዕቃ ተመልሷል"
   },
   "Overdue": {
     "title": "ዕዳ በቆይታ",
@@ -275,7 +276,8 @@
       "own_use": "ለሱቁ ወይም ለቤት ውሏል",
       "returned": "ለአቅራቢ ተመልሷል",
       "count": "ቆጠራ ተስተካክሏል",
-      "other": "ተቀይሯል"
+      "other": "ተቀይሯል",
+      "brought_back": "ከሱቅ የተመለሰ"
     },
     "priceHistory": "የዋጋ ለውጦች",
     "priceFromTo": "ከ{from} ወደ {to}",
@@ -399,7 +401,10 @@
     "byStaff": "የተቀበለው ሰው",
     "staffUnknown": "በዚህ ያልተመዘገበ ሰው",
     "staffLine": "{count, plural, =0 {ምንም ክፍያ የለም} =1 {1 ክፍያ} other {# ክፍያዎች}} · በእጅ ያለ ጥሬ ገንዘብ {cash}",
-    "byMe": "እርስዎ የተቀበሉት"
+    "byMe": "እርስዎ የተቀበሉት",
+    "broughtBack": "የተመለሰ ዕቃ፦ {amount}።",
+    "broughtBackSub": "የተመለሰ ገንዘብ {money}፣ ከዕዳ የተቀነሰ {debt}።",
+    "givenBack": "ለተመለሰ ዕቃ {amount} መልሷል"
   },
   "Export": {
     "title": "መዝገብዎን ያውርዱ",
@@ -427,6 +432,10 @@
       "items": {
         "title": "እቃዎች እና ክምችት",
         "sub": "ዋጋ፣ የግዢ ዋጋ እና ያለው ብዛት"
+      },
+      "returns": {
+        "title": "የተመለሱ ዕቃዎች",
+        "sub": "ምን እንደተመለሰ፣ ለምን፣ ከዕዳ ወይም በገንዘብ"
       }
     }
   },
@@ -789,7 +798,8 @@
     "best": "ብዙ ያተረፉ",
     "soldFor": "የተሸጠበት {amount}",
     "none": "በዚህ ወር ሽያጭ የለም።",
-    "tooMany": "የዚህ ወር ሽያጮች በአንድ ጊዜ ለመደመር በጣም ብዙ ናቸው።"
+    "tooMany": "የዚህ ወር ሽያጮች በአንድ ጊዜ ለመደመር በጣም ብዙ ናቸው።",
+    "broughtBack": "የተመለሰ (ተቀንሷል)"
   },
   "ShelfCount": {
     "title": "መጋዘን ቁጠር",
@@ -839,7 +849,10 @@
     "shop": "ሱቅ",
     "percent": "ትርፍ፣ ከሽያጭ %",
     "returned": "ለአቅራቢዎች የተመለሰ",
-    "unnamed": "ከዝርዝር የወጣ"
+    "unnamed": "ከዝርዝር የወጣ",
+    "broughtBack": "የተመለሰ ዕቃ",
+    "offDebt": "ከዕዳ የተቀነሰ",
+    "givenBack": "የተመለሰ ገንዘብ"
   },
   "Buys": {
     "title": "ይህ ሱቅ የሚገዛው",
@@ -865,6 +878,56 @@
     "quietLine": "ለመጨረሻ ጊዜ የመጣው {ago} ነው፤ ቀድሞ በየ {every} ቀኑ ይመጣ ነበር",
     "quietValue": "በ6 ወር {amount} ገዝቷል",
     "quietOwes": "{amount} ዱቤ አለበት",
-    "call": "ለ{name} ደውል"
+    "call": "ለ{name} ደውል",
+    "quietPrint": "ዝርዝሩን አትም",
+    "quietSaid": "ያሉት፦"
+  },
+  "SaleReturn": {
+    "wrongTitle": "በዚህ ሽያጭ ላይ ስህተት አለ?",
+    "returnedTitle": "የተመለሰ",
+    "take": "ተመላሽ ይቀበሉ",
+    "title": "ሽያጭ መመለስ",
+    "backToSale": "ወደ ደረሰኙ ተመለስ",
+    "what": "ምን ይመለሳል?",
+    "everything": "ሁሉም",
+    "sold": "{qty} ተሽጧል፣ በ{price}",
+    "alreadyBack": "{qty} አስቀድሞ ተመልሷል",
+    "allBack": "ከዚህ ሽያጭ ሁሉም አስቀድሞ ተመልሷል።",
+    "why": "ለምን?",
+    "reasons": {
+      "wrongItem": "የተሳሳተ ዕቃ ተሽጧል",
+      "wrongQty": "የተሳሳተ መጠን ተሽጧል",
+      "broughtBack": "ሱቁ መልሶ አምጥቷል",
+      "other": "ሌላ ምክንያት"
+    },
+    "otherLabel": "ምክንያቱን ይጻፉ",
+    "shelf": "እንደገና መሸጥ ይቻላል?",
+    "restock": "አዎ፣ ወደ መጋዘኑ ይመለስ",
+    "restockHint": "ከመጋዘኑ አልወጣም፣ ወይም ሳይጎዳ ተመልሷል።",
+    "noRestock": "አይ፣ እንደገና አይሸጥም",
+    "noRestockHint": "የተቀደደ፣ የረጠበ ወይም የተበላሸ። ክምችቱ ባለበት ይቆያል።",
+    "howBack": "ገንዘቡን በምን ይመልሳሉ?",
+    "offDebt": "ከ{name} ዕዳ የሚቀነስ",
+    "moneyBack": "የሚመለስ ገንዘብ",
+    "save": "ተመላሽ ይቀበሉ",
+    "saving": "በማስቀመጥ ላይ…",
+    "gave": "{amount} ተመልሷል ({method})",
+    "tookOffDebt": "{amount} ከዕዳ ተቀንሷል",
+    "wentBack": "ወደ መጋዘን ተመልሷል",
+    "notBack": "እንደገና አይሸጥም",
+    "errors": {
+      "nothing": "ስንት እንደሚመለስ ይጻፉ።",
+      "tooMany": "ከተሸጠው ይበልጣል።",
+      "restock": "እንደገና መሸጥ ይቻል እንደሆነ ይምረጡ።",
+      "notAllowed": "ሽያጭ መመለስ የሚችለው ባለቤቱ ወይም ሥራ አስኪያጁ ብቻ ነው።",
+      "moreThanSold": "ከዚህ የተወሰነው አስቀድሞ ተመልሷል። ደረሰኙን እንደገና ይክፈቱ።",
+      "batchExpired": "ያ ዕቃ ከዚያ ወዲህ ጊዜው አልፏል። «እንደገና አይሸጥም» የሚለውን ይምረጡ።",
+      "methodRequired": "ሱቁ በዚህ መካከል ከፊሉን ከፍሏል። ስንት እንደሚመለስ ለማየት ገጹን እንደገና ይክፈቱ።",
+      "reasonRequired": "ምክንያት ይምረጡ ወይም ይጻፉ።",
+      "notFound": "ይህ ሽያጭ አልተገኘም።",
+      "locked": "ለማየት ብቻ፦ የደንበኝነት ክፍያ አልተከፈለም።",
+      "paused": "መመዝገብ ለጊዜው በገልሜ ቆሟል። እባክዎ ይደውሉልን።",
+      "generic": "አልተቀመጠም። ኔትወርኩን አይተው እንደገና ይሞክሩ።"
+    }
   }
 }

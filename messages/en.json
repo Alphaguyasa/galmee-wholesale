@@ -148,7 +148,8 @@
     "errorNotes": "The note is too long (300 letters at most).",
     "errorPhoneTaken": "{name} already has this phone number.",
     "openCustomer": "Open that customer",
-    "errorEditRole": "Only the owner or a manager can change this."
+    "errorEditRole": "Only the owner or a manager can change this.",
+    "broughtBack": "Goods brought back"
   },
   "Overdue": {
     "title": "Overdue by age",
@@ -275,7 +276,8 @@
       "own_use": "Used by the shop or family",
       "returned": "Returned to the supplier",
       "count": "Count corrected",
-      "other": "Changed"
+      "other": "Changed",
+      "brought_back": "Brought back by a shop"
     },
     "priceHistory": "Price changes",
     "priceFromTo": "{from} to {to}",
@@ -399,7 +401,10 @@
     "byStaff": "Taken in by",
     "staffUnknown": "Unknown (left the shop or not recorded)",
     "staffLine": "{count, plural, =0 {No repayments} =1 {1 repayment} other {# repayments}} · cash in hand {cash}",
-    "byMe": "What you took in"
+    "byMe": "What you took in",
+    "broughtBack": "Goods brought back: {amount}.",
+    "broughtBackSub": "Money given back {money}, taken off debts {debt}.",
+    "givenBack": "Gave back {amount} for returned goods"
   },
   "Export": {
     "title": "Download your records",
@@ -427,6 +432,10 @@
       "items": {
         "title": "Items and stock",
         "sub": "Prices, cost and quantity on hand"
+      },
+      "returns": {
+        "title": "Goods brought back",
+        "sub": "What came back, why, off the debt or in money"
       }
     }
   },
@@ -789,7 +798,8 @@
     "best": "Earned the most",
     "soldFor": "Sold for {amount}",
     "none": "No sales in this month.",
-    "tooMany": "Too many sales to add up at once in this month."
+    "tooMany": "Too many sales to add up at once in this month.",
+    "broughtBack": "Brought back (already taken off)"
   },
   "ShelfCount": {
     "title": "Count the store",
@@ -839,7 +849,10 @@
     "shop": "Shop",
     "percent": "Earned, % of sales",
     "returned": "Returned to suppliers",
-    "unnamed": "No longer listed"
+    "unnamed": "No longer listed",
+    "broughtBack": "Goods brought back",
+    "offDebt": "Taken off debts",
+    "givenBack": "Money given back"
   },
   "Buys": {
     "title": "What this shop buys",
@@ -865,6 +878,56 @@
     "quietLine": "Last here {ago}; it used to come every {every, plural, one {day} other {# days}}",
     "quietValue": "Bought {amount} in 6 months",
     "quietOwes": "Owes {amount}",
-    "call": "Call {name}"
+    "call": "Call {name}",
+    "quietPrint": "Print the list",
+    "quietSaid": "What they said:"
+  },
+  "SaleReturn": {
+    "wrongTitle": "Something wrong with this sale?",
+    "returnedTitle": "Brought back",
+    "take": "Take it back",
+    "title": "Take a sale back",
+    "backToSale": "Back to the receipt",
+    "what": "What comes back?",
+    "everything": "Everything",
+    "sold": "{qty} sold at {price}",
+    "alreadyBack": "{qty} already back",
+    "allBack": "Everything from this sale has already been taken back.",
+    "why": "Why?",
+    "reasons": {
+      "wrongItem": "Wrong item sold",
+      "wrongQty": "Wrong quantity sold",
+      "broughtBack": "The shop brought it back",
+      "other": "Another reason"
+    },
+    "otherLabel": "Write the reason",
+    "shelf": "Can it be sold again?",
+    "restock": "Yes, put it back in the store",
+    "restockHint": "It never left, or it came back whole and dry.",
+    "noRestock": "No, do not sell it again",
+    "noRestockHint": "Torn, wet or damaged. The stock stays as it is.",
+    "howBack": "How do you give the money back?",
+    "offDebt": "Taken off what {name} owes",
+    "moneyBack": "Money to give back",
+    "save": "Take back",
+    "saving": "Saving…",
+    "gave": "gave back {amount} ({method})",
+    "tookOffDebt": "{amount} off the debt",
+    "wentBack": "back in the store",
+    "notBack": "not sold again",
+    "errors": {
+      "nothing": "Type how many come back.",
+      "tooMany": "More than was sold.",
+      "restock": "Say if it can be sold again.",
+      "notAllowed": "Only the owner or a manager can take a sale back.",
+      "moreThanSold": "Part of this was already taken back. Open the receipt again.",
+      "batchExpired": "That delivery has expired since. Choose \"do not sell it again\".",
+      "methodRequired": "The shop has paid part of this meanwhile. Open the page again to see how much to give back.",
+      "reasonRequired": "Choose or write a reason.",
+      "notFound": "This sale was not found.",
+      "locked": "Read-only: the subscription is not paid.",
+      "paused": "Recording is paused by Galmee for now. Please call us.",
+      "generic": "Not saved. Check the connection and try again."
+    }
   }
 }

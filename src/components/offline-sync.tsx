@@ -56,6 +56,8 @@ export function OfflineSync({ role }: { role: string }) {
       <SyncChip
         state={state}
         lang={locale}
+        // On a phone the chip sits on the dark header band, where its green, amber and red are too faint.
+        className="max-md:bg-card"
         onOpen={() => {
           setNow(Date.now());
           setOpen(true);

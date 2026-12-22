@@ -53,6 +53,7 @@ The service worker only registers in production builds (`npm run build && npm st
 | `NEXT_PUBLIC_SUPABASE_URL` | `.env.local`, Vercel | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | `.env.local`, Vercel | Publishable (public) key; row-level security protects the data |
 | `SENTRY_DSN` | Vercel (server, optional) | Sends server errors (`src/instrumentation.ts`) and screens that crash in the browser (`src/actions/errors.ts`, signed-in users only, rate-limited) to Sentry: error, stack and route pattern only, never cookies, query strings or form data. Unset means nothing is sent |
+| `GALMEE_PAY_TO` | Vercel (server, optional) | The name and Telebirr number subscriptions are paid to, shown on the subscription page. Unset means the page shows no payment steps |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY` | Vercel (server, optional) | Read photographed credit-notebook pages (`/customers/notebook`) into lines the owner checks before any opening balance is added. One or both; `NOTEBOOK_READER` = `gemini`, `openai` or `auto` (default: Gemini first, OpenAI once if Gemini fails), optional `GEMINI_MODEL`, `OPENAI_MODEL`. Only the page photo is sent; the database caps reading at 60 pages a day per business. Unset means pages are saved and read later |
 
 Apart from the optional `SENTRY_DSN` and notebook-reading keys there are no server secrets in this app. SMS, Telegram and payment keys are Supabase Edge Function secrets and never reach the frontend or this repository.

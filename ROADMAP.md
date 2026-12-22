@@ -130,3 +130,11 @@
 - [x] Public "Your data and Galmee" page (`/trust`, am/om/en): whose data it is, who sees it, history that cannot be edited, selling without network, leaving with your data, how to report a problem; each sentence is shown only when the feature behind it has shipped here (claims checklist checked by tests). `/.well-known/security.txt`; link on the welcome, login and sign-up pages
 - [x] Screen theme: Light, Dark or follow the phone (at the end of the customer list on a phone, in the side bar on wide screens); kept per browser and painted by the server, so there is no flash; the jerrycan band keeps its yellow with dark text in both themes; dark colours pass WCAG AA (contrast tests, and axe in both themes in the screenshots script)
 - [x] The phone's address bar follows the chosen screen theme (the header colour in light and in dark, both with media queries when following the phone)
+
+## M6: Running the business
+
+- [x] Subscription page for owner and manager: plan, state, price and the payments sent, and a note under the header on every screen when a payment is due. Payment steps show once `GALMEE_PAY_TO` is set
+- [x] The sync sign can be read on the phone's dark header; the same Oromo month names on every screen
+- [ ] The month as an Excel file for the accountant: totals, each day, each item with what it earned, each shop
+- [ ] On a shop's page: what it buys most, how often it comes, and what it has not bought lately
+- [ ] Sell the same as last time: start a shop's credit sale from its previous one

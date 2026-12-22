@@ -13,6 +13,8 @@ type ShellProps = {
   userName: string;
   roleLabel: string;
   role: string;
+  /** A note under the header on every screen, such as a payment that is due. */
+  notice?: React.ReactNode;
   children: React.ReactNode;
 };
 
@@ -34,10 +36,10 @@ function TenantBadge({
   );
 }
 
-export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role, children }: ShellProps) {
+export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role, notice, children }: ShellProps) {
   const tCommon = await getTranslations("Common");
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+    <div className="min-h-dvh md:grid md:grid-cols-[17rem_1fr]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-4 focus:py-3 focus:text-foreground"
@@ -48,7 +50,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
         <TenantBadge tenantName={tenantName} logoUrl={logoUrl} />
         <OfflineSync role={role} />
         <AppNav variant="side" />
-        <div className="mt-auto grid gap-3">
+        <div className="mt-auto grid grid-cols-1 gap-3">
           <div className="text-sm">
             <div className="truncate font-medium">{userName}</div>
             <div className="text-muted-foreground">{roleLabel}</div>
@@ -70,6 +72,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
         </header>
         <div className="print:hidden">
           <OfflineBanner label={tCommon("offline")} />
+          {notice}
         </div>
         <main id="main" className="mx-auto w-full max-w-4xl flex-1 pb-24 md:px-8 md:py-8 print:p-0">
           {children}

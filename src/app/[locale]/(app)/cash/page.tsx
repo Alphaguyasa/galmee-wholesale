@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Download, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Download, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { EthDayField } from "@/components/galmee/eth-day-field";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { addisToday, isIsoDay, shiftIsoDay } from "@/lib/daily-cash";
+import { subscriptionStrings } from "@/lib/galmee/billing-payments";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
@@ -205,6 +206,13 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         <Link href="/staff" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
           <Users className="size-4" aria-hidden />
           {ts("link")}
+        </Link>
+      ) : null}
+
+      {canExport ? (
+        <Link href="/subscription" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
+          <CreditCard className="size-4" aria-hidden />
+          {subscriptionStrings(locale).title}
         </Link>
       ) : null}
 

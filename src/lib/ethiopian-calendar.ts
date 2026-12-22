@@ -41,7 +41,7 @@ export const ETHIOPIAN_MONTHS: Record<Locale, readonly string[]> = {
     "Fulbaana",
     "Onkoloolessa",
     "Sadaasa",
-    "Muddee",
+    "Mudde",
     "Amajjii",
     "Guraandhala",
     "Bitootessa",
@@ -69,10 +69,10 @@ export const ETHIOPIAN_MONTHS: Record<Locale, readonly string[]> = {
   ],
 };
 
-/** Ethiopian-calendar year suffix ("E.C." / "ዓ.ም." / "A.L.I."). */
+/** Ethiopian-calendar year suffix ("E.C." / "ዓ.ም." / "ALI"). */
 const ERA_SUFFIX: Record<Locale, string> = {
   am: "ዓ.ም.",
-  om: "A.L.I.",
+  om: "ALI",
   en: "E.C.",
 };
 

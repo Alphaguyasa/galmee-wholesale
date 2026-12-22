@@ -81,6 +81,13 @@ const stockCount = z.coerce
 /** `book` is the number the screen showed: a sale made meanwhile must not be written over. */
 export const correctBatchSchema = z.object({ item: uuidParam, batch: uuidParam, book: stockCount, found: stockCount });
 
+export const priceChangeSchema = z.object({
+  item: uuidParam,
+  kind: z.enum(["retail", "wholesale"]),
+  shown: z.number().min(0),
+  price: z.number().positive().max(100_000_000),
+});
+
 /** Why goods leave the shelf without a sale; the database accepts exactly these. */
 export const STOCK_OUT_REASONS = ["damaged", "expired", "own_use", "returned", "count"] as const;
 

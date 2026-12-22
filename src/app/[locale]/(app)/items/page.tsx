@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ClipboardList, EyeOff, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
+import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -28,6 +28,17 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
     getSession(),
   ]);
   const canAdd = session.profile.role !== "staff";
+  const tools = [
+    { href: "/items/reorder", label: tr("link"), icon: ClipboardList },
+    { href: "/items/price-list", label: tp("link"), icon: ReceiptText },
+    ...(canAdd
+      ? [
+          { href: "/items/prices", label: t("toolPrices"), icon: Coins },
+          { href: "/items/slow", label: t("toolSlow"), icon: Hourglass },
+          { href: "/items/hidden", label: t("hiddenTitle"), icon: EyeOff },
+        ]
+      : []),
+  ];
   const low = items.filter((i) => i.onHand <= i.reorderLevel).length;
   const received = receivedId.success ? items.find((i) => i.id === receivedId.data) : undefined;
   const removed = removedId.success ? items.find((i) => i.id === removedId.data) : undefined;
@@ -59,31 +70,22 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2 px-4 pt-4 md:px-0">
-        <Link
-          href="/items/reorder"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          <ClipboardList className="size-4" aria-hidden />
-          {tr("link")}
-        </Link>
-        <Link
-          href="/items/price-list"
-          className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-        >
-          <ReceiptText className="size-4" aria-hidden />
-          {tp("link")}
-        </Link>
-        {canAdd ? (
-          <Link
-            href="/items/hidden"
-            className="inline-flex min-h-11 items-center gap-2 rounded-md border bg-card px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
-          >
-            <EyeOff className="size-4" aria-hidden />
-            {t("hiddenTitle")}
-          </Link>
-        ) : null}
-      </div>
+      <details className="group mx-4 mt-4 rounded-md border bg-card md:mx-0">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-3 font-bold focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          {t("tools")}
+          <ChevronDown className="size-5 shrink-0 group-open:rotate-180" aria-hidden />
+        </summary>
+        <ul className="grid border-t sm:grid-cols-2">
+          {tools.map(({ href, label, icon: Icon }) => (
+            <li key={href}>
+              <Link href={href} className="flex min-h-12 items-center gap-3 px-3 py-2 hover:bg-muted focus-visible:bg-muted focus-visible:outline-none">
+                <Icon className="size-5 shrink-0 text-primary" aria-hidden />
+                {label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       <form method="get" role="search" className="relative px-4 pt-4 md:px-0">
         <label htmlFor="q" className="sr-only">

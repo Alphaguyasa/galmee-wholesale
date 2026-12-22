@@ -277,7 +277,10 @@
     "hiddenBadge": "Dhokfame",
     "hiddenTitle": "Meeshaalee dhokfaman",
     "hiddenNone": "Meeshaan dhokfame hin jiru.",
-    "hiddenHint": "Tarreewwan keessa hin jiran, hin gurguraman. Irra deebi'ii agarsiisuuf tokko bani."
+    "hiddenHint": "Tarreewwan keessa hin jiran, hin gurguraman. Irra deebi'ii agarsiisuuf tokko bani.",
+    "tools": "Tarreewwanii fi meeshaalee hojii",
+    "toolPrices": "Sakatta'a gatii",
+    "toolSlow": "Kan hin gurguramne"
   },
   "Sales": {
     "title": "Liqiidhaan {name}f kenni",
@@ -718,5 +721,36 @@
     "suggest": "gara {qty}",
     "capped": "Gurgurtaa dhumaa 5000 qofatu dubbifame.",
     "link": "Tarree ajajaa"
+  },
+  "PriceCheck": {
+    "title": "Sakatta'a gatii",
+    "intro": "Gatiin gurgurtaa fi jumlaa gatii bittaa dhumaa waliin yoo madaalamu.",
+    "none": "Gatiin hundi gatii bittaa isaa ni haguuga. Kan sirreeffamu hin jiru.",
+    "found": "{count, plural, one {Gatii ilaalamuu qabu #} other {Gatiiwwan ilaalamuu qaban #}}",
+    "usualRetail": "Gatii gurgurtaaf yeroo baay'ee gara {percent}% dabalta.",
+    "usualWholesale": "Gatii jumlaaf yeroo baay'ee gara {percent}% dabalta.",
+    "cost": "Gatii bittaa dhumaa {amount}",
+    "nowRetail": "Kan gurguramu {amount}",
+    "nowWholesale": "Gatii jumlaa {amount}",
+    "noPrice": "Gatii gurgurtaa ammallee hin qabu",
+    "newRetail": "Gatii gurgurtaa haaraa {name}",
+    "newWholesale": "Gatii jumlaa haaraa {name}",
+    "use": "{amount} godhi",
+    "save": "Gatii galmeessi",
+    "saved": "Galmaa'eera: {amount}",
+    "errorPrice": "Gatii qarshiin galchi, fakkeenyaaf 1250 yookaan 1250.50.",
+    "errorChanged": "Gatiin kun bakka biraatti jijjiirameera. Fuula irra deebi'ii bani.",
+    "errorRole": "Gatii kaa'uu kan danda'an abbaa qabeenyaa yookaan hoggantoota qofa.",
+    "errorSave": "Hin galmoofne. Quunnamtii kee mirkaneessii irra deebi'ii yaali."
+  },
+  "SlowStock": {
+    "title": "Kan hin gurguramne",
+    "intro": "Kuusaa keessa jiru, garuu yeroo dheeraaf hin gurguramne. Suuqiiwwaniif dhiyeessi, dhiyeessaaf deebisi, yookaan yeroo itti aanu xiqqeessii biti.",
+    "range": "Yeroo hin gurguramne",
+    "days": "Guyyaa {days}",
+    "none": "Kan kuusaa keessa jiru hundi guyyoota {days} darban keessatti gurgurameera yookaan dhiyoo gale.",
+    "total": "{count, plural, one {Qarshii meeshaa # keessa jiru} other {Qarshii meeshaalee # keessa jiru}}",
+    "idle": "Guyyaa {days} dura dhuma gurgurame",
+    "never": "Erga galee guyyaa {days}, hin gurguramne"
   }
 }

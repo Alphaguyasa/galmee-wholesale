@@ -277,7 +277,10 @@
     "hiddenBadge": "Hidden",
     "hiddenTitle": "Hidden items",
     "hiddenNone": "No hidden items.",
-    "hiddenHint": "Not in the lists and not for sale. Open one to show it again."
+    "hiddenHint": "Not in the lists and not for sale. Open one to show it again.",
+    "tools": "Lists and tools",
+    "toolPrices": "Price check",
+    "toolSlow": "Not selling"
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -718,5 +721,36 @@
     "suggest": "about {qty}",
     "capped": "Only the latest 5000 sales were read.",
     "link": "Reorder list"
+  },
+  "PriceCheck": {
+    "title": "Price check",
+    "intro": "Selling and wholesale prices compared with what the last delivery cost.",
+    "none": "Every price covers its cost. Nothing to fix.",
+    "found": "{count, plural, one {# price to look at} other {# prices to look at}}",
+    "usualRetail": "You usually add about {percent}% for the selling price.",
+    "usualWholesale": "You usually add about {percent}% for the wholesale price.",
+    "cost": "Last cost {amount}",
+    "nowRetail": "Sells for {amount}",
+    "nowWholesale": "Wholesale price {amount}",
+    "noPrice": "No selling price yet",
+    "newRetail": "New selling price for {name}",
+    "newWholesale": "New wholesale price for {name}",
+    "use": "Use {amount}",
+    "save": "Save price",
+    "saved": "Saved: {amount}",
+    "errorPrice": "Type the price in birr, for example 1250 or 1250.50.",
+    "errorChanged": "This price was changed somewhere else. Open the page again.",
+    "errorRole": "Only the owner or a manager can set prices.",
+    "errorSave": "Not saved. Check the connection and try again."
+  },
+  "SlowStock": {
+    "title": "Not selling",
+    "intro": "In stock, but not sold for a while. Offer them to the shops, return them to the supplier, or buy less next time.",
+    "range": "No sale for",
+    "days": "{days} days",
+    "none": "Everything in stock has sold in the last {days} days, or arrived since.",
+    "total": "{count, plural, one {Money sitting in # item} other {Money sitting in # items}}",
+    "idle": "Last sold {days} days ago",
+    "never": "Not sold in {days} days here"
   }
 }

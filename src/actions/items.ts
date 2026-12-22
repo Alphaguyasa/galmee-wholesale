@@ -7,8 +7,9 @@ import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
 import { planItemImport } from "@/lib/item-import";
 import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } from "@/server/dal/items";
 import { correctBatch, setItemActive, updateItem } from "@/server/dal/item-book";
+import { setPrice } from "@/server/dal/shelf";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { correctBatchSchema, formToObject, itemSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
 import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
 import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
@@ -97,6 +98,17 @@ export async function setItemVisible(_prev: ItemActionState, formData: FormData)
   if (result !== "ok") return { error: result === "has_stock" ? "hideNeedsZero" : "errorEditSave" };
   revalidatePath("/[locale]/items", "layout");
   return { ok: true };
+}
+
+/** Owner or manager: one price from the price check. Null when saved, else the message to show. */
+export async function changePrice(input: unknown): Promise<string | null> {
+  const session = await getSession();
+  if (!canSetWholesale(session.profile.role)) return "errorRole";
+  const parsed = priceChangeSchema.safeParse(input);
+  if (!parsed.success) return "errorPrice";
+  const result = await setPrice(parsed.data);
+  if (result === "ok") revalidatePath("/[locale]/items", "page");
+  return result === "ok" ? null : result === "changed" ? "errorChanged" : "errorSave";
 }
 
 /** Owner or manager: write what was really counted in one delivery. */

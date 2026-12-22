@@ -76,6 +76,9 @@
     "staff": "Hojjetaa"
   },
   "Common": {
+    "notFoundTitle": "Fuulli hin argamne",
+    "notFoundBody": "Fuulli kun hin jiru ykn kan dhaabbata keetii miti.",
+    "notFoundHome": "Gara fuula duraatti deemi",
     "skipToContent": "Gara qabiyyeetti darbi",
     "loadError": "Fuulli hin banamne. Interneetii keessan mirkaneessitanii irra deebiʼaa.",
     "retry": "Irra deebiʼi",

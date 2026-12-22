@@ -76,6 +76,9 @@
     "staff": "Staff"
   },
   "Common": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page does not exist or is not part of your business.",
+    "notFoundHome": "Go to home",
     "skipToContent": "Skip to content",
     "loadError": "This page could not load. Check your connection and try again.",
     "retry": "Try again",

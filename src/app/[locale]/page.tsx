@@ -45,7 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <ul className="divide-y divide-border">
           {features.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-start gap-3 py-3">
-              <Icon className="mt-0.5 size-5 shrink-0 text-tarp" aria-hidden />
+              <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <span>{text}</span>
             </li>
           ))}

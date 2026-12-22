@@ -10,7 +10,7 @@ export default async function NewItemPage({ params }: PageProps<"/[locale]/items
 
   return (
     <section className="grid max-w-md gap-4 p-4 md:p-0">
-      <Link href="/items" className="inline-flex min-h-12 items-center text-tarp underline underline-offset-4">
+      <Link href="/items" className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
         {t("back")}
       </Link>
       <h1 className="text-[1.375rem] font-bold">{t("addTitle")}</h1>
@@ -20,7 +20,7 @@ export default async function NewItemPage({ params }: PageProps<"/[locale]/items
         <>
           <ItemForm />
           <p className="text-sm">
-            <Link href="/items/import" className="text-tarp underline underline-offset-4">
+            <Link href="/items/import" className="text-primary underline underline-offset-4">
               {ti("link")}
             </Link>
           </p>

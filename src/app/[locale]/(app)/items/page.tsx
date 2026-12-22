@@ -42,19 +42,19 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
       </section>
 
       {received ? (
-        <p role="status" className="mx-4 mt-4 rounded-md border border-tarp bg-card px-3 py-2 md:mx-0">
+        <p role="status" className="mx-4 mt-4 rounded-md border border-primary bg-card px-3 py-2 md:mx-0">
           {t("received", { name: received.name, qty: formatQty(received.onHand), unit: received.unit })}
         </p>
       ) : null}
       {priced ? (
-        <p role="status" className="mx-4 mt-4 rounded-md border border-tarp bg-card px-3 py-2 md:mx-0">
+        <p role="status" className="mx-4 mt-4 rounded-md border border-primary bg-card px-3 py-2 md:mx-0">
           {priced.wholesalePrice !== null
             ? t("priced", { name: priced.name, price: formatBirr(priced.wholesalePrice, locale) })
             : t("pricedCleared", { name: priced.name })}
         </p>
       ) : null}
       {removed ? (
-        <p role="status" className="mx-4 mt-4 rounded-md border border-tarp bg-card px-3 py-2 md:mx-0">
+        <p role="status" className="mx-4 mt-4 rounded-md border border-primary bg-card px-3 py-2 md:mx-0">
           {t("removed", { name: removed.name, qty: formatQty(removed.onHand), unit: removed.unit })}
         </p>
       ) : null}
@@ -102,10 +102,11 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
                   {canAdd ? (
                     <Link
                       href={`/items/${i.id}/wholesale`}
-                      aria-label={t("wholesaleFor", { name: i.name })}
-                      className="money inline-flex min-h-8 w-fit items-center text-sm text-tarp underline underline-offset-4"
+                      className="money inline-flex min-h-8 w-fit items-center text-sm text-primary underline underline-offset-4"
                     >
                       {i.wholesalePrice !== null ? t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) }) : t("wholesaleSet")}
+                      {/* The name keeps the link unique for screen readers; the visible words stay first (label in name). */}
+                      <span className="sr-only">, {i.name}</span>
                     </Link>
                   ) : i.wholesalePrice !== null ? (
                     <span className="money truncate text-sm text-muted-foreground">{t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) })}</span>
@@ -126,7 +127,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
                     <Link
                       href={`/items/${i.id}/receive`}
                       aria-label={t("receiveFor", { name: i.name })}
-                      className="inline-flex min-h-12 items-center gap-2 rounded-md border border-input bg-card px-3 font-bold text-tarp hover:bg-accent"
+                      className="inline-flex min-h-12 items-center gap-2 rounded-md border border-input bg-card px-3 font-bold text-primary hover:bg-accent"
                     >
                       <PackagePlus className="size-5" aria-hidden />
                       <span>{t("receiveShort")}</span>

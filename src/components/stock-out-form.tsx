@@ -25,7 +25,7 @@ export function StockOutForm({ itemId, unit }: { itemId: string; unit: string })
         {REASONS.map((r, i) => (
           <label
             key={r}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-input bg-card px-3 has-[:checked]:border-tarp has-[:checked]:bg-accent"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-input bg-card px-3 has-[:checked]:border-primary has-[:checked]:bg-accent"
           >
             <input type="radio" name="reason" value={r} required defaultChecked={i === 0} className="size-5 accent-[var(--tarp)]" />
             <span>{t(`reasons.${r}`)}</span>

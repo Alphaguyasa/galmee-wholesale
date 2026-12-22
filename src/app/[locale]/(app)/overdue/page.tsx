@@ -48,7 +48,7 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
         <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
           <Link
             href={`/customers/${stop.customerId}`}
-            className="truncate font-bold text-tarp underline underline-offset-4"
+            className="truncate font-bold text-primary underline underline-offset-4"
           >
             {stop.name}
           </Link>
@@ -118,7 +118,7 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
         {stop.phone ? (
           <a
             href={`tel:${stop.phone}`}
-            className="inline-flex min-h-12 items-center gap-2 justify-self-start text-sm text-tarp underline underline-offset-4"
+            className="inline-flex min-h-12 items-center gap-2 justify-self-start text-sm text-primary underline underline-offset-4"
           >
             <Phone className="size-4" aria-hidden />
             <span dir="ltr">{stop.phone}</span>

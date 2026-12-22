@@ -177,39 +177,39 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         </section>
       ) : null}
 
-      <Link href="/reports" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+      <Link href="/reports" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
         <BarChart3 className="size-4" aria-hidden />
         {tr("link")}
       </Link>
 
-      <Link href="/telegram" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+      <Link href="/telegram" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
         <Send className="size-4" aria-hidden />
         {tt("link")}
       </Link>
 
       {canExport ? (
-        <Link href="/sms" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+        <Link href="/sms" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
           <MessageSquareText className="size-4" aria-hidden />
           {tsms("link")}
         </Link>
       ) : null}
 
       {canExport ? (
-        <Link href="/incoming" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+        <Link href="/incoming" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
           <Smartphone className="size-4" aria-hidden />
           {ti("link")}
         </Link>
       ) : null}
 
       {canExport ? (
-        <Link href="/staff" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+        <Link href="/staff" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
           <Users className="size-4" aria-hidden />
           {ts("link")}
         </Link>
       ) : null}
 
       {canExport ? (
-        <Link href="/export" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-tarp underline underline-offset-4">
+        <Link href="/export" className="inline-flex min-h-12 items-center gap-2 justify-self-start text-primary underline underline-offset-4">
           <Download className="size-4" aria-hidden />
           {te("link")}
         </Link>

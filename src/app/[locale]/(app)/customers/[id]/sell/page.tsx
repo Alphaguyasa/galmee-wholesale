@@ -52,7 +52,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
 
   return (
     <section className="grid max-w-md gap-4 p-4 md:p-0">
-      <Link href={`/customers/${customer.id}`} className="inline-flex min-h-12 items-center text-tarp underline underline-offset-4">
+      <Link href={`/customers/${customer.id}`} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
         {tc("back")}
       </Link>
       <div className="grid gap-1">
@@ -69,7 +69,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           </p>
         ) : null}
         {pricing ? (
-          <p role="note" className={`text-sm ${pricing === "wholesale" ? "font-bold text-tarp" : "text-muted-foreground"}`}>
+          <p role="note" className={`text-sm ${pricing === "wholesale" ? "font-bold text-primary" : "text-muted-foreground"}`}>
             {pricing === "wholesale" ? t("wholesalePrices") : t("wholesaleStaffRetail")}
           </p>
         ) : null}
@@ -77,7 +77,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
       {inStock.length === 0 ? (
         <p className="rounded-md border p-3">
           {t("noItems")}{" "}
-          <Link href="/items" className="text-tarp underline underline-offset-4">
+          <Link href="/items" className="text-primary underline underline-offset-4">
             {t("goToStock")}
           </Link>
         </p>

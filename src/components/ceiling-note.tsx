@@ -9,7 +9,7 @@ export async function CeilingNote({ suggestion, locale }: { suggestion: CeilingS
   const t = await getTranslations("Grade");
   return (
     <p className="flex items-start gap-1.5 text-sm">
-      <Gauge className="mt-0.5 size-4 shrink-0 text-tarp" aria-hidden />
+      <Gauge className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
       <span>
         {t("ceiling", { amount: formatBirr(suggestion.ceiling, locale), days: suggestion.typicalDays })}{" "}
         <span className="text-muted-foreground">{t("ceilingBecause", { count: suggestion.repayments })}</span>

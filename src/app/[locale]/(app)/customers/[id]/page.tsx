@@ -61,12 +61,12 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   return (
     <div>
       <div className="px-4 pt-4 md:px-0 md:pt-0">
-        <Link href="/customers" className="inline-flex min-h-12 items-center text-tarp underline underline-offset-4">
+        <Link href="/customers" className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
           {t("back")}
         </Link>
         <h1 className="text-[1.75rem] leading-tight font-bold break-words">{customer.name}</h1>
         {customer.phone ? (
-          <a href={`tel:${customer.phone}`} className="mt-1 inline-flex min-h-12 items-center gap-2 text-tarp underline underline-offset-4">
+          <a href={`tel:${customer.phone}`} className="mt-1 inline-flex min-h-12 items-center gap-2 text-primary underline underline-offset-4">
             <Phone className="size-4" aria-hidden />
             <span dir="ltr">{customer.phone}</span>
           </a>
@@ -113,13 +113,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-2">
           <dt>{t("priceLabel")}</dt>
           <dd className="flex flex-wrap items-center justify-end gap-3">
-            <span className={wholesaleBuyer ? "font-bold text-tarp" : undefined}>{wholesaleBuyer ? t("priceWholesale") : t("priceRetail")}</span>
+            <span className={wholesaleBuyer ? "font-bold text-primary" : undefined}>{wholesaleBuyer ? t("priceWholesale") : t("priceRetail")}</span>
             {canSetWholesale(session.profile.role) ? <WholesaleBuyerToggle customerId={customer.id} on={wholesaleBuyer} /> : null}
           </dd>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
           <dt className="break-words">
-            <Link href="/sms" className="text-tarp underline underline-offset-4">
+            <Link href="/sms" className="text-primary underline underline-offset-4">
               {tsms("customerLabel")}
             </Link>
           </dt>
@@ -225,7 +225,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             <a
               href={`/api/export/statement/${customer.id}`}
               download
-              className="inline-flex min-h-12 items-center gap-1.5 text-sm text-tarp underline underline-offset-4"
+              className="inline-flex min-h-12 items-center gap-1.5 text-sm text-primary underline underline-offset-4"
             >
               <Download className="size-4" aria-hidden />
               {t("downloadStatement")}
@@ -262,7 +262,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                 {row.receipt ? (
                   <Link
                     href={`/customers/${customer.id}/${row.receipt.kind === "sale" ? "sales" : "payments"}/${row.receipt.id}`}
-                    className="col-span-2 inline-flex min-h-12 items-center gap-1.5 justify-self-start text-sm text-tarp underline underline-offset-4"
+                    className="col-span-2 inline-flex min-h-12 items-center gap-1.5 justify-self-start text-sm text-primary underline underline-offset-4"
                   >
                     <Printer className="size-4" aria-hidden />
                     {tr("reprint")}

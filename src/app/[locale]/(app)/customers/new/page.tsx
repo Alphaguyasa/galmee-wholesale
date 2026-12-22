@@ -29,17 +29,17 @@ export default async function NewCustomerPage() {
       {canImport ? (
         <ul className="grid gap-1 text-sm">
           <li>
-            <Link href="/customers/import" className="inline-block py-2 text-tarp underline underline-offset-4">
+            <Link href="/customers/import" className="inline-block py-2 text-primary underline underline-offset-4">
               {ti("link")}
             </Link>
           </li>
           <li>
-            <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
+            <Link href="/customers/notebook" className="inline-block py-2 text-primary underline underline-offset-4">
               {tn("link")}
             </Link>
           </li>
           <li>
-            <Link href="/customers/opening" className="inline-block py-2 text-tarp underline underline-offset-4">
+            <Link href="/customers/opening" className="inline-block py-2 text-primary underline underline-offset-4">
               {to("link")}
             </Link>
           </li>

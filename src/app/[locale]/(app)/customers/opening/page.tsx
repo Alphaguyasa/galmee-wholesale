@@ -30,7 +30,7 @@ export default async function OpeningBalancesPage({ params }: PageProps<"/[local
           <p>{t("intro")}</p>
           <OpeningBalanceLoop locale={locale as AppLocale} />
           <p className="text-sm">
-            <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
+            <Link href="/customers/notebook" className="inline-block py-2 text-primary underline underline-offset-4">
               {t("notebookLink")}
             </Link>
           </p>

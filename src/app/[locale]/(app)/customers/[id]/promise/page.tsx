@@ -21,7 +21,7 @@ export default async function PromisePage({ params }: PageProps<"/[locale]/custo
 
   return (
     <section className="grid max-w-md gap-4 p-4 md:p-0">
-      <Link href={`/customers/${customer.id}`} className="inline-flex min-h-12 items-center text-tarp underline underline-offset-4">
+      <Link href={`/customers/${customer.id}`} className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
         {tc("back")}
       </Link>
       <div className="grid gap-1">

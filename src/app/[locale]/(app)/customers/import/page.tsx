@@ -20,7 +20,7 @@ export default async function ImportCustomersPage({ params }: PageProps<"/[local
           <p className="text-sm text-muted-foreground">{t("format")}</p>
           <CustomerImportForm existingPhones={await listCustomerPhones()} />
           <p className="text-sm">
-            <Link href="/customers/notebook" className="inline-block py-2 text-tarp underline underline-offset-4">
+            <Link href="/customers/notebook" className="inline-block py-2 text-primary underline underline-offset-4">
               {tn("link")}
             </Link>
           </p>

@@ -32,7 +32,7 @@ export function StatementShareButton({ text }: { text: string }) {
       <button
         type="button"
         onClick={() => void share()}
-        className="inline-flex min-h-12 items-center gap-1.5 text-sm text-tarp underline underline-offset-4"
+        className="inline-flex min-h-12 items-center gap-1.5 text-sm text-primary underline underline-offset-4"
       >
         <Share2 className="size-4" aria-hidden />
         {t("shareStatement")}

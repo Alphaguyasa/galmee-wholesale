@@ -74,7 +74,7 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
                   {r.sale ? (
                     <Link
                       href={`/customers/${r.sale.customerId}/sales/${r.sale.id}`}
-                      className="inline-flex min-h-12 items-center text-sm text-tarp underline underline-offset-4"
+                      className="inline-flex min-h-12 items-center text-sm text-primary underline underline-offset-4"
                     >
                       {t("saleLink", {
                         name: r.sale.customerName,

@@ -16,3 +16,15 @@ describe("jerrycan band", () => {
     expect(contrast(token(t, "on-jerrycan"), token(t, "jerrycan"))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// The tarp is the trade colour itself, which is too dark on dark paper; it stays a background (with white
+// text on it). Text and selected borders use `primary`, which the dark theme lifts.
+describe("tarp", () => {
+  it("is never used for text or borders", async () => {
+    const { readdirSync } = await import("node:fs");
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
+    const offenders = files.filter((f) => /\b(text|border)-tarp\b/.test(readFileSync(`${root}/${f}`, "utf8")));
+    expect(offenders).toEqual([]);
+  });
+});

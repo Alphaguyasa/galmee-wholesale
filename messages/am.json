@@ -209,7 +209,6 @@
     "errorOutSave": "ምንም አልወጣም። እንደገና ይሞክሩ።",
     "priced": "{name}፦ የጅምላ ዋጋ {price}",
     "pricedCleared": "{name}፦ አሁን የጅምላ ዋጋ የለውም፤ የጅምላ ገዢዎች መደበኛውን ዋጋ ይከፍላሉ",
-    "wholesaleFor": "የ{name} የጅምላ ዋጋ",
     "wholesaleShort": "ጅምላ {price}",
     "wholesaleSet": "የጅምላ ዋጋ ያስገቡ",
     "wholesaleTitle": "የጅምላ ዋጋ፦ {name}",

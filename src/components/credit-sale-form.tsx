@@ -264,7 +264,7 @@ export function CreditSaleForm({
       </div>
       {above !== null && ceiling !== null ? (
         <p role="note" className="flex items-start gap-2 text-sm">
-          <Gauge className="mt-0.5 size-4 shrink-0 text-tarp" aria-hidden />
+          <Gauge className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
           {t("aboveCeiling", { after: formatBirr(above, locale), ceiling: formatBirr(ceiling, locale) })}
         </p>
       ) : null}

@@ -13,7 +13,7 @@ export default async function ImportItemsPage({ params }: PageProps<"/[locale]/i
 
   return (
     <section className="grid max-w-md min-w-0 gap-4 p-4 md:p-0">
-      <Link href="/items" className="inline-flex min-h-12 items-center text-tarp underline underline-offset-4">
+      <Link href="/items" className="inline-flex min-h-12 items-center text-primary underline underline-offset-4">
         {ti("back")}
       </Link>
       <h1 className="text-[1.375rem] font-bold">{t("title")}</h1>

@@ -209,7 +209,6 @@
     "errorOutSave": "Homtuu hin baane. Irra deebi'ii yaali.",
     "priced": "{name}: gatii jumlaa {price}",
     "pricedCleared": "{name}: amma gatii jumlaa hin qabu, bittoonni jumlaa gatii idilee kaffalu",
-    "wholesaleFor": "Gatii jumlaa {name}",
     "wholesaleShort": "Jumlaa {price}",
     "wholesaleSet": "Gatii jumlaa galchi",
     "wholesaleTitle": "Gatii jumlaa: {name}",

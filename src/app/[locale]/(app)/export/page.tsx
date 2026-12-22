@@ -45,7 +45,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/[
                     <span className="font-semibold break-words">{t(`kinds.${kind}.title`)}</span>
                     <span className="text-sm text-muted-foreground">{t(`kinds.${kind}.sub`)}</span>
                   </span>
-                  <Download className="size-5 shrink-0 text-tarp" aria-hidden />
+                  <Download className="size-5 shrink-0 text-primary" aria-hidden />
                 </ReauthLink>
               </li>
             ))}

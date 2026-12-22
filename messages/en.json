@@ -209,7 +209,6 @@
     "errorOutSave": "Nothing was taken out. Try again.",
     "priced": "{name}: wholesale price {price}",
     "pricedCleared": "{name}: no wholesale price now, wholesale buyers pay the normal price",
-    "wholesaleFor": "Wholesale price for {name}",
     "wholesaleShort": "Wholesale {price}",
     "wholesaleSet": "Set wholesale price",
     "wholesaleTitle": "Wholesale price: {name}",

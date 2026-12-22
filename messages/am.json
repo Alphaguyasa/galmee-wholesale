@@ -804,5 +804,29 @@
     "saved": "{count, plural, one {# ማስተካከያ ተቀምጧል።} other {# ማስተካከያዎች ተቀምጠዋል።}}",
     "someChanged": "የተቀመጠ፦ {count}። ቀሪዎቹ በመሃል ተሽጠዋል ወይም ገብተዋል፤ እነሱን እንደገና ይቁጠሩ።",
     "errorSave": "የተቀመጠ፦ {count}። ቀሪዎቹን ማስቀመጥ አልተቻለም። ግንኙነትዎን አረጋግጠው እንደገና ያስቀምጡ።"
+  },
+  "Workbook": {
+    "download": "ይህን ወር ለኤክሴል አውርድ",
+    "summary": "ማጠቃለያ",
+    "days": "ቀናት",
+    "items": "ዕቃዎች",
+    "shops": "ሱቆች",
+    "business": "ድርጅት",
+    "period": "ጊዜ",
+    "amount": "ብር",
+    "total": "ድምር",
+    "date": "ቀን (ፈረንጅ)",
+    "ethiopianDate": "ቀን (ኢትዮጵያ)",
+    "sales": "ሽያጮች",
+    "salesTotal": "የሽያጭ ድምር (ብር)",
+    "paidAtSale": "ሲገዙ የከፈሉት (ብር)",
+    "credit": "በዱቤ የተሰጠ (ብር)",
+    "repaid": "የተመለሰ ዱቤ (ብር)",
+    "moneyIn": "የገባ ገንዘብ (ብር)",
+    "item": "ዕቃ",
+    "shop": "ሱቅ",
+    "percent": "ትርፍ፣ ከሽያጭ %",
+    "returned": "ለአቅራቢዎች የተመለሰ",
+    "unnamed": "ከዝርዝር የወጣ"
   }
 }

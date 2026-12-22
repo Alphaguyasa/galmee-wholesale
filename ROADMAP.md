@@ -135,6 +135,6 @@
 
 - [x] Subscription page for owner and manager: plan, state, price and the payments sent, and a note under the header on every screen when a payment is due. Payment steps show once `GALMEE_PAY_TO` is set
 - [x] The sync sign can be read on the phone's dark header; the same Oromo month names on every screen
-- [ ] The month as an Excel file for the accountant: totals, each day, each item with what it earned, each shop
+- [x] The month as an Excel file for the accountant: totals, each day, each item with what it earned, each shop
 - [ ] On a shop's page: what it buys most, how often it comes, and what it has not bought lately
 - [ ] Sell the same as last time: start a shop's credit sale from its previous one

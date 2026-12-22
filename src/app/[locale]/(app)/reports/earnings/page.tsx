@@ -1,23 +1,26 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { checkRecentAuth, confirmPassword } from "@/actions/reauth";
+import { ReauthLink } from "@/components/galmee/reauth-link";
+import { buttonVariants } from "@/components/ui/button";
 import { Link, redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { addisDay, formatEthMonth, monthPeriod, untilToday } from "@/lib/galmee/eth-calendar";
 import { formatBirr } from "@/lib/money";
+import { cn } from "@/lib/utils";
+import { monthsBack, MONTHS_BACK } from "@/lib/months-back";
 import { getEarnings, type EarningsDTO } from "@/server/dal/earnings";
 import { getSession } from "@/server/dal/session";
 
-/** How far back the months go (Pagume counts as a month). */
-const MONTHS_BACK = 26;
 
 export default async function EarningsPage({ params, searchParams }: PageProps<"/[locale]/reports/earnings">) {
   const [{ locale: rawLocale }, sp] = await Promise.all([params, searchParams]);
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
-  const [t, ti, session] = await Promise.all([getTranslations("Earnings"), getTranslations("Items"), getSession()]);
+  const [t, ti, tw, session] = await Promise.all([getTranslations("Earnings"), getTranslations("Items"), getTranslations("Workbook"), getSession()]);
   if (session.profile.role === "staff") redirect({ href: "/reports", locale });
 
-  const back = typeof sp.back === "string" && /^\d{1,2}$/.test(sp.back) ? Math.min(Number(sp.back), MONTHS_BACK) : 0;
+  const back = monthsBack(sp.back);
   const today = addisDay();
   const period = untilToday(monthPeriod(today, -back), today);
   const month = formatEthMonth(period.ethYear, period.ethMonth, locale);
@@ -89,6 +92,17 @@ export default async function EarningsPage({ params, searchParams }: PageProps<"
           </section>
           <Items id="at-loss" title={t("atLoss")} rows={e.atLoss} locale={locale} sold={(amount) => t("soldFor", { amount })} loss />
           <Items id="best" title={t("best")} rows={e.best} locale={locale} sold={(amount) => t("soldFor", { amount })} />
+          {/* Shop names and debts for a whole month, so it asks for the password again like the other downloads. */}
+          <ReauthLink
+            href={`/api/export/month?back=${back}&lang=${locale}`}
+            lang={locale}
+            check={checkRecentAuth}
+            confirm={confirmPassword}
+            className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 gap-2 whitespace-normal md:max-w-md")}
+          >
+            <Download className="size-5 shrink-0" aria-hidden />
+            {tw("download")}
+          </ReauthLink>
         </>
       )}
     </section>

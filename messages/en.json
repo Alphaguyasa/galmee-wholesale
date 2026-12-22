@@ -804,5 +804,29 @@
     "saved": "{count, plural, one {# correction saved.} other {# corrections saved.}}",
     "someChanged": "Saved: {count}. The rest was sold or received meanwhile; count those again.",
     "errorSave": "Saved: {count}. The rest could not be saved. Check your connection and save again."
+  },
+  "Workbook": {
+    "download": "Download this month for Excel",
+    "summary": "Summary",
+    "days": "Days",
+    "items": "Items",
+    "shops": "Shops",
+    "business": "Business",
+    "period": "Period",
+    "amount": "Birr",
+    "total": "Total",
+    "date": "Date",
+    "ethiopianDate": "Ethiopian date",
+    "sales": "Sales",
+    "salesTotal": "Sales total (ETB)",
+    "paidAtSale": "Paid when buying (ETB)",
+    "credit": "Given on credit (ETB)",
+    "repaid": "Debts paid back (ETB)",
+    "moneyIn": "Money in (ETB)",
+    "item": "Item",
+    "shop": "Shop",
+    "percent": "Earned, % of sales",
+    "returned": "Returned to suppliers",
+    "unnamed": "No longer listed"
   }
 }

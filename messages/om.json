@@ -804,5 +804,29 @@
     "saved": "{count, plural, one {Sirreeffamni # galmaa'eera.} other {Sirreeffamoonni # galmaa'aniiru.}}",
     "someChanged": "Kan galmaa'e: {count}. Kan hafan gidduutti gurguraman yookaan galan; isaan irra deebi'ii lakkaa'i.",
     "errorSave": "Kan galmaa'e: {count}. Kan hafan galmeessuun hin danda'amne. Quunnamtii kee mirkaneessii irra deebi'ii galmeessi."
+  },
+  "Workbook": {
+    "download": "Ji'a kana Excel'f buusi",
+    "summary": "Cuunfaa",
+    "days": "Guyyoota",
+    "items": "Meeshaalee",
+    "shops": "Suuqota",
+    "business": "Dhaabbata",
+    "period": "Yeroo",
+    "amount": "Birrii",
+    "total": "Waliigala",
+    "date": "Guyyaa",
+    "ethiopianDate": "Guyyaa (Itoophiyaa)",
+    "sales": "Gurgurtaa",
+    "salesTotal": "Waliigala gurgurtaa (ETB)",
+    "paidAtSale": "Yeroo bitan kan kaffalan (ETB)",
+    "credit": "Liqiin kan kenname (ETB)",
+    "repaid": "Liqii deebi'e (ETB)",
+    "moneyIn": "Maallaqa gale (ETB)",
+    "item": "Meeshaa",
+    "shop": "Suuqii",
+    "percent": "Bu'aa, gurgurtaa irraa %",
+    "returned": "Dhiyeessitootaaf kan deebi'e",
+    "unnamed": "Tarree keessaa kan ba'e"
   }
 }

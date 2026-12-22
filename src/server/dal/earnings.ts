@@ -13,14 +13,20 @@ type Named = ItemProfit & { name: string };
 export type EarningsDTO = Omit<Profit, "items"> & { best: Named[]; atLoss: Named[] };
 
 /** Owners and managers only: it shows what the business earns. Null when the period holds too many sales to add up here. */
-export async function getEarnings(range: { from: string; to: string }, locale: AppLocale): Promise<EarningsDTO | null> {
+async function loadEarnings(range: { from: string; to: string }) {
   const { profile } = await getSession();
   if (profile.role === "staff") throw new Error("not_allowed");
   const supabase = await createClient();
   const [sales, movements] = await Promise.all([
     readPages(
       (a, b) =>
-        supabase.from("sales").select("id, sale_lines(item_id, qty, price)").gte("created_at", range.from).lt("created_at", range.to).order("id").range(a, b),
+        supabase
+          .from("sales")
+          .select("id, created_at, customer_id, total, paid, sale_lines(item_id, qty, price)")
+          .gte("created_at", range.from)
+          .lt("created_at", range.to)
+          .order("id")
+          .range(a, b),
       ROW_CAP,
     ),
     readPages(
@@ -37,17 +43,60 @@ export async function getEarnings(range: { from: string; to: string }, locale: A
     ),
   ]);
   if (sales.capped || movements.capped) return null;
-  const { items, ...totals } = computeProfit(
+  const profit = computeProfit(
     sales.rows.flatMap((s) => s.sale_lines.map((l) => ({ itemId: l.item_id, qty: Number(l.qty), price: Number(l.price) }))),
     movements.rows.map((m) => ({ itemId: m.item_id, type: m.type, qty: Number(m.qty), reason: m.reason, cost: Number(m.stock_batches?.cost ?? 0) })),
   );
-  const best = items.filter((i) => i.earned > 0).slice(0, TOP);
-  const atLoss = items.filter((i) => i.earned < 0).reverse().slice(0, TOP);
+  return { profit, sales: sales.rows };
+}
+
+async function itemNames(items: readonly ItemProfit[], locale: AppLocale): Promise<Map<string, string>> {
+  const supabase = await createClient();
   const rows = await readByIds(
-    [...best, ...atLoss].map((i) => i.itemId),
+    [...new Set(items.map((i) => i.itemId))],
     (some, a, b) => supabase.from("items").select("id, name_en, name_am, name_om").in("id", some).order("id").range(a, b),
   );
-  const names = new Map(rows.map((r) => [r.id, (locale === "am" ? r.name_am : locale === "om" ? r.name_om : null) || r.name_en]));
+  return new Map(rows.map((r) => [r.id, (locale === "am" ? r.name_am : locale === "om" ? r.name_om : null) || r.name_en]));
+}
+
+/** The earnings with the ten best items and the ten that lost the most, for the screen. */
+export async function getEarnings(range: { from: string; to: string }, locale: AppLocale): Promise<EarningsDTO | null> {
+  const loaded = await loadEarnings(range);
+  if (!loaded) return null;
+  const { items, ...totals } = loaded.profit;
+  const best = items.filter((i) => i.earned > 0).slice(0, TOP);
+  const atLoss = items.filter((i) => i.earned < 0).reverse().slice(0, TOP);
+  const names = await itemNames([...best, ...atLoss], locale);
   const named = (list: ItemProfit[]) => list.map((i) => ({ ...i, name: names.get(i.itemId) ?? "?" }));
   return { ...totals, best: named(best), atLoss: named(atLoss) };
+}
+
+/** Everything behind the month's Excel file: every item, every sale and every repayment. */
+export async function getMonthBook(range: { from: string; to: string }, locale: AppLocale) {
+  const loaded = await loadEarnings(range);
+  if (!loaded) return null;
+  const supabase = await createClient();
+  // A repayment is a payment from a shop that is not part of a sale (same rule as the cash report).
+  const paid = await readPages(
+    (a, b) =>
+      supabase
+        .from("payments")
+        .select("id, created_at, customer_id, amount")
+        .is("ref_table", null)
+        .not("customer_id", "is", null)
+        .gte("created_at", range.from)
+        .lt("created_at", range.to)
+        .order("id")
+        .range(a, b),
+    ROW_CAP,
+  );
+  if (paid.capped) return null;
+  const sales = loaded.sales.map((s) => ({ at: s.created_at, customerId: s.customer_id, total: Number(s.total), paid: Number(s.paid) }));
+  const repayments = paid.rows.flatMap((p) => (p.customer_id ? [{ at: p.created_at, customerId: p.customer_id, amount: Number(p.amount) }] : []));
+  const shopIds = [...new Set([...sales, ...repayments].flatMap((r) => (r.customerId ? [r.customerId] : [])))];
+  const [items, shops] = await Promise.all([
+    itemNames(loaded.profit.items, locale),
+    readByIds(shopIds, (some, a, b) => supabase.from("customers").select("id, name").in("id", some).order("id").range(a, b)),
+  ]);
+  return { profit: loaded.profit, sales, repayments, items, shops: new Map(shops.map((c) => [c.id, c.name])) };
 }

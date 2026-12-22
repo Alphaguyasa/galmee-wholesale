@@ -3,6 +3,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { addisDay } from "@/lib/galmee/eth-calendar";
 import { findPriceProblems, type PriceKind, type PriceProblem } from "@/lib/price-check";
 import { readPages } from "@/lib/read-pages";
+import type { CountItem } from "@/lib/shelf-count";
 import { slowStock, type SlowItem } from "@/lib/slow-stock";
 import { createClient } from "@/lib/supabase/server";
 import { getSession } from "./session";
@@ -106,4 +107,32 @@ export async function getSlowStock(days: number, locale: AppLocale): Promise<{ r
     days,
     addisDay(),
   );
+}
+
+/** Every item with goods on the books, for counting the store. */
+export async function listCountItems(locale: AppLocale): Promise<CountItem[]> {
+  await getSession();
+  const supabase = await createClient();
+  const { rows } = await readPages(
+    (from, to) =>
+      supabase
+        .from("items")
+        .select("id, name_en, name_am, name_om, unit, stock_batches(id, batch_no, qty, cost, received_at)")
+        .eq("active", true)
+        .gt("stock_batches.qty", 0)
+        .order("received_at", { referencedTable: "stock_batches" })
+        .order("name_en")
+        .order("id")
+        .range(from, to),
+    ITEM_CAP,
+  );
+  return rows
+    .filter((i) => i.stock_batches.length > 0)
+    .map((i) => ({
+      id: i.id,
+      name: pickName(i, locale),
+      names: [i.name_en, i.name_am, i.name_om].flatMap((n) => (n ? [n] : [])),
+      unit: i.unit,
+      batches: i.stock_batches.map((b) => ({ id: b.id, batchNo: b.batch_no, qty: Number(b.qty), cost: Number(b.cost), receivedAt: b.received_at })),
+    }));
 }

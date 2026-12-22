@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
+import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, ListChecks, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -35,6 +35,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
     { href: "/items/price-list", label: tp("link"), icon: ReceiptText },
     ...(canAdd
       ? [
+          { href: "/items/count", label: t("toolCount"), icon: ListChecks },
           { href: "/items/prices", label: t("toolPrices"), icon: Coins },
           { href: "/items/slow", label: t("toolSlow"), icon: Hourglass },
           { href: "/items/hidden", label: t("hiddenTitle"), icon: EyeOff },

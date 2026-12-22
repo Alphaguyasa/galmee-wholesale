@@ -5,11 +5,12 @@ import { getLocale } from "next-intl/server";
 import type { AppLocale } from "@/i18n/routing";
 import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
 import { planItemImport } from "@/lib/item-import";
+import { chunks } from "@/lib/read-pages";
 import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } from "@/server/dal/items";
 import { correctBatch, setItemActive, updateItem } from "@/server/dal/item-book";
 import { setPrice } from "@/server/dal/shelf";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, shelfCountSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
 import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
 import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
@@ -109,6 +110,34 @@ export async function changePrice(input: unknown): Promise<string | null> {
   const result = await setPrice(parsed.data);
   if (result === "ok") revalidatePath("/[locale]/items", "page");
   return result === "ok" ? null : result === "changed" ? "errorChanged" : "errorSave";
+}
+
+/**
+ * Saves the differences of a shelf count. Each delivery is checked against the number it was counted from;
+ * `saved` says which went in, so the rest can be counted again.
+ */
+export async function saveShelfCount(
+  input: unknown,
+): Promise<{ ok: true; saved: string[] } | { ok: false; code: "forbidden" | "changed" | "generic"; saved: string[] }> {
+  const session = await getSession();
+  if (session.profile.role === "staff") return { ok: false, code: "forbidden", saved: [] };
+  const parsed = shelfCountSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "generic", saved: [] };
+  const saved: string[] = [];
+  let changed = false;
+  let failed = false;
+  // A few at a time: quick on a long count, gentle on the database.
+  for (const some of chunks(parsed.data.lines.filter((l) => l.newQty !== l.expectedQty), 5)) {
+    const results = await Promise.all(some.map((l) => correctBatch({ item: l.itemId, batch: l.batchId, book: l.expectedQty, found: l.newQty })));
+    results.forEach((r, i) => {
+      if (r === "ok") saved.push(some[i].batchId);
+      else if (r === "changed") changed = true;
+      else failed = true;
+    });
+    if (failed) break;
+  }
+  revalidatePath("/[locale]/items", "layout");
+  return failed ? { ok: false, code: "generic", saved } : changed ? { ok: false, code: "changed", saved } : { ok: true, saved };
 }
 
 /** Owner or manager: write what was really counted in one delivery. */

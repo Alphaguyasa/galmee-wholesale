@@ -282,7 +282,8 @@
     "toolPrices": "Price check",
     "toolSlow": "Not selling",
     "priceTooLow": "This delivery cost {cost} each. The selling or wholesale price no longer covers it well.",
-    "priceTooLowLink": "Check the prices"
+    "priceTooLowLink": "Check the prices",
+    "toolCount": "Count the store"
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -777,5 +778,31 @@
     "soldFor": "Sold for {amount}",
     "none": "No sales in this month.",
     "tooMany": "Too many sales to add up at once in this month."
+  },
+  "ShelfCount": {
+    "title": "Count the store",
+    "intro": "Search for an item, count it, go to the next. The stock changes only when you save the differences at the end. The count stays on this phone for three days.",
+    "progress": "{done} of {total} items counted",
+    "searchLabel": "Find the item to count",
+    "noMatch": "No item with stock matches.",
+    "doneBadge": "Counted",
+    "zeroHint": "Type 0 when a delivery is gone.",
+    "record": "Counted, next",
+    "cancel": "Cancel",
+    "errorQty": "Type a number for every delivery, for example 24. Type 0 when it is gone.",
+    "counted": "{name} counted.",
+    "againTitle": "Count again",
+    "againHint": "These were sold or received after you counted them.",
+    "differences": "Differences",
+    "noDifferences": "So far the store matches the book.",
+    "short": "Missing, at cost",
+    "over": "Extra, at cost",
+    "bookShelf": "Book {book}, counted {found}",
+    "save": "{count, plural, one {Save # difference} other {Save # differences}}",
+    "finish": "Finish the count",
+    "left": "{count, plural, one {# not counted yet} other {# not counted yet}}",
+    "saved": "{count, plural, one {# correction saved.} other {# corrections saved.}}",
+    "someChanged": "Saved: {count}. The rest was sold or received meanwhile; count those again.",
+    "errorSave": "Saved: {count}. The rest could not be saved. Check your connection and save again."
   }
 }

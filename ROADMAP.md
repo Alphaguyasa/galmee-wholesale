@@ -75,6 +75,7 @@
 - [x] Hide an item no longer sold (only at zero stock) and show it again from "Hidden items"
 - [x] Long lists are read completely: price list, reorder list, load-out sheet, imports and the sales, repayment and ageing reports now read past the first 1000 rows
 - [x] Price check (Items → Lists and tools): selling and wholesale prices below the last delivery's cost, under 3% above it, or missing, worst first; a suggested price from the business's own usual markup in one tap, saved on the spot
+- [x] Count the store (Items → Lists and tools): search an item and type what is there for each delivery, with the book's number hidden until the end; differences listed with their money before anything is saved; the count survives closing the page for three days; a delivery sold from meanwhile is asked again
 - [x] Not selling: items in stock with no sale for 30, 60 or 90 days, most money first, with the total sitting in them; new deliveries are not counted
 - [x] Right after a delivery: say when the selling or wholesale price no longer covers what was just paid, with a link to fix it
 - [x] What the sales earned (Reports, owners and managers): per Ethiopian month, sales minus what those exact deliveries cost, goods lost by reason, and the items sold at a loss

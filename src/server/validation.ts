@@ -81,6 +81,14 @@ const stockCount = z.coerce
 /** `book` is the number the screen showed: a sale made meanwhile must not be written over. */
 export const correctBatchSchema = z.object({ item: uuidParam, batch: uuidParam, book: stockCount, found: stockCount });
 
+/** The differences of a shelf count. */
+export const shelfCountSchema = z.object({
+  lines: z
+    .array(z.object({ itemId: uuidParam, batchId: uuidParam, expectedQty: stockCount, newQty: stockCount }))
+    .min(1)
+    .max(1000),
+});
+
 export const priceChangeSchema = z.object({
   item: uuidParam,
   kind: z.enum(["retail", "wholesale"]),

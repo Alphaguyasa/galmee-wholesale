@@ -1,0 +1,59 @@
+import "server-only";
+import type { AppLocale } from "@/i18n/routing";
+import { addisDay, dayStartUtc, shiftDay } from "@/lib/galmee/eth-calendar";
+import { readByIds, readPages } from "@/lib/read-pages";
+import { shopHabits, type HabitItem, type ShopHabits } from "@/lib/shop-habits";
+import { createClient } from "@/lib/supabase/server";
+
+/** How far back a shop's habits are read: about six months. */
+export const HABIT_DAYS = 180;
+const CAP = 5000;
+
+type Named = HabitItem & { name: string; unit: string };
+export type ShopHabitsDTO = Omit<ShopHabits, "items" | "stopped"> & { items: Named[]; stopped: Named[] };
+
+/** What one shop bought in the last six months. RLS keeps it to this business. Null when there is too much to add up. */
+export async function getShopHabits(customerId: string, locale: AppLocale): Promise<ShopHabitsDTO | null> {
+  const supabase = await createClient();
+  const today = addisDay();
+  const since = dayStartUtc(shiftDay(today, -HABIT_DAYS));
+  const { rows, capped } = await readPages(
+    (a, b) => supabase.from("sales").select("id, created_at, sale_lines(item_id, qty, price)").eq("customer_id", customerId).gte("created_at", since).order("id").range(a, b),
+    CAP,
+  );
+  if (capped) return null;
+  const { items, stopped, ...rest } = shopHabits(
+    rows.map((s) => ({ at: s.created_at, lines: s.sale_lines.map((l) => ({ itemId: l.item_id, qty: Number(l.qty), price: Number(l.price) })) })),
+    today,
+  );
+  const found = await readByIds(
+    items.map((i) => i.itemId),
+    (some, a, b) => supabase.from("items").select("id, name_en, name_am, name_om, unit").in("id", some).order("id").range(a, b),
+  );
+  const info = new Map(found.map((r) => [r.id, { name: (locale === "am" ? r.name_am : locale === "om" ? r.name_om : null) || r.name_en, unit: r.unit }]));
+  const named = (list: HabitItem[]) => list.map((i) => ({ ...i, name: info.get(i.itemId)?.name ?? "?", unit: info.get(i.itemId)?.unit ?? "" }));
+  return { ...rest, items: named(items), stopped: named(stopped) };
+}
+
+export type LastSaleDTO = { at: string; lines: { itemId: string; qty: number; name: string }[] };
+
+/** The shop's most recent sale, to start the next one from. */
+export async function getLastSale(customerId: string, locale: AppLocale): Promise<LastSaleDTO | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("sales")
+    .select("id, created_at, sale_lines(item_id, qty)")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(1);
+  if (error) throw new Error("last_sale_failed");
+  const sale = data[0];
+  if (!sale || sale.sale_lines.length === 0) return null;
+  const rows = await readByIds(
+    [...new Set(sale.sale_lines.map((l) => l.item_id))],
+    (some, a, b) => supabase.from("items").select("id, name_en, name_am, name_om").in("id", some).order("id").range(a, b),
+  );
+  const names = new Map(rows.map((r) => [r.id, (locale === "am" ? r.name_am : locale === "om" ? r.name_om : null) || r.name_en]));
+  return { at: sale.created_at, lines: sale.sale_lines.map((l) => ({ itemId: l.item_id, qty: Number(l.qty), name: names.get(l.item_id) ?? "?" })) };
+}

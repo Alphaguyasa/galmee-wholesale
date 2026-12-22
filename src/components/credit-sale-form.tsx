@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CloudOff, Gauge, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { CloudOff, Gauge, Plus, Repeat2, Trash2, TriangleAlert } from "lucide-react";
 import { giveOnCredit, type SaleFormState } from "@/actions/sales";
 import { EthDateFields } from "@/components/galmee/period-picker";
 import { isoToEth } from "@/lib/galmee/eth-calendar";
@@ -43,6 +43,7 @@ export function CreditSaleForm({
   items,
   balance = 0,
   ceiling = null,
+  last = null,
 }: {
   customerId: string;
   clientRef: string;
@@ -50,6 +51,8 @@ export function CreditSaleForm({
   /** What the shop owes now, and its suggested ceiling (null when there is no suggestion). */
   balance?: number;
   ceiling?: number | null;
+  /** The shop's last sale: the lines that can be sold again now and the names of what is out of stock. */
+  last?: { date: string; lines: { item: string; qty: number }[]; missing: string[] } | null;
 }) {
   const t = useTranslations("Sales");
   const tc = useTranslations("Customers");
@@ -58,6 +61,8 @@ export function CreditSaleForm({
   const [paid, setPaid] = useState("");
   const [due, setDue] = useState("");
   const [queued, setQueued] = useState<number | null>(null);
+
+  const [repeated, setRepeated] = useState(false);
 
   const byId = new Map(items.map((i) => [i.id, i]));
 
@@ -138,6 +143,26 @@ export function CreditSaleForm({
 
       <fieldset className="grid gap-3">
         <legend className="mb-2 text-lg font-bold">{t("items")}</legend>
+        {last && !repeated && filled.length === 0 && last.lines.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            className="h-auto min-h-12 whitespace-normal"
+            onClick={() => {
+              setLines(last.lines.slice(0, MAX_LINES).map((l, key) => ({ key, item: l.item, qty: String(l.qty) })));
+              setRepeated(true);
+            }}
+          >
+            <Repeat2 className="size-5 shrink-0" aria-hidden />
+            {t("again", { date: last.date })}
+          </Button>
+        ) : null}
+        {last && repeated && last.missing.length > 0 ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("againMissing", { names: last.missing.join(", ") })}
+          </p>
+        ) : null}
         {lines.map((line, index) => {
           const chosen = byId.get(line.item);
           const qty = toNumber(line.qty);

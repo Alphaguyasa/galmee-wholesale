@@ -320,9 +320,11 @@
     "errorSave": "Gurgurtaan hin olkaa'amne. Irra deebi'ii yaali.",
     "give": "Liqiidhaan kenni",
     "saleQueued": "Neetworkiin hin jiru: gurgurtaan bilbila kana irratti olkaa'ameera; interneetiin yommuu deebi'u ni ergama ({amount} liqiin). Erga ergamee booda nagahee isaa ibsa herregaa irraa banuu dandeessa.",
-    "wholesalePrices": "Bittaa jumlaa: meeshaalee gatii jumlaa qabanirratti gatii jumlaa fayyadama.",
+    "wholesalePrices": "Bittaa jumlaa: meeshaalee gatii jumlaa qaban irratti gatii jumlaa fayyadama.",
     "wholesaleStaffRetail": "Bittaa jumlaa: yeroof gatii jumlaatiin kan gurguruu danda'an abbaa qabeenyaa ykn hoggantoota qofa waan ta'eef gatii idilee fayyadama.",
-    "aboveCeiling": "Gurgurtaa kana booda suuqichi {after} qaba; kun daangaa yaadame ({ceiling}) ol. Murtiin keessan; gurgurtaa kan dhaabu daangaa liqii qofa."
+    "aboveCeiling": "Gurgurtaa kana booda suuqichi {after} qaba; kun daangaa yaadame ({ceiling}) ol. Murtiin keessan; gurgurtaa kan dhaabu daangaa liqii qofa.",
+    "again": "Akka yeroo darbee ({date})",
+    "againMissing": "Amma kuusaa keessa hin jiran, hafaniiru: {names}"
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",
@@ -828,5 +830,24 @@
     "percent": "Bu'aa, gurgurtaa irraa %",
     "returned": "Dhiyeessitootaaf kan deebi'e",
     "unnamed": "Tarree keessaa kan ba'e"
+  },
+  "Buys": {
+    "title": "Kan suuqiin kun bitu",
+    "link": "Kan suuqiin kun bitu",
+    "period": "Gurgurtaa ji'oota 6 darban irraa.",
+    "none": "Suuqiin kun ji'oota 6 darban keessatti homaa hin binne.",
+    "tooMany": "Gurgurtaawwan al tokkotti ida'uuf baay'ee dha.",
+    "bought": "Waliigala kan bite",
+    "days": "Guyyoota itti bite",
+    "everyLabel": "Yeroo baay'ee kan dhufu",
+    "every": "{days, plural, =0 {guyyaa hunda} one {guyyaa hunda} other {guyyaa # # keessatti}}",
+    "last": "Yeroo dhumaa",
+    "ago": "{days, plural, =0 {harʼa} =1 {kaleessa} other {guyyaa # dura}}",
+    "stopped": "Kan fudhachuu dhiise",
+    "stoppedHint": "Kanneen yeroo hunda bita ture; booda osoo hin fudhatin dhufeera. Sababa isaa gaafadhu.",
+    "stoppedLine": "Yeroo dhumaaf kan bite guyyaa {days} dura; duraan guyyaa {every} {every} keessatti bita ture",
+    "most": "Kan baay'ee bitu",
+    "times": "Si'a {count}",
+    "usual": "yeroo baay'ee {qty} {unit}"
   }
 }

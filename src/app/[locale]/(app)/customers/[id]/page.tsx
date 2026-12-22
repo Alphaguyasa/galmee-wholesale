@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, Download, Handshake, Phone, Printer, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, Download, Handshake, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -35,9 +35,10 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, ts, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
+  const [t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Sales"),
+    getTranslations("Buys"),
     getTranslations("Receipt"),
     getTranslations("Promises"),
     getTranslations("Sms"),
@@ -191,6 +192,10 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             </Link>
           </Button>
         ) : null}
+        <Link href={`/customers/${customer.id}/buys`} prefetch={false} className="inline-flex min-h-12 w-fit items-center gap-2 text-primary underline underline-offset-4">
+          <ShoppingBasket className="size-4" aria-hidden />
+          {tb("link")}
+        </Link>
       </div>
 
       {promises.length > 0 ? (

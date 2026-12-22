@@ -322,7 +322,9 @@
     "saleQueued": "No network: the sale is saved on this phone and will be sent when the internet is back ({amount} on credit). Its receipt opens from the statement after it is sent.",
     "wholesalePrices": "Wholesale buyer: wholesale prices are used where an item has one.",
     "wholesaleStaffRetail": "Wholesale buyer: for now only the owner or a manager can sell at the wholesale price, so normal prices are used.",
-    "aboveCeiling": "After this sale the shop owes {after}, above its suggested ceiling of {ceiling}. You decide; only the credit limit stops a sale."
+    "aboveCeiling": "After this sale the shop owes {after}, above its suggested ceiling of {ceiling}. You decide; only the credit limit stops a sale.",
+    "again": "Same as last time ({date})",
+    "againMissing": "Not in stock now, left out: {names}"
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",
@@ -828,5 +830,24 @@
     "percent": "Earned, % of sales",
     "returned": "Returned to suppliers",
     "unnamed": "No longer listed"
+  },
+  "Buys": {
+    "title": "What this shop buys",
+    "link": "What this shop buys",
+    "period": "From its sales in the last 6 months.",
+    "none": "This shop has bought nothing in the last 6 months.",
+    "tooMany": "Too many sales to add up at once.",
+    "bought": "Bought in all",
+    "days": "Days it bought",
+    "everyLabel": "Usually comes",
+    "every": "{days, plural, =0 {every day} one {every day} other {every # days}}",
+    "last": "Last time",
+    "ago": "{days, plural, =0 {today} one {yesterday} other {# days ago}}",
+    "stopped": "No longer taking",
+    "stoppedHint": "It used to buy these regularly and has come back without taking them. Ask why.",
+    "stoppedLine": "Last bought {days} days ago; it used to be every {every, plural, one {day} other {# days}}",
+    "most": "Buys the most",
+    "times": "{count, plural, one {# time} other {# times}}",
+    "usual": "usually {qty} {unit}"
   }
 }

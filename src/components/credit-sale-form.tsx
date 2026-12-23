@@ -8,6 +8,7 @@ import { EthDateFields } from "@/components/galmee/period-picker";
 import { isoToEth } from "@/lib/galmee/eth-calendar";
 import { fieldsToDay } from "@/lib/galmee/period-picker";
 import { addisToday, shiftIsoDay } from "@/lib/daily-cash";
+import { ItemPicker } from "@/components/item-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -179,20 +180,7 @@ export function CreditSaleForm({
           const short = chosen !== undefined && qty > chosen.onHand;
           return (
             <div key={line.key} className="grid gap-2 rounded-md border border-border p-3">
-              <Label htmlFor={`item-${line.key}`}>{t("itemN", { n: index + 1 })}</Label>
-              <select
-                id={`item-${line.key}`}
-                value={line.item}
-                onChange={(e) => update(line.key, { item: e.target.value })}
-                className="h-12 w-full min-w-0 rounded-md border border-input bg-card px-3 text-base"
-              >
-                <option value="">{t("chooseItem")}</option>
-                {items.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.name} · {formatBirr(i.price, locale)}
-                  </option>
-                ))}
-              </select>
+              <ItemPicker id={`item-${line.key}`} label={t("itemN", { n: index + 1 })} items={items} value={line.item} onChange={(item) => update(line.key, { item })} />
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
                 <div className="grid gap-1">
                   <Label htmlFor={`qty-${line.key}`}>{chosen ? t("qtyUnit", { unit: chosen.unit }) : t("qty")}</Label>

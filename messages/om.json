@@ -149,7 +149,9 @@
     "errorPhoneTaken": "Lakkoofsi bilbilaa kun maqaa {name}tiin galmaa'eera.",
     "openCustomer": "Maamila sana bani",
     "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
-    "broughtBack": "Meeshaan deebi'e"
+    "broughtBack": "Meeshaan deebi'e",
+    "firstRows": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barbaadi.",
+    "olderRows": "Galmee duraanii {count} argisiisi"
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",
@@ -295,7 +297,8 @@
     "priceTooLow": "Meeshaan kun tokkoon {cost} gale. Gatiin gurgurtaa yookaan jumlaa gaarii isa hin haguugu.",
     "priceTooLowLink": "Gatiiwwan ilaali",
     "toolCount": "Kuusaa lakkaa'i",
-    "toolChangePrices": "Gatii baay'ee jijjiiri"
+    "toolChangePrices": "Gatii baay'ee jijjiiri",
+    "firstRows": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barbaadi."
   },
   "Sales": {
     "title": "Liqiidhaan {name}f kenni",
@@ -337,7 +340,11 @@
     "aboveCeiling": "Gurgurtaa kana booda suuqichi {after} qaba; kun daangaa yaadame ({ceiling}) ol. Murtiin keessan; gurgurtaa kan dhaabu daangaa liqii qofa.",
     "again": "Akka yeroo darbee ({date})",
     "againMissing": "Amma kuusaa keessa hin jiran, hafaniiru: {names}",
-    "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a."
+    "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a.",
+    "itemSearch": "Meeshaa maqaan barbaadi",
+    "itemNone": "Meeshaan walfakkaatu hin jiru.",
+    "itemMore": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barreessi.",
+    "itemFound": "Meeshaa {count}"
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",

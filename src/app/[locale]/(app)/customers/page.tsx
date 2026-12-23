@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatBirr } from "@/lib/money";
-import { getOwedSummary, listCustomers } from "@/server/dal/customers";
+import { LIST_ROWS, getOwedSummary, listCustomers } from "@/server/dal/customers";
 import { searchParam } from "@/server/validation";
 import { countGrades, filterByGrade, GRADES, parseGrade } from "@/lib/grade";
 import { listGrades } from "@/server/dal/grades";
@@ -84,6 +84,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
         </nav>
       ) : null}
 
+      {customers.length > LIST_ROWS ? <p className="px-4 pt-3 text-sm text-muted-foreground md:px-0">{t("firstRows", { shown: LIST_ROWS, count: customers.length })}</p> : null}
       {customers.length === 0 ? (
         <EmptyState
           icon={Users}
@@ -99,7 +100,7 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
         />
       ) : (
         <ListSheet className="mx-4 mt-4 md:mx-0">
-          {customers.map((c) => (
+          {customers.slice(0, LIST_ROWS).map((c) => (
             <ListRow
               key={c.id}
               href={`/${locale}/customers/${c.id}`}

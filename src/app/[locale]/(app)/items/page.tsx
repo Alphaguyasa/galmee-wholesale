@@ -7,7 +7,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { margin } from "@/lib/item-book";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook } from "@/server/dal/item-book";
-import { listItems } from "@/server/dal/items";
+import { LIST_ROWS, listItems } from "@/server/dal/items";
 import { getSession } from "@/server/dal/session";
 import { searchParam, uuidParam } from "@/server/validation";
 
@@ -111,11 +111,12 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
         <Input id="q" name="q" type="search" defaultValue={query} placeholder={t("search")} autoComplete="off" className="h-12 bg-card pl-10 text-base" />
       </form>
 
+      {items.length > LIST_ROWS ? <p className="px-4 pt-3 text-sm text-muted-foreground md:px-0">{t("firstRows", { shown: LIST_ROWS, count: items.length })}</p> : null}
       {items.length === 0 ? (
         <p className="px-4 py-8 md:px-0">{query ? t("noMatch", { query }) : t("empty")}</p>
       ) : (
         <ul className="mt-2 divide-y divide-border">
-          {items.map((i) => {
+          {items.slice(0, LIST_ROWS).map((i) => {
             const isLow = i.onHand <= i.reorderLevel;
             return (
               <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 md:px-2">

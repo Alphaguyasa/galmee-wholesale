@@ -149,7 +149,9 @@
     "errorPhoneTaken": "{name} already has this phone number.",
     "openCustomer": "Open that customer",
     "errorEditRole": "Only the owner or a manager can change this.",
-    "broughtBack": "Goods brought back"
+    "broughtBack": "Goods brought back",
+    "firstRows": "First {shown} of {count}. Search to narrow the list.",
+    "olderRows": "Show the {count} older lines"
   },
   "Overdue": {
     "title": "Overdue by age",
@@ -295,7 +297,8 @@
     "priceTooLow": "This delivery cost {cost} each. The selling or wholesale price no longer covers it well.",
     "priceTooLowLink": "Check the prices",
     "toolCount": "Count the store",
-    "toolChangePrices": "Change many prices"
+    "toolChangePrices": "Change many prices",
+    "firstRows": "First {shown} of {count}. Search to narrow the list."
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -337,7 +340,11 @@
     "aboveCeiling": "After this sale the shop owes {after}, above its suggested ceiling of {ceiling}. You decide; only the credit limit stops a sale.",
     "again": "Same as last time ({date})",
     "againMissing": "Not in stock now, left out: {names}",
-    "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page."
+    "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page.",
+    "itemSearch": "Find an item by name",
+    "itemNone": "No item matches.",
+    "itemMore": "First {shown} of {count}. Type to narrow it down.",
+    "itemFound": "{count, plural, one {# item} other {# items}}"
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",

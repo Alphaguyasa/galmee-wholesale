@@ -45,20 +45,20 @@ function daysSince(iso: string | null): number | null {
   return iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / DAY_MS)) : null;
 }
 
-/** Customers with the biggest debt first. `query` is already sanitised by the caller. */
+/** Far more shops than one business sells to; only a guard against reading for ever. */
+const SHOP_CAP = 10_000;
+/** Rows a list screen shows before it asks to search. */
+export const LIST_ROWS = 200;
+
+/** Every customer, the biggest debt first. `query` is already sanitised by the caller. */
 export async function listCustomers(query: string): Promise<CustomerRowDTO[]> {
   const supabase = await createClient();
-  let request = supabase
-    .from("customer_balances")
-    .select("customer_id, name, phone, balance, oldest_debt_at")
-    .order("balance", { ascending: false })
-    .order("name")
-    .limit(200);
-  if (query) request = request.or(`name.ilike.*${query}*,phone.ilike.*${query}*`);
-
-  const { data, error } = await request;
-  if (error) throw new Error("customers_load_failed");
-  return data.flatMap((row) =>
+  const { rows } = await readPages((from, to) => {
+    let request = supabase.from("customer_balances").select("customer_id, name, phone, balance, oldest_debt_at");
+    if (query) request = request.or(`name.ilike.*${query}*,phone.ilike.*${query}*`);
+    return request.order("balance", { ascending: false }).order("name").order("customer_id").range(from, to);
+  }, SHOP_CAP);
+  return rows.flatMap((row) =>
     row.customer_id && row.name
       ? [
           {
@@ -178,15 +178,19 @@ export async function addCustomers(
 /** Customers with unpaid debt older than 30 days first. */
 export async function listAgeing(): Promise<AgeingRowDTO[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("wh_customer_ageing")
-    .select("customer_id, name, phone, days_0_30, days_31_60, days_over_60, total, oldest_days")
-    .order("days_over_60", { ascending: false })
-    .order("days_31_60", { ascending: false })
-    .order("total", { ascending: false })
-    .limit(200);
-  if (error) throw new Error("ageing_load_failed");
-  return data.flatMap((row) =>
+  const { rows } = await readPages(
+    (from, to) =>
+      supabase
+        .from("wh_customer_ageing")
+        .select("customer_id, name, phone, days_0_30, days_31_60, days_over_60, total, oldest_days")
+        .order("days_over_60", { ascending: false })
+        .order("days_31_60", { ascending: false })
+        .order("total", { ascending: false })
+        .order("customer_id")
+        .range(from, to),
+    SHOP_CAP,
+  );
+  return rows.flatMap((row) =>
     row.customer_id && row.name
       ? [
           {
@@ -215,18 +219,25 @@ export async function getAgeingTotals(): Promise<{ days0To30: number; days31To60
   };
 }
 
+/** Lines of the credit book the shop page shows at first. */
+export const STATEMENT_ROWS = 100;
+const STATEMENT_CAP = 5000;
+
 /** Every debt and repayment for one customer, newest first, with the balance after each. */
 export async function getStatement(customerId: string): Promise<StatementRowDTO[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("wh_customer_statement")
-    .select("id, type, amount, balance_after, created_at, note, ref_table, ref_id")
-    .eq("customer_id", customerId)
-    .order("created_at", { ascending: false })
-    .order("id", { ascending: false })
-    .limit(200);
-  if (error) throw new Error("statement_load_failed");
-  return data.flatMap((row) =>
+  const { rows } = await readPages(
+    (from, to) =>
+      supabase
+        .from("wh_customer_statement")
+        .select("id, type, amount, balance_after, created_at, note, ref_table, ref_id")
+        .eq("customer_id", customerId)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, to),
+    STATEMENT_CAP,
+  );
+  return rows.flatMap((row) =>
     row.id && row.created_at
       ? [
           {

@@ -7,8 +7,10 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
-import { getCustomer, getCustomerDetails, getStatement } from "@/server/dal/customers";
+import { getCustomer, getCustomerDetails, getStatement, STATEMENT_ROWS } from "@/server/dal/customers";
 import { getCustomerPromises, type PromiseDTO } from "@/server/dal/promises";
+import { countsForCustomer, voidStrings } from "@/lib/galmee/repayment-void";
+import { getStatementMarks } from "@/server/dal/repayment-voids";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { WholesaleBuyerToggle } from "@/components/wholesale-buyer-toggle";
@@ -36,7 +38,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [details, t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
+  const [details, t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, marks, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
     getCustomerDetails(id),
     getTranslations("Customers"),
     getTranslations("Sales"),
@@ -48,6 +50,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     getTranslations("CustomerTelegram"),
     getCustomer(id),
     getStatement(id),
+    getStatementMarks(id),
     getCustomerPromises(id),
     getSession(),
     isWholesaleCustomer(id),
@@ -56,9 +59,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
     listCustomerTelegramLinks(id),
   ]);
   if (!customer) notFound();
-  const ceiling = suggestCeiling(statement, new Date().toISOString());
+  const words = voidStrings(locale);
+  // A mistake that was taken back says nothing about how the shop pays, and only confuses the shop itself.
+  const real = statement.filter((row) => countsForCustomer(marks?.get(row.id)));
+  const ceiling = suggestCeiling(real, new Date().toISOString());
 
   const owes = customer.balance > 0;
+  const showAll = sp.all === "1";
   const overLimit = owes && customer.creditLimit !== null && customer.balance > customer.creditLimit;
 
   return (
@@ -247,7 +254,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           ) : null}
           {statement.length > 0 ? (
             <StatementShareButton
-              text={statementShareText({ lang: sms.lang, business: session.tenant.name, shop: customer.name, balance: customer.balance, rows: statement })}
+              text={statementShareText({ lang: sms.lang, business: session.tenant.name, shop: customer.name, balance: customer.balance, rows: real })}
             />
           ) : null}
         </div>
@@ -255,37 +262,50 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           <p className="px-4 py-4 md:px-0">{t("statementEmpty")}</p>
         ) : (
           <ul className="mt-2 divide-y divide-border border-y">
-            {statement.map((row) => (
-              <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 md:px-2">
-                <span className={`flex items-center gap-1.5 font-bold ${row.isDebt ? "text-owed" : "text-paid"}`}>
-                  {row.isDebt ? <ArrowUpRight className="size-4 shrink-0" aria-hidden /> : <ArrowDownLeft className="size-4 shrink-0" aria-hidden />}
-                  {row.isReturn ? t("broughtBack") : row.isDebt ? t("debt") : t("repayment")}
-                </span>
-                <span className="money whitespace-nowrap">{formatBirr(row.amount, locale)}</span>
-                <time dateTime={row.at} className="text-sm text-muted-foreground">
-                  {formatEthiopianDate(row.at, locale)}
-                </time>
-                <span className="money text-sm whitespace-nowrap text-muted-foreground">
-                  {t("balanceAfter", { amount: formatBirr(row.balanceAfter, locale) })}
-                </span>
-                {row.isOpening ? (
-                  <span className="col-span-2 text-sm text-muted-foreground">{t("openingBalance")}</span>
-                ) : row.note && !row.isReturn ? (
-                  <span className="col-span-2 text-sm text-muted-foreground">{row.note}</span>
-                ) : null}
-                {row.receipt ? (
-                  <Link
-                    href={`/customers/${customer.id}/${row.receipt.kind === "sale" ? "sales" : "payments"}/${row.receipt.id}`}
-                    className="col-span-2 inline-flex min-h-12 items-center gap-1.5 justify-self-start text-sm text-primary underline underline-offset-4"
-                  >
-                    <Printer className="size-4" aria-hidden />
-                    {tr("reprint")}
-                  </Link>
-                ) : null}
-              </li>
-            ))}
+            {(showAll ? statement : statement.slice(0, STATEMENT_ROWS)).map((row) => {
+              const mark = marks?.get(row.id);
+              const undone = mark?.kind === "voided" || mark?.kind === "correction";
+              return (
+                <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 md:px-2">
+                  <span className={`flex items-center gap-1.5 font-bold ${undone ? "text-muted-foreground" : row.isDebt ? "text-owed" : "text-paid"}`}>
+                    {row.isDebt ? <ArrowUpRight className="size-4 shrink-0" aria-hidden /> : <ArrowDownLeft className="size-4 shrink-0" aria-hidden />}
+                    {undone ? words[mark.kind] : row.isReturn ? t("broughtBack") : row.isDebt ? t("debt") : t("repayment")}
+                  </span>
+                  <span className={`money whitespace-nowrap ${undone ? "text-muted-foreground line-through" : ""}`}>{formatBirr(row.amount, locale)}</span>
+                  <time dateTime={row.at} className="text-sm text-muted-foreground">
+                    {formatEthiopianDate(row.at, locale)}
+                  </time>
+                  <span className="money text-sm whitespace-nowrap text-muted-foreground">
+                    {t("balanceAfter", { amount: formatBirr(row.balanceAfter, locale) })}
+                  </span>
+                  {row.isOpening ? (
+                    <span className="col-span-2 text-sm text-muted-foreground">{t("openingBalance")}</span>
+                  ) : mark?.kind === "correction" ? (
+                    <span className="col-span-2 text-sm break-words text-muted-foreground">{[mark.reason, mark.by ? words.by(mark.by) : null].filter(Boolean).join(" · ")}</span>
+                  ) : row.note && !row.isReturn ? (
+                    <span className="col-span-2 text-sm text-muted-foreground">{row.note}</span>
+                  ) : null}
+                  {row.receipt ? (
+                    <Link
+                      href={`/customers/${customer.id}/${row.receipt.kind === "sale" ? "sales" : "payments"}/${row.receipt.id}`}
+                      className="col-span-2 inline-flex min-h-12 items-center gap-1.5 justify-self-start text-sm text-primary underline underline-offset-4"
+                    >
+                      <Printer className="size-4" aria-hidden />
+                      {tr("reprint")}
+                    </Link>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
+        {!showAll && statement.length > STATEMENT_ROWS ? (
+          <Button asChild variant="outline" className="mx-4 mt-3 h-auto min-h-12 whitespace-normal md:mx-0">
+            <Link href={`/customers/${customer.id}?all=1`} scroll={false}>
+              {t("olderRows", { count: statement.length - STATEMENT_ROWS })}
+            </Link>
+          </Button>
+        ) : null}
       </section>
     </div>
   );

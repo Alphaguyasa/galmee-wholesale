@@ -149,7 +149,9 @@
     "errorPhoneTaken": "ይህ ስልክ ቁጥር በ{name} ስም አስቀድሞ ተመዝግቧል።",
     "openCustomer": "ያንን ደንበኛ ክፈት",
     "errorEditRole": "ይህን መቀየር የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
-    "broughtBack": "ዕቃ ተመልሷል"
+    "broughtBack": "ዕቃ ተመልሷል",
+    "firstRows": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይፈልጉ።",
+    "olderRows": "የቆዩትን {count} መዝገቦች አሳይ"
   },
   "Overdue": {
     "title": "ዕዳ በቆይታ",
@@ -295,7 +297,8 @@
     "priceTooLow": "ይህ ዕቃ አንዱ በ{cost} ገብቷል። የመሸጫ ወይም የጅምላ ዋጋው ከዚህ በኋላ በደንብ አይሸፍነውም።",
     "priceTooLowLink": "ዋጋዎቹን ይመልከቱ",
     "toolCount": "መጋዘን ቁጠር",
-    "toolChangePrices": "ብዙ ዋጋዎችን ቀይር"
+    "toolChangePrices": "ብዙ ዋጋዎችን ቀይር",
+    "firstRows": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይፈልጉ።"
   },
   "Sales": {
     "title": "ለ{name} በዱቤ ስጥ",
@@ -337,7 +340,11 @@
     "aboveCeiling": "ከዚህ ሽያጭ በኋላ ሱቁ {after} ይኖርበታል፤ ይህ ከተጠቆመው ገደብ ({ceiling}) በላይ ነው። ውሳኔው የእርስዎ ነው፤ ሽያጭን የሚያስቆመው የዱቤ ገደቡ ብቻ ነው።",
     "again": "እንደ ባለፈው ጊዜ ({date})",
     "againMissing": "አሁን በክምችት የሉም፣ ተትተዋል፦ {names}",
-    "errorLocked": "ለማየት ብቻ፦ የደንበኝነት ክፍያ ስላልተከፈለ አዲስ ነገር መመዝገብ አይቻልም። ባለቤቱ ወይም ሥራ አስኪያጁ በደንበኝነት ገጹ ላይ መክፈል ይችላሉ።"
+    "errorLocked": "ለማየት ብቻ፦ የደንበኝነት ክፍያ ስላልተከፈለ አዲስ ነገር መመዝገብ አይቻልም። ባለቤቱ ወይም ሥራ አስኪያጁ በደንበኝነት ገጹ ላይ መክፈል ይችላሉ።",
+    "itemSearch": "እቃ በስም ይፈልጉ",
+    "itemNone": "የሚመሳሰል እቃ የለም።",
+    "itemMore": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይጻፉ።",
+    "itemFound": "{count} እቃ"
   },
   "Receipt": {
     "saleTitle": "የዱቤ ሽያጭ ደረሰኝ #{ref}",

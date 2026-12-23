@@ -1,4 +1,5 @@
 import "server-only";
+import { keptQty } from "@/lib/net-of-returns";
 import { createClient } from "@/lib/supabase/server";
 import { itemKey, type ItemImportRow } from "@/lib/item-import";
 import { readByIds, readPages } from "@/lib/read-pages";
@@ -33,19 +34,19 @@ async function onHandOf(ids: string[]): Promise<Map<string, number>> {
   return new Map(rows.flatMap((s) => (s.item_id ? [[s.item_id, Number(s.qty_on_hand ?? 0)]] : [])));
 }
 
-/** Active items with quantity on hand. Low stock first, then by name. `query` is already sanitised. */
+/** Rows a list screen shows before it asks to search. */
+export const LIST_ROWS = 300;
+/** Far more items than a store keeps; only a guard against reading for ever. */
+const ITEM_CAP = 10_000;
+
+/** Every active item with quantity on hand. Low stock first, then by name. `query` is already sanitised. */
 export async function listItems(query: string, locale: Locale): Promise<ItemRowDTO[]> {
   const supabase = await createClient();
-  let request = supabase
-    .from("items")
-    .select("id, name_en, name_am, name_om, unit, price, cost, reorder_level")
-    .eq("active", true)
-    .order("name_en")
-    .limit(300);
-  if (query) request = request.or(`name_en.ilike.*${query}*,name_am.ilike.*${query}*,name_om.ilike.*${query}*,sku.ilike.*${query}*`);
-
-  const { data: items, error } = await request;
-  if (error) throw new Error("items_load_failed");
+  const { rows: items } = await readPages((from, to) => {
+    let request = supabase.from("items").select("id, name_en, name_am, name_om, unit, price, cost, reorder_level").eq("active", true);
+    if (query) request = request.or(`name_en.ilike.*${query}*,name_am.ilike.*${query}*,name_om.ilike.*${query}*,sku.ilike.*${query}*`);
+    return request.order("name_en").order("id").range(from, to);
+  }, ITEM_CAP);
   if (items.length === 0) return [];
 
   const ids = items.map((i) => i.id);
@@ -218,7 +219,7 @@ export async function listPriceListItems(locale: Locale): Promise<{ items: ItemR
   };
 }
 
-/** Quantity sold per item over the last 14 days (row-level security keeps it to this business). */
+/** Quantity sold and kept per item over the last 14 days (row-level security keeps it to this business). */
 export async function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: Map<string, number>; capped: boolean }> {
   const supabase = await createClient();
   const since = new Date(now.getTime() - 14 * 86_400_000).toISOString();
@@ -227,7 +228,7 @@ export async function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: 
     (from, to) =>
       supabase
         .from("sales")
-        .select("id, sale_lines(item_id, qty)")
+        .select("id, sale_lines(item_id, qty, wh_sale_return_lines(qty))")
         .gte("created_at", since)
         .order("created_at", { ascending: false })
         .order("id")
@@ -235,6 +236,6 @@ export async function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: 
     CAP,
   );
   const sold = new Map<string, number>();
-  for (const s of rows) for (const l of s.sale_lines) sold.set(l.item_id, (sold.get(l.item_id) ?? 0) + Number(l.qty));
+  for (const s of rows) for (const l of s.sale_lines) sold.set(l.item_id, (sold.get(l.item_id) ?? 0) + keptQty(l));
   return { sold, capped };
 }

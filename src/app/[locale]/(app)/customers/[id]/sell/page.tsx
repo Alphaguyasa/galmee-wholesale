@@ -17,6 +17,8 @@ import { CeilingNote } from "@/components/ceiling-note";
 import { GradeChip } from "@/components/grade-chip";
 import { suggestCeiling } from "@/lib/credit-ceiling";
 import { canSeeGradeNumbers, showOwnerDecidesHint } from "@/lib/grade";
+import { countsForCustomer } from "@/lib/galmee/repayment-void";
+import { getStatementMarks } from "@/server/dal/repayment-voids";
 import { getCustomerGrade } from "@/server/dal/grades";
 
 export default async function SellPage({ params }: PageProps<"/[locale]/customers/[id]/sell">) {
@@ -25,7 +27,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade, statement, last] = await Promise.all([
+  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade, statement, marks, last] = await Promise.all([
     getTranslations("Sales"),
     getTranslations("Customers"),
     getTranslations("Grade"),
@@ -35,10 +37,11 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
     isWholesaleCustomer(id),
     getCustomerGrade(id),
     getStatement(id),
+    getStatementMarks(id),
     getLastSale(id, locale),
   ]);
   if (!customer) notFound();
-  const ceiling = suggestCeiling(statement, new Date().toISOString());
+  const ceiling = suggestCeiling(statement.filter((row) => countsForCustomer(marks?.get(row.id))), new Date().toISOString());
 
   // The same rule the server applies when the sale is saved (recordCreditSale), so the form shows what is charged.
   const role = session.profile.role;

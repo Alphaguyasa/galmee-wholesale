@@ -11,7 +11,9 @@ import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { repaymentReceiptData } from "@/lib/wholesale-receipt";
 import { getPaymentReceipt } from "@/server/dal/customers";
+import { getRepaymentVoid } from "@/server/dal/repayment-voids";
 import { getSession } from "@/server/dal/session";
+import { voidStrings } from "@/lib/galmee/repayment-void";
 import { uuidParam } from "@/server/validation";
 
 const RECEIPT_ID = "payment-receipt";
@@ -26,9 +28,11 @@ export default async function PaymentReceiptPage({
   if (!uuidParam.safeParse(id).success || !uuidParam.safeParse(paymentId).success) notFound();
   const width = receiptWidthParam(sp.w);
 
-  const [{ tenant }, t, payment] = await Promise.all([getSession(), getTranslations("Receipt"), getPaymentReceipt(paymentId, id)]);
+  const [{ tenant, profile }, t, payment, undo] = await Promise.all([getSession(), getTranslations("Receipt"), getPaymentReceipt(paymentId, id), getRepaymentVoid(paymentId)]);
   if (!payment) notFound();
-  const telegram = await getReceiptTelegram("repayment", payment.id, payment.customerId);
+  const words = voidStrings(locale);
+  // A receipt for money that was never paid is not printed or sent again.
+  const telegram = undo.taken ? null : await getReceiptTelegram("repayment", payment.id, payment.customerId);
 
   const data = repaymentReceiptData(payment, {
     tenant: { name: tenant.name },
@@ -52,6 +56,12 @@ export default async function PaymentReceiptPage({
           {t("paymentSaved")}
         </p>
       ) : null}
+      {undo.taken ? (
+        <p role="status" className="grid gap-0.5 rounded-md border border-owed p-3 text-owed">
+          <span className="font-bold">{words.correction}</span>
+          <span className="text-sm break-words">{[undo.taken.reason, undo.taken.by ? words.by(undo.taken.by) : null, formatEthiopianDate(undo.taken.at, locale)].filter(Boolean).join(" · ")}</span>
+        </p>
+      ) : null}
       <h1 className="sr-only">{t("paymentTitle", { ref: payment.ref })}</h1>
       <ReceiptWidthToggle
         href={`/customers/${payment.customerId}/payments/${payment.id}`}
@@ -62,10 +72,17 @@ export default async function PaymentReceiptPage({
       <div className="overflow-x-auto print:overflow-visible">
         <Receipt data={data} width={width} id={RECEIPT_ID} className="mx-0" />
       </div>
-      <div className="print:hidden">
-        <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
-      </div>
+      {undo.taken ? null : (
+        <div className="print:hidden">
+          <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
+        </div>
+      )}
       {telegram ? <ReceiptTelegram kind="repayment" id={payment.id} customerId={payment.customerId} {...telegram} /> : null}
+      {undo.available && !undo.taken && (profile.role === "owner" || profile.role === "manager") ? (
+        <Link href={`/customers/${payment.customerId}/payments/${payment.id}/back`} prefetch={false} className="inline-flex min-h-12 w-fit items-center text-primary underline underline-offset-4 print:hidden">
+          {words.correct}
+        </Link>
+      ) : null}
     </div>
   );
 }

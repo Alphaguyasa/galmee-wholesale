@@ -42,7 +42,6 @@ export function ReportsView({
   canExport,
   tenantName,
   onlyUserId,
-  hasReturns,
 }: {
   lang: string;
   today: string;
@@ -50,7 +49,6 @@ export function ReportsView({
   tenantName: string;
   onlyUserId: string | null;
   /** Whether this database can record goods brought back. */
-  hasReturns: boolean;
 }) {
   const t = useTranslations("Reports");
   const tc = useTranslations("Cash");
@@ -58,7 +56,6 @@ export function ReportsView({
     const supabase = createClient();
     /** What shops brought back in the period; throws when it cannot be read, so no total is silently wrong. */
     const returned = async (range: { from: string; to: string }): Promise<Returned[]> => {
-      if (!hasReturns) return [];
       // Not in the generated types until the returns tables are on the live database.
       const { rows, capped } = await readPages<Returned>(
         async (from, to) => {
@@ -220,8 +217,8 @@ export function ReportsView({
       },
     };
     return createReportFetcher(runnerClient(runners));
-  }, [tc, t, onlyUserId, lang, hasReturns]);
-  const all = hasReturns ? [...WHOLESALE_REPORTS, RETURNS_REPORT] : WHOLESALE_REPORTS;
+  }, [tc, t, onlyUserId, lang]);
+  const all = [...WHOLESALE_REPORTS, RETURNS_REPORT];
 
   return (
     <ReportScreen

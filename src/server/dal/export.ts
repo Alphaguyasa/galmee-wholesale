@@ -68,18 +68,21 @@ async function customersCsv(supabase: Client): Promise<string> {
   );
 }
 
+/** The line that takes a wrong repayment back is a debt in the credit book, but nobody bought anything. */
+const entryType = (r: { type: string | null; ref_table: string | null }) => (r.ref_table === "repayment_voids" ? "repayment_taken_back" : r.type);
+
 async function ledgerCsv(supabase: Client): Promise<string> {
   const rows = await readAll((from, to) =>
     supabase
       .from("credit_ledger")
-      .select("id, created_at, type, amount, due_date, note, customers(name)")
+      .select("id, created_at, type, amount, due_date, note, ref_table, customers(name)")
       .order("created_at")
       .order("id")
       .range(from, to),
   );
   return toCsv(
     [...DATE_HEADER, "customer", "type", "amount", "pay_back_by", "note"],
-    rows.map((r) => [...dateCells(r.created_at), r.customers?.name, r.type, r.amount, r.due_date, r.note]),
+    rows.map((r) => [...dateCells(r.created_at), r.customers?.name, entryType(r), r.amount, r.due_date, r.note]),
   );
 }
 
@@ -100,7 +103,7 @@ async function paymentsCsv(supabase: Client): Promise<string> {
       r.amount,
       r.method,
       r.reference,
-      r.ref_table === "sales" ? "paid_at_sale" : "repayment",
+      r.ref_table === "sales" ? "paid_at_sale" : r.ref_table === "repayment_voids" ? "repayment_taken_back" : "repayment",
     ]),
   );
 }
@@ -227,7 +230,7 @@ export async function buildStatementExport(customerId: string): Promise<string |
   const rows = await readAll((from, to) =>
     supabase
       .from("wh_customer_statement")
-      .select("id, type, amount, balance_after, created_at, due_date, note")
+      .select("id, type, amount, balance_after, created_at, due_date, note, ref_table")
       .eq("customer_id", customerId)
       .order("created_at")
       .order("id")
@@ -237,7 +240,7 @@ export async function buildStatementExport(customerId: string): Promise<string |
     [...DATE_HEADER, "customer", "phone", "type", "amount", "balance_after", "pay_back_by", "note"],
     rows.flatMap((r) =>
       r.created_at
-        ? [[...dateCells(r.created_at), customer.name, customer.phone, r.type, r.amount, r.balance_after, r.due_date, r.note]]
+        ? [[...dateCells(r.created_at), customer.name, customer.phone, entryType(r), r.amount, r.balance_after, r.due_date, r.note]]
         : [],
     ),
   );

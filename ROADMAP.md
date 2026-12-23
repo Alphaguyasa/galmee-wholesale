@@ -145,6 +145,9 @@
 - [x] An unpaid business is read-only everywhere: the credit sale, repayment and customer forms say why, and records that waited offline are kept and sent once it is paid
 - [x] Correct a customer: name, phone, credit limit and a note only the staff see; a phone number already in the book is refused with a link to that customer
 - [x] A record that does not exist shows a clear page inside the app, with the navigation still there
-- [ ] Take a sale back, all of it or some lines: off the shop's debt first, the rest paid back, stock back in the store. The screens, daily cash, earnings, reports, load-out sheet and downloads are ready and appear once its tables are in the database
+- [x] Take a sale back, all of it or some lines: off the shop's debt first, the rest paid back, stock back in the store.
+- [x] What came back is not counted as bought: the reorder list, a shop's usual items and buying rhythm, the quiet shops and "same as last time"
+- [x] Every item can be sold, however many there are (the sale offered only the first 300), with a search on the sale; the item, shop and overdue lists read everything and say when only the first rows are shown
+- [ ] Take back a repayment written down by mistake (owner and managers), with a reason: the shop owes it again since the same day, the statement shows both lines struck through, and cash, promises, overdue list and grades act as if it never was (screens built; switches on by itself with its table in the database)
 - [x] Print the list of shops that stopped coming, for the seller who visits them
 - [x] Change many prices at once: type them or move all (or the ones searched for) by a percentage, with a warning under cost; a price changed elsewhere meanwhile is left alone

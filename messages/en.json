@@ -152,7 +152,8 @@
     "errorEditRole": "Only the owner or a manager can change this.",
     "broughtBack": "Goods brought back",
     "firstRows": "First {shown} of {count}. Search to narrow the list.",
-    "olderRows": "Show the {count} older lines"
+    "olderRows": "Show the {count} older lines",
+    "messagesSettings": "SMS and Telegram for this shop"
   },
   "Overdue": {
     "title": "Overdue by age",

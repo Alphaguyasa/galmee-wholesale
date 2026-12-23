@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, Download, Handshake, Pencil, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, ChevronDown, Download, Handshake, Pencil, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -135,54 +135,6 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             {canSetWholesale(session.profile.role) ? <WholesaleBuyerToggle customerId={customer.id} on={wholesaleBuyer} /> : null}
           </dd>
         </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
-          <dt className="break-words">
-            <Link href="/sms" className="text-primary underline underline-offset-4">
-              {tsms("customerLabel")}
-            </Link>
-          </dt>
-          <dd className={`text-right ${sms.optedOut ? "text-muted-foreground" : ""}`}>
-            {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
-          </dd>
-          {sp.sms === "saved" ? (
-            <dd role="status" className="col-span-2 text-sm text-paid">
-              {tsms("savedShop")}
-            </dd>
-          ) : null}
-          {canSetCustomerSms(session.profile.role) ? (
-            <dd className="col-span-2">
-              <CustomerSmsForm customerId={customer.id} optedOut={sms.optedOut} lang={sms.lang} />
-            </dd>
-          ) : null}
-        </div>
-        {canSetCustomerSms(session.profile.role) ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
-            <dt className="break-words">{ttg("label")}</dt>
-            <dd className={`text-right ${tgLinks.length === 0 ? "text-muted-foreground" : "font-bold text-money-in"}`}>
-              {tgLinks.length === 0 ? ttg("notConnected") : ttg("connectedSince", { date: formatEthiopianDate(tgLinks[0].createdAt, locale) })}
-            </dd>
-            <dd className="col-span-2 text-sm text-muted-foreground">{ttg("why")}</dd>
-            {tgLinks.map((l) => (
-              <dd key={l.id} className="col-span-2">
-                <form action={disconnectCustomerTelegram}>
-                  <input type="hidden" name="link" value={l.id} />
-                  <input type="hidden" name="customer" value={customer.id} />
-                  <Button type="submit" variant="outline" className="min-h-12">
-                    {ttg("disconnect")}
-                  </Button>
-                </form>
-              </dd>
-            ))}
-            {tgLinks.length > 0 ? (
-              <dd className="col-span-2">
-                <CustomerStatementSend customerId={customer.id} />
-              </dd>
-            ) : null}
-            <dd className="col-span-2">
-              <CustomerTelegramInvite customerId={customer.id} shopName={customer.name} businessName={session.tenant.name} />
-            </dd>
-          </div>
-        ) : null}
       </dl>
 
       {overLimit ? (
@@ -239,6 +191,64 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
           </ul>
         </section>
       ) : null}
+
+      {/* What is set once stays folded: selling and taking money come first. */}
+      <details open={sp.sms === "saved"} className="group mt-6 border-y">
+        <summary className="flex min-h-12 cursor-pointer items-center gap-2 px-4 font-semibold md:px-2">
+          <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+          {t("messagesSettings")}
+        </summary>
+        <dl className="divide-y divide-border border-t">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 px-4 py-3 md:px-2">
+          <dt className="break-words">
+            <Link href="/sms" className="text-primary underline underline-offset-4">
+              {tsms("customerLabel")}
+            </Link>
+          </dt>
+          <dd className={`text-right ${sms.optedOut ? "text-muted-foreground" : ""}`}>
+            {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
+          </dd>
+          {sp.sms === "saved" ? (
+            <dd role="status" className="col-span-2 text-sm text-paid">
+              {tsms("savedShop")}
+            </dd>
+          ) : null}
+          {canSetCustomerSms(session.profile.role) ? (
+            <dd className="col-span-2">
+              <CustomerSmsForm customerId={customer.id} optedOut={sms.optedOut} lang={sms.lang} />
+            </dd>
+          ) : null}
+        </div>
+        {canSetCustomerSms(session.profile.role) ? (
+          <div className="grid grid-cols-2 items-baseline gap-3 px-4 py-3 md:px-2">
+            <dt>{ttg("label")}</dt>
+            <dd className={`text-right ${tgLinks.length === 0 ? "text-muted-foreground" : "font-bold text-money-in"}`}>
+              {tgLinks.length === 0 ? ttg("notConnected") : ttg("connectedSince", { date: formatEthiopianDate(tgLinks[0].createdAt, locale) })}
+            </dd>
+            <dd className="col-span-2 text-sm text-muted-foreground">{ttg("why")}</dd>
+            {tgLinks.map((l) => (
+              <dd key={l.id} className="col-span-2">
+                <form action={disconnectCustomerTelegram}>
+                  <input type="hidden" name="link" value={l.id} />
+                  <input type="hidden" name="customer" value={customer.id} />
+                  <Button type="submit" variant="outline" className="min-h-12">
+                    {ttg("disconnect")}
+                  </Button>
+                </form>
+              </dd>
+            ))}
+            {tgLinks.length > 0 ? (
+              <dd className="col-span-2">
+                <CustomerStatementSend customerId={customer.id} />
+              </dd>
+            ) : null}
+            <dd className="col-span-2">
+              <CustomerTelegramInvite customerId={customer.id} shopName={customer.name} businessName={session.tenant.name} />
+            </dd>
+          </div>
+        ) : null}
+        </dl>
+      </details>
 
       <section className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 md:px-0">

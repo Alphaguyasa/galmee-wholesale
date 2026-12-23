@@ -152,7 +152,8 @@
     "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
     "broughtBack": "Meeshaan deebi'e",
     "firstRows": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barbaadi.",
-    "olderRows": "Galmee duraanii {count} argisiisi"
+    "olderRows": "Galmee duraanii {count} argisiisi",
+    "messagesSettings": "SMS fi Telegiraamii suuqa kanaa"
   },
   "Overdue": {
     "title": "Liqaa akka turtii isaatti",

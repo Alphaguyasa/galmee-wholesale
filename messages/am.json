@@ -152,7 +152,8 @@
     "errorEditRole": "ይህን መቀየር የሚችሉት ባለቤቱ ወይም ሥራ አስኪያጅ ብቻ ናቸው።",
     "broughtBack": "ዕቃ ተመልሷል",
     "firstRows": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይፈልጉ።",
-    "olderRows": "የቆዩትን {count} መዝገቦች አሳይ"
+    "olderRows": "የቆዩትን {count} መዝገቦች አሳይ",
+    "messagesSettings": "የዚህ ሱቅ ኤስኤምኤስና ቴሌግራም"
   },
   "Overdue": {
     "title": "ዕዳ በቆይታ",

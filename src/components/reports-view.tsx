@@ -26,7 +26,7 @@ async function paged<T, R>(page: Parameters<typeof readPages<T>>[0], limit: numb
 const PAGE = 1000;
 
 type Returned = {
-  id: string; created_at: string; created_by: string; reason: string; total: number; off_debt: number; money_back: number; method: string | null;
+  id: string; customer_id: string | null; created_at: string; created_by: string; reason: string; total: number; off_debt: number; money_back: number; method: string | null;
   customers: { name: string } | null; wh_sale_return_lines: { item_id: string; qty: number; price: number }[];
 };
 
@@ -48,7 +48,6 @@ export function ReportsView({
   canExport: boolean;
   tenantName: string;
   onlyUserId: string | null;
-  /** Whether this database can record goods brought back. */
 }) {
   const t = useTranslations("Reports");
   const tc = useTranslations("Cash");
@@ -61,7 +60,7 @@ export function ReportsView({
         async (from, to) => {
           const { data, error } = await (supabase as unknown as SupabaseClient)
             .from("wh_sale_returns")
-            .select("id, created_at, created_by, reason, total, off_debt, money_back, method, customers(name), wh_sale_return_lines(item_id, qty, price)")
+            .select("id, customer_id, created_at, created_by, reason, total, off_debt, money_back, method, customers(name), wh_sale_return_lines(item_id, qty, price)")
             .gte("created_at", range.from)
             .lt("created_at", range.to)
             .order("created_at")
@@ -88,7 +87,7 @@ export function ReportsView({
               .order("id")
               .range(from, to),
           limit,
-          saleRow,
+          (r) => saleRow(r, t("walkIn")),
         );
       },
       [SOURCES.repayments]: async (range, limit) => {
@@ -173,7 +172,8 @@ export function ReportsView({
           ROW_CAP * 50,
         );
         if (!res.data) return fail(res.error?.message ?? "shops_report_failed");
-        return { data: salesByShop(res.data, t("walkIn")), error: null };
+        const back = (await returned(range)).map((r) => ({ customerId: r.customer_id, name: r.customers?.name ?? null, total: Number(r.total), offDebt: Number(r.off_debt) }));
+        return { data: salesByShop(res.data, t("walkIn"), back), error: null };
       },
       // Every sale line of the period, summed per item (owners and managers only: it shows margins).
       [SOURCES.items]: async (range) => {
@@ -211,7 +211,7 @@ export function ReportsView({
         if (!range) return fail("range_required");
         const rows = await returned(range);
         return {
-          data: rows.map((r) => returnRow({ id: r.id, at: r.created_at, customer: r.customers?.name ?? null, reason: r.reason, total: r.total, offDebt: r.off_debt, moneyBack: r.money_back })),
+          data: rows.map((r) => returnRow({ id: r.id, at: r.created_at, customer: r.customers?.name ?? t("walkIn"), reason: r.reason, total: r.total, offDebt: r.off_debt, moneyBack: r.money_back })),
           error: null,
         };
       },

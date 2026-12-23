@@ -166,3 +166,4 @@
 - [ ] A cash sale prints a numbered receipt like a credit sale (today it shows the short sale code)
 - [x] Where your money is: goods in the store at what they cost and what the shops owe, side by side, with what the goods sell for, goods past their day, goods without a cost and the items that hold most money (owner and managers)
 - [ ] What you owe: suppliers with what was taken on credit and what was paid, whom to pay first, late bills, and a wrong line struck out with a reason; also counted under "Where your money is" (screens built, owner and managers only; switches on by itself with its tables in the database)
+- [x] Sales by shop takes off what was brought back: bought, brought back, kept and left on credit, per shop; a cash sale has a name in the sales list instead of an empty place

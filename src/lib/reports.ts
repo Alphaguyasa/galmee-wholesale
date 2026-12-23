@@ -54,13 +54,13 @@ const cents = (n: number) => Math.round(n * 100) / 100;
 type Joined = { customers?: { name?: string | null } | null };
 
 /** A sale with its customer's name and the part given on credit. */
-export function saleRow(r: { id: string; created_at: string; total: unknown; paid: unknown } & Joined): ReportRow {
+export function saleRow(r: { id: string; created_at: string; total: unknown; paid: unknown } & Joined, walkIn = ""): ReportRow {
   const total = num(r.total);
   const paid = num(r.paid);
   return {
     id: r.id,
     created_at: r.created_at,
-    customer: r.customers?.name ?? "",
+    customer: r.customers?.name ?? walkIn,
     total,
     paid,
     credit: cents(Math.max(total - paid, 0)),
@@ -163,20 +163,36 @@ export function returnRow(r: ReturnedRow): ReportRow {
 
 export type ShopSale = { customerId: string | null; name: string | null; total: number; paid: number };
 
-/** Sales of the period per shop: how many sales, how much bought, paid at the sale and given on credit. Biggest first. */
-export function salesByShop(sales: ShopSale[], walkIn: string): ReportRow[] {
-  const by = new Map<string, { name: string; count: number; total: number; paid: number }>();
-  for (const s of sales) {
+export type ShopReturn = { customerId: string | null; name: string | null; total: number; offDebt: number };
+
+/**
+ * Sales of the period per shop: how many sales, how much bought, what was brought back in the same period (perhaps
+ * from an older sale), what the shop kept, paid at the sale, and given on credit less what returns took off its debt.
+ * Most kept first. A shop that only brought goods back is there too, so the column adds up to the "brought back" report.
+ */
+export function salesByShop(sales: ShopSale[], walkIn: string, returns: ShopReturn[] = []): ReportRow[] {
+  const by = new Map<string, { name: string; count: number; total: number; paid: number; back: number; credit: number }>();
+  const shop = (s: { customerId: string | null; name: string | null }) => {
     const key = s.customerId ?? "-";
-    const a = by.get(key) ?? { name: s.customerId ? (s.name ?? "?") : walkIn, count: 0, total: 0, paid: 0 };
+    const a = by.get(key) ?? { name: s.customerId ? (s.name ?? "?") : walkIn, count: 0, total: 0, paid: 0, back: 0, credit: 0 };
+    by.set(key, a);
+    return a;
+  };
+  for (const s of sales) {
+    const a = shop(s);
     a.count += 1;
     a.total = cents(a.total + num(s.total));
     a.paid = cents(a.paid + num(s.paid));
-    by.set(key, a);
+    a.credit = cents(a.credit + Math.max(0, num(s.total) - num(s.paid)));
+  }
+  for (const b of returns) {
+    const a = shop(b);
+    a.back = cents(a.back + num(b.total));
+    a.credit = cents(a.credit - num(b.offDebt));
   }
   return [...by]
-    .map(([id, a]) => ({ id, customer: a.name, sale_count: a.count, total: a.total, paid: a.paid, credit: cents(Math.max(0, a.total - a.paid)) }))
-    .sort((x, y) => y.total - x.total || x.customer.localeCompare(y.customer));
+    .map(([id, a]) => ({ id, customer: a.name, sale_count: a.count, total: a.total, back: a.back, kept: cents(a.total - a.back), paid: a.paid, credit: a.credit }))
+    .sort((x, y) => y.kept - x.kept || x.customer.localeCompare(y.customer));
 }
 
 const L = (en: string, am: string, om: string) => ({ en, am, om });
@@ -283,6 +299,8 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
     source: { view: SOURCES.shops },
     tiles: [
       { key: "total", label: L("Sold", "የተሸጠ", "Kan gurgurame"), agg: "sum", col: "total", money: true },
+      { key: "back", label: L("Brought back", "የተመለሰ ዕቃ", "Meeshaa deebi'e"), agg: "sum", col: "back", money: true },
+      { key: "kept", label: L("Left after that", "ከዚያ የቀረው", "Kan hafe"), agg: "sum", col: "kept", money: true },
       { key: "credit", label: L("Given on credit", "በዱቤ የተሰጠ", "Liqaan kenname"), agg: "sum", col: "credit", money: true },
       { key: "count", label: L("Shops", "ሱቆች", "Suuqota"), agg: "count" },
     ],
@@ -290,6 +308,8 @@ export const WHOLESALE_REPORTS: ReportDef[] = [
       CUSTOMER,
       { key: "sale_count", label: L("Sales", "ሽያጮች", "Gurgurtaalee") },
       { key: "total", label: L("Bought", "የገዛው", "Kan bite"), money: true },
+      { key: "back", label: L("Brought back", "የመለሰው", "Kan deebise"), money: true },
+      { key: "kept", label: L("Kept", "የቀረው", "Kan hambise"), money: true },
       { key: "paid", label: L("Paid at sale", "በሽያጩ የተከፈለ", "Yeroo gurgurtaa kaffalame"), money: true },
       { key: "credit", label: L("On credit", "በዱቤ", "Liqaan"), money: true },
     ],

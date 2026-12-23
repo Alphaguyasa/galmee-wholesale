@@ -178,9 +178,27 @@ describe("salesByShop", () => {
       { customerId: "b", name: "Hawi", total: 2000, paid: 0 },
     ], "Walk-in");
     expect(rows).toEqual([
-      { id: "b", customer: "Hawi", sale_count: 1, total: 2000, paid: 0, credit: 2000 },
-      { id: "a", customer: "Abdi Shop", sale_count: 2, total: 1500, paid: 700, credit: 800 },
-      { id: "-", customer: "Walk-in", sale_count: 1, total: 300, paid: 300, credit: 0 },
+      { id: "b", customer: "Hawi", sale_count: 1, total: 2000, back: 0, kept: 2000, paid: 0, credit: 2000 },
+      { id: "a", customer: "Abdi Shop", sale_count: 2, total: 1500, back: 0, kept: 1500, paid: 700, credit: 800 },
+      { id: "-", customer: "Walk-in", sale_count: 1, total: 300, back: 0, kept: 300, paid: 300, credit: 0 },
+    ]);
+  });
+
+  it("takes off what came back, also from an older sale and from a buyer not in the book", () => {
+    const rows = salesByShop(
+      [{ customerId: "a", name: "Abdi Shop", total: 1000, paid: 0 }, { customerId: "b", name: "Hawi", total: 900, paid: 900 }, { customerId: null, name: null, total: 50, paid: 50 }],
+      "Walk-in",
+      [
+        { customerId: "a", name: "Abdi Shop", total: 400.1, offDebt: 400.1 },
+        { customerId: "c", name: "Lemi", total: 70, offDebt: 20 },
+        { customerId: null, name: null, total: 50, offDebt: 0 },
+      ],
+    );
+    expect(rows).toEqual([
+      { id: "b", customer: "Hawi", sale_count: 1, total: 900, back: 0, kept: 900, paid: 900, credit: 0 },
+      { id: "a", customer: "Abdi Shop", sale_count: 1, total: 1000, back: 400.1, kept: 599.9, paid: 0, credit: 599.9 },
+      { id: "-", customer: "Walk-in", sale_count: 1, total: 50, back: 50, kept: 0, paid: 50, credit: 0 },
+      { id: "c", customer: "Lemi", sale_count: 0, total: 0, back: 70, kept: -70, paid: 0, credit: -20 },
     ]);
   });
 });

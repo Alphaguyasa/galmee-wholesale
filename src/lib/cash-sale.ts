@@ -1,11 +1,13 @@
+import { typedNumber } from "@/lib/galmee/typed-number";
+
 /**
  * The price of one unit on this sale: the one agreed with the buyer, else the list price. Only owner and managers may
  * agree on another price (the database refuses it from staff). An empty or unreadable entry is the list price.
  */
 export function unitPrice(list: number, agreed: string | undefined, mayAgree: boolean): number {
   if (!mayAgree || !agreed?.trim()) return list;
-  const n = Math.round(Number(agreed.replace(/,/g, "")) * 100) / 100;
-  return Number.isFinite(n) && n > 0 ? n : list;
+  const n = typedNumber(agreed);
+  return n !== null && n > 0 ? n : list;
 }
 
 /** The arguments of the core `record_sale` for goods paid in full by a buyer who is not in the book. */

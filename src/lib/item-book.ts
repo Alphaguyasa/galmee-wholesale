@@ -1,3 +1,5 @@
+import { typedNumber } from "@/lib/galmee/typed-number";
+
 /**
  * Pure rules for an item's own page: what one unit earns, what a stock movement was, and which
  * selling-price changes the change log holds. Money is compared in cents.
@@ -20,8 +22,8 @@ export function margin(price: number, cost: number): Margin | null {
 
 /** Typed quantity ("12", "7,5") as a number with at most 3 decimals, or null. */
 export function parseQty(text: string): number | null {
-  const v = text.trim().replace(",", ".");
-  return /^\d{1,7}(\.\d{1,3})?$/.test(v) ? Number(v) : null;
+  const n = typedNumber(text, 3);
+  return n !== null && n < 10_000_000 ? n : null;
 }
 
 export const MOVEMENT_KINDS = ["received", "sold", "damaged", "expired", "own_use", "returned", "count", "brought_back", "other"] as const;

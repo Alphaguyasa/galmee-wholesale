@@ -26,6 +26,7 @@ describe("describeMovement", () => {
 describe("parseQty", () => {
   it("reads whole and part quantities and refuses the rest", () => {
     expect(parseQty(" 7,5 ")).toBe(7.5);
+    expect(parseQty("1,250")).toBe(1250);
     expect(parseQty("0")).toBe(0);
     for (const bad of ["", "-1", "two", "1.2345"]) expect(parseQty(bad)).toBeNull();
   });

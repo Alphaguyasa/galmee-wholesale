@@ -42,10 +42,10 @@ export function OfflineSync({ role }: { role: string }) {
     const amount = Number(e.args.p_amount ?? e.args.p_paid ?? 0);
     return e.rpc === "record_repayment"
       ? t("queuedRepayment", { amount: formatBirr(amount, locale) })
-      : t("queuedSale", { count: Array.isArray(e.args.p_lines) ? e.args.p_lines.length : 0 });
+      : t(e.rpc === "record_sale" ? "queuedCashSale" : "queuedSale", { count: Array.isArray(e.args.p_lines) ? e.args.p_lines.length : 0 });
   };
   const describeError = (message: string) => {
-    for (const code of ["customer_not_found", "bad_amount", "credit_limit_exceeded", "insufficient_stock", "item_not_found"]) {
+    for (const code of ["customer_not_found", "bad_amount", "credit_limit_exceeded", "insufficient_stock", "item_not_found", "price_mismatch"]) {
       if (message.includes(code)) return t(`error_${code}`);
     }
     return t("error_other");

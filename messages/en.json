@@ -31,7 +31,9 @@
     "error_credit_limit_exceeded": "Above the customer's credit limit.",
     "error_insufficient_stock": "Not enough stock left.",
     "error_item_not_found": "An item no longer exists.",
-    "error_other": "The server refused this. Check it and enter it again."
+    "error_other": "The server refused this. Check it and enter it again.",
+    "queuedCashSale": "Cash sale · {count, plural, =1 {1 item} other {# items}}",
+    "error_price_mismatch": "A price has changed since. Enter the sale again."
   },
   "Auth": {
     "loginTitle": "Log in to your shop",
@@ -343,7 +345,8 @@
     "itemSearch": "Find an item by name",
     "itemNone": "No item matches.",
     "itemMore": "First {shown} of {count}. Type to narrow it down.",
-    "itemFound": "{count, plural, one {# item} other {# items}}"
+    "itemFound": "{count, plural, one {# item} other {# items}}",
+    "unanswered": "This sale was sent but no answer came. Look at the shop's page first: if the sale is not there, record it. Unchanged, it is never recorded twice."
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",
@@ -964,5 +967,15 @@
     "errorRole": "Only the owner or a manager can set prices.",
     "errorSave": "Not saved. Check the connection and try again.",
     "errorLocked": "Read-only: the subscription is not paid, so nothing new can be recorded. The owner or a manager can pay on the Subscription page."
+  },
+  "CashSale": {
+    "title": "Cash sale",
+    "intro": "For a buyer who pays now and is not in your book. The goods leave the stock and the money is in the daily cash.",
+    "submit": "Record cash sale",
+    "clear": "Clear",
+    "next": "Next cash sale",
+    "queued": "No network: the sale of {amount} is saved on this phone and will be sent when the internet is back.",
+    "unanswered": "This sale was sent but no answer came. Tap Record cash sale again: it is never recorded twice.",
+    "dayTitle": "{count, plural, one {# cash sale} other {# cash sales}}"
   }
 }

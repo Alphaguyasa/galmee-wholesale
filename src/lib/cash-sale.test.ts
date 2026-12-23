@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { cashSaleArgs, cashSaleTotal } from "./cash-sale";
+
+describe("a cash sale to a buyer who is not in the book", () => {
+  it("is paid to the last santim, however the parts are written", () => {
+    expect(cashSaleTotal([{ item: "a", qty: 3, price: 0.1 }, { item: "b", qty: 1, price: 0.2 }])).toBe(0.5);
+    expect(cashSaleTotal([{ item: "a", qty: 1.1, price: 2.2 }])).toBe(2.42);
+    expect(cashSaleTotal([{ item: "a", qty: 0.333, price: 19.99 }])).toBe(6.65667);
+    expect(cashSaleTotal([{ item: "a", qty: 40, price: 6500 }])).toBe(260000);
+  });
+
+  it("names nobody and leaves nothing open", () => {
+    expect(cashSaleArgs({ clientRef: "r", method: "cash", lines: [{ item: "a", qty: 2, price: 50 }] })).toEqual({
+      p_lines: [{ item_id: "a", qty: 2, price: 50 }], p_customer: null, p_paid: 100, p_method: "cash", p_client_ref: "r", p_due: null,
+    });
+  });
+});

@@ -19,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         notice={<BillingBanner lang={locale} howToPayHref={canPay ? `/${locale}/subscription#pay` : undefined} />}
       >
         {/* The shops (with the page of each, see public/sw.js) and the cash of the day open without a network. */}
-        <PageKeeper key={locale} userId={userId} always={[`/${locale}/customers`, `/${locale}/cash`]} />
+        <PageKeeper key={locale} userId={userId} always={[`/${locale}/customers`, `/${locale}/cash`, `/${locale}/cash/sell`]} />
         {children}
       </AppShell>
     </BillingFrame>

@@ -8,7 +8,7 @@ import { formatBirr, formatQty } from "@/lib/money";
 import { openQty } from "@/lib/sale-return";
 import { cn } from "@/lib/utils";
 import type { SaleReturnsDTO } from "@/server/dal/returns";
-import type { SaleReceiptDTO } from "@/server/dal/sales";
+import { saleHref, type SaleReceiptDTO } from "@/server/dal/sales";
 
 /** Under a sale's receipt: what was brought back of it, and the way to take it back (owner and managers). */
 export async function SaleReturns({ sale, back, canReturn }: { sale: SaleReceiptDTO; back: SaleReturnsDTO; canReturn: boolean }) {
@@ -43,7 +43,7 @@ export async function SaleReturns({ sale, back, canReturn }: { sale: SaleReceipt
         </ul>
       ) : null}
       {canReturn && left ? (
-        <Link href={`/customers/${sale.customerId}/sales/${sale.id}/return`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
+        <Link href={`${saleHref(sale.customerId, sale.id)}/return`} className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
           <Undo2 aria-hidden />
           {t("take")}
         </Link>

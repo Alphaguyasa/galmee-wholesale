@@ -31,7 +31,9 @@
     "error_credit_limit_exceeded": "Daangaa liqii maamilaa ol.",
     "error_insufficient_stock": "Meeshaan gahaan hin jiru.",
     "error_item_not_found": "Meeshaan tokko hin jiru.",
-    "error_other": "Sarvarichi hin fudhanne. Mirkaneessiitii irra deebi'ii galchi."
+    "error_other": "Sarvarichi hin fudhanne. Mirkaneessiitii irra deebi'ii galchi.",
+    "queuedCashSale": "Gurgurtaa callaa · meeshaa {count}",
+    "error_price_mismatch": "Erga sanaa gatiin jijjiirameera. Gurgurtaa irra deebi'aa galchaa."
   },
   "Auth": {
     "loginTitle": "Gara suuqii keessanii seenaa",
@@ -343,7 +345,8 @@
     "itemSearch": "Meeshaa maqaan barbaadi",
     "itemNone": "Meeshaan walfakkaatu hin jiru.",
     "itemMore": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barreessi.",
-    "itemFound": "Meeshaa {count}"
+    "itemFound": "Meeshaa {count}",
+    "unanswered": "Gurgurtaan kun ergameera garuu deebiin hin dhufne. Dura fuula suuqichaa ilaalaa: yoo achi hin jiraanne galmeessaa. Yoo hin jijjiiramne yeroo lama hin galmaa'u."
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",
@@ -964,5 +967,15 @@
     "errorRole": "Gatii kaa'uu kan danda'an abbaa qabeenyaa yookaan hoggantoota qofa.",
     "errorSave": "Hin galmoofne. Quunnamtii kee mirkaneessii irra deebi'ii yaali.",
     "errorLocked": "Ilaaluuf qofa: kaffaltiin waan hin kaffalamneef wanti haaraan galmaa'uu hin danda'u. Abbaan qabeenyaa ykn hoggansi fuula kaffaltii irratti kaffaluu danda'a."
+  },
+  "CashSale": {
+    "title": "Gurgurtaa callaa",
+    "intro": "Bitaa amma kaffaluu fi galmee keessan keessa hin jirreef. Meeshaan kuusaa keessaa ba'a, maallaqnis herrega guyyaa keessa seena.",
+    "submit": "Gurgurtaa galmeessi",
+    "clear": "Haqi",
+    "next": "Gurgurtaa callaa itti aanu",
+    "queued": "Networkiin hin jiru: gurgurtaan {amount} bilbila kana irratti kaa'ameera; yeroo interneetiin deebi'u ergama.",
+    "unanswered": "Gurgurtaan kun ergameera garuu deebiin hin dhufne. Ammas galmeessaa: yeroo lama hin galmaa'u.",
+    "dayTitle": "Gurgurtaa callaa {count}"
   }
 }

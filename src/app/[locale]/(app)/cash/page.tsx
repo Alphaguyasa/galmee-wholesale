@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Download, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Download, HandCoins, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { EthDayField } from "@/components/galmee/eth-day-field";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -15,10 +15,14 @@ import { cn } from "@/lib/utils";
 import { getDailyCash, getStaffCollections } from "@/server/dal/reports";
 import { returnTotals, takingsAfterReturns } from "@/lib/sale-return";
 import { getReturnsByDay } from "@/server/dal/returns";
+import { listCashSales, saleHref } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 
 // Cash and Telebirr are always listed (the owner looks for them); the rest only when used that day.
 const ALWAYS_SHOWN = new Set(["cash", "telebirr"]);
+
+/** Clock time in Addis Ababa, e.g. 14:05. */
+const clock = (iso: string) => new Date(iso).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Addis_Ababa" });
 
 export default async function DailyCashPage({ params, searchParams }: PageProps<"/[locale]/cash">) {
   const [{ locale: rawLocale }, sp] = await Promise.all([params, searchParams]);
@@ -27,7 +31,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, tsms, report, session, collected, returns] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, tsms, tSale, report, session, collected, returns, cashSales] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
@@ -35,10 +39,12 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
     getTranslations("Telegram"),
     getTranslations("Staff"),
     getTranslations("Sms"),
+    getTranslations("CashSale"),
     getDailyCash(day),
     getSession(),
     getStaffCollections(day),
     getReturnsByDay(day, day),
+    listCashSales(day, locale),
   ]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
@@ -63,6 +69,11 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
           <time dateTime={day}>{formatEthiopianDate(day, locale)}</time>
         </p>
       </div>
+
+      <Link href="/cash/sell" className={cn(buttonVariants({ size: "lg" }), "h-auto min-h-12 justify-self-start whitespace-normal")}>
+        <HandCoins className="size-5" aria-hidden />
+        {tSale("title")}
+      </Link>
 
       <nav aria-label={t("dayLabel")} className="flex items-end gap-2 md:max-w-md">
         <Link href={dayHref(shiftIsoDay(day, -1))} className={navLink} aria-label={t("previousDay")}>
@@ -186,6 +197,30 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
                   </>
                 }
                 right={<span className={cn("num font-bold", row.total < 0 ? "text-owed" : "text-money-in")}>{formatBirr(row.total, locale)}</span>}
+              />
+            ))}
+          </ListSheet>
+        </section>
+      ) : null}
+
+      {cashSales.length > 0 ? (
+        <section aria-labelledby="cash-sales" className="grid gap-2">
+          <h2 id="cash-sales" className="num font-semibold">
+            {tSale("dayTitle", { count: cashSales.length })}
+          </h2>
+          <ListSheet>
+            {cashSales.map((s) => (
+              <ListRow
+                key={s.id}
+                href={`/${locale}${saleHref(null, s.id)}`}
+                prefetch={false}
+                title={<span className="line-clamp-2">{s.items.join(", ")}</span>}
+                sub={
+                  <span className="num">
+                    {[clock(s.at), s.method && t.has(`methods.${s.method}`) ? t(`methods.${s.method}`) : null].filter(Boolean).join(" · ")}
+                  </span>
+                }
+                right={<span className="num font-bold">{formatBirr(s.total, locale)}</span>}
               />
             ))}
           </ListSheet>

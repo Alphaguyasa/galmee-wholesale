@@ -1,9 +1,9 @@
 "use server";
 
 import { getCustomer } from "@/server/dal/customers";
-import { recordCreditSale } from "@/server/dal/sales";
+import { recordCashSale, recordCreditSale, saleHref } from "@/server/dal/sales";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { creditSaleSchema, formToObject } from "@/server/validation";
+import { cashSaleSchema, creditSaleSchema, formToObject } from "@/server/validation";
 
 export type SaleFormState = { error?: string; canOverride?: boolean } | undefined;
 
@@ -41,5 +41,14 @@ export async function giveOnCredit(_prev: SaleFormState, formData: FormData): Pr
       canOverride: result.reason === "over_limit" && session.profile.role === "owner",
     };
   }
-  return redirectTo(`/customers/${customer.id}/sales/${result.saleId}?new=1`);
+  return redirectTo(`${saleHref(customer.id, result.saleId)}?new=1`);
+}
+
+/** Sells goods to somebody who pays at once and is not in the book. Answers with the sale, so the form can open its receipt. */
+export async function sellForCash(input: unknown): Promise<{ saleId: string } | { error: string }> {
+  await getSession();
+  const parsed = cashSaleSchema.safeParse(input);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.path[0] === "lines" ? "errorLines" : "errorSave" };
+  const result = await recordCashSale(parsed.data);
+  return result.ok ? { saleId: result.saleId } : { error: ERROR_KEYS[result.reason] };
 }

@@ -5,7 +5,7 @@ import { createSyncEngine, type RpcCall, type SyncEngine } from "@/lib/galmee/of
 import { createClient } from "@/lib/supabase/client";
 
 /** Money RPCs that may wait on this phone for the network; each is idempotent on `p_client_ref`. */
-export const QUEUEABLE_RPCS = ["record_repayment", "wh_record_credit_sale"] as const;
+export const QUEUEABLE_RPCS = ["record_repayment", "wh_record_credit_sale", "record_sale"] as const;
 
 /** Says whether the business is read-only (unpaid after the grace days, or closed). Set by the signed-in frame. */
 let writeLocked: () => boolean = () => false;

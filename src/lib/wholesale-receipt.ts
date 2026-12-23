@@ -1,6 +1,6 @@
 import type { ReceiptData, ReceiptLang } from "@/lib/galmee/receipt";
 
-/** What the receipt needs from a stored credit sale (prices as they were at the sale). */
+/** What the receipt needs from a stored sale (prices as they were at the sale; no name for a buyer not in the book). */
 export type StoredCreditSale = {
   ref: string;
   createdAt: string;
@@ -62,7 +62,7 @@ export function creditSaleReceiptData(sale: StoredCreditSale, c: Common): Receip
       method: sale.paid > 0 ? (sale.method ?? "other") : "credit",
       balanceAfter: sale.balanceAfter ?? undefined,
     },
-    customer: { name: sale.customerName },
+    customer: sale.customerName ? { name: sale.customerName } : undefined,
     ethDate: c.ethDate,
     gregDate: addisGregDay(sale.createdAt),
     lang: c.lang,

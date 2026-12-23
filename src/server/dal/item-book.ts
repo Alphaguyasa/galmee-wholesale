@@ -73,7 +73,7 @@ export type MovementDTO = {
   change: number;
   by: string | null;
   /** For a sale to a shop: who bought, and the receipt. */
-  sale: { id: string; customerId: string; customerName: string } | null;
+  sale: { id: string; customerId: string | null; customerName: string } | null;
 };
 export const MOVEMENT_LIMIT = 30;
 
@@ -100,7 +100,7 @@ export async function listItemMovements(itemId: string): Promise<MovementDTO[]> 
       at: m.created_at,
       ...describeMovement({ type: m.type, qty: Number(m.qty), reason: m.reason }),
       by: (m.user_id && names.get(m.user_id)) || null,
-      sale: s?.customer_id ? { id: s.id, customerId: s.customer_id, customerName: s.customers?.name ?? "" } : null,
+      sale: s ? { id: s.id, customerId: s.customer_id, customerName: s.customers?.name ?? "" } : null,
     };
   });
 }

@@ -156,3 +156,11 @@
 
 - [x] Every screen a person opened by tapping also opens without a network, with its scripts, and so do the ten shops at the top of the list, with their sale and payment screens, even if nobody opened them; until now only a screen loaded whole was kept, so a tapped one could answer "no internet" during a power cut
 - [x] Log out removes the kept screens from the phone, also those of anyone who was logged in there before, and waits until everything recorded without a network is sent, so it never goes out under the next person's name
+- [x] Two sales to the same shop typed without a network are two sales: each gets its own reference on the phone. The reference used to be part of the kept screen, so the second one was taken for the first sent twice and was lost
+
+## M-counter: a sale to anybody
+
+- [x] Cash sale: goods sold to a buyer who is not in the book leave the stock and count in the day's cash, with a receipt, the change to give back, a list on the daily cash screen and a take-back; it works without a network and is recorded once
+- [x] A sale being typed is remembered on the phone for half a day (a call, another screen, an empty battery); one that was sent without an answer says so and cannot be recorded twice
+- [x] The way of paying stays as chosen when a credit sale is refused; it went back to cash without a word
+- [ ] A cash sale prints a numbered receipt like a credit sale (today it shows the short sale code)

@@ -6,13 +6,14 @@ import { Receipt } from "@/components/galmee/receipt";
 import { ReceiptTelegram } from "@/components/receipt-telegram";
 import { getReceiptTelegram } from "@/server/dal/receipt-telegram";
 import { ReceiptWidthToggle, receiptWidthParam } from "@/components/receipt-width-toggle";
+import { ForgetDraft } from "@/components/forget-draft";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { creditSaleReceiptData } from "@/lib/wholesale-receipt";
 import { SaleReturns } from "@/components/sale-returns";
 import { getSaleReturns } from "@/server/dal/returns";
-import { getSaleReceipt } from "@/server/dal/sales";
+import { getSaleReceipt, saleHref } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -25,9 +26,9 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
   if (!uuidParam.safeParse(id).success || !uuidParam.safeParse(saleId).success) notFound();
   const width = receiptWidthParam(sp.w);
 
-  const [{ tenant, profile }, t, sale, back] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale), getSaleReturns(saleId)]);
+  const [{ tenant, profile, userId }, t, sale, back] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale), getSaleReturns(saleId)]);
   if (!sale) notFound();
-  const telegram = await getReceiptTelegram("sale", sale.id, sale.customerId);
+  const telegram = await getReceiptTelegram("sale", sale.id, id);
 
   const data = creditSaleReceiptData(sale, {
     tenant: { name: tenant.name },
@@ -39,7 +40,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
   return (
     <div className="grid max-w-md gap-4 px-4 pt-4 md:px-0 md:pt-0 print:p-0">
       <Link
-        href={`/customers/${sale.customerId}`}
+        href={`/customers/${id}`}
         className="inline-flex min-h-12 items-center text-primary underline underline-offset-4 print:hidden"
       >
         {t("backToCustomer", { name: sale.customerName })}
@@ -48,11 +49,12 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
         <p role="status" className="flex items-center gap-2 rounded-md border border-paid p-3 text-paid print:hidden">
           <Check className="size-5 shrink-0" aria-hidden />
           {t("saleSaved")}
+          <ForgetDraft userId={userId} buyer={id} />
         </p>
       ) : null}
       <h1 className="sr-only">{t("saleTitle", { ref: sale.ref })}</h1>
       <ReceiptWidthToggle
-        href={`/customers/${sale.customerId}/sales/${sale.id}`}
+        href={saleHref(id, sale.id)}
         width={width}
         label={t("widthLabel")}
         labels={{ 58: t("width58"), 80: t("width80") }}
@@ -63,7 +65,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
       <div className="print:hidden">
         <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
       </div>
-      {telegram ? <ReceiptTelegram kind="sale" id={sale.id} customerId={sale.customerId} {...telegram} /> : null}
+      {telegram ? <ReceiptTelegram kind="sale" id={sale.id} customerId={id} {...telegram} /> : null}
       {back ? <SaleReturns sale={sale} back={back} canReturn={profile.role === "owner" || profile.role === "manager"} /> : null}
     </div>
   );

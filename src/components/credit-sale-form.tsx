@@ -1,14 +1,14 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { CloudOff, Gauge, Plus, Repeat2, Trash2, TriangleAlert } from "lucide-react";
+import { CloudOff, Gauge, Repeat2, TriangleAlert } from "lucide-react";
 import { giveOnCredit, type SaleFormState } from "@/actions/sales";
 import { EthDateFields } from "@/components/galmee/period-picker";
 import { isoToEth } from "@/lib/galmee/eth-calendar";
 import { fieldsToDay } from "@/lib/galmee/period-picker";
 import { addisToday, shiftIsoDay } from "@/lib/daily-cash";
-import { ItemPicker } from "@/components/item-picker";
+import { filledLines, MAX_LINES, SaleLines, toNumber, type SaleItemOption, type SaleLine } from "@/components/sale-lines";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,16 +16,13 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { balanceAboveCeiling } from "@/lib/credit-ceiling";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
-import { formatBirr, formatQty } from "@/lib/money";
+import { formatBirr } from "@/lib/money";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
+import { clearDraft, readDraft, writeDraft } from "@/lib/sale-draft";
 
-export type SaleItemOption = { id: string; name: string; unit: string; price: number; onHand: number };
-
-type Line = { key: number; item: string; qty: string };
-
-const METHODS = [
+export const METHODS = [
   { value: "cash", key: "methodCash" },
   { value: "telebirr", key: "methodTelebirr" },
   { value: "cbe_birr", key: "methodCbe" },
@@ -33,20 +30,15 @@ const METHODS = [
   { value: "other", key: "methodOther" },
 ] as const;
 
-const MAX_LINES = 30;
-
-function toNumber(value: string): number {
-  const n = Number(value.replace(/,/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : 0;
-}
-
 export function CreditSaleForm({
+  userId,
   customerId,
   items,
   balance = 0,
   ceiling = null,
   last = null,
 }: {
+  userId: string;
   customerId: string;
   items: SaleItemOption[];
   /** What the shop owes now, and its suggested ceiling (null when there is no suggestion). */
@@ -61,21 +53,57 @@ export function CreditSaleForm({
   const { locked } = useBilling();
   // Made here and never by the page: a page kept for use without a network is opened many times, and with a reference
   // baked into it the second sale would be taken for the first one sent again, and be lost.
-  const [clientRef] = useState(() => crypto.randomUUID());
-  const [lines, setLines] = useState<Line[]>([{ key: 0, item: "", qty: "" }]);
+  const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
+  const [lines, setLines] = useState<SaleLine[]>([{ key: 0, item: "", qty: "" }]);
   const [paid, setPaid] = useState("");
+  const [method, setMethod] = useState("cash");
   const [due, setDue] = useState("");
+  // Carried on from this phone's memory after it was sent without an answer: the sale may be in the books already.
+  const [unanswered, setUnanswered] = useState(false);
+  const [remembered, setRemembered] = useState(false);
   const [queued, setQueued] = useState<number | null>(null);
 
   const [repeated, setRepeated] = useState(false);
 
   const byId = new Map(items.map((i) => [i.id, i]));
 
-  const filled = lines.filter((l) => l.item && toNumber(l.qty) > 0);
+  const filled = filledLines(lines);
   // Display only: the database recomputes the total from its own prices.
   const total = filled.reduce((sum, l) => sum + toNumber(l.qty) * (byId.get(l.item)?.price ?? 0), 0);
   const onCredit = Math.max(0, total - toNumber(paid));
   const above = balanceAboveCeiling(balance, onCredit, ceiling);
+
+  useEffect(() => {
+    let live = true;
+    void Promise.resolve().then(() => {
+      if (!live) return;
+      const draft = readDraft(userId, customerId, new Set(items.map((i) => i.id)));
+      if (draft) {
+        setLines(draft.lines.map((l, key) => ({ key, ...l })));
+        setPaid(draft.paid ?? "");
+        setDue(draft.due ?? "");
+        if (METHODS.some((m) => m.value === draft.method)) setMethod(draft.method);
+        setClientRef(draft.clientRef);
+        setUnanswered(draft.sent);
+      }
+      setRemembered(true);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the form opens
+  }, [userId, customerId]);
+
+  /** A changed sale is another sale: under the old reference the server would answer with the one it has. */
+  function change<T>(set: (value: T) => void) {
+    return (value: T) => {
+      if (unanswered) {
+        setClientRef(crypto.randomUUID());
+        setUnanswered(false);
+      }
+      set(value);
+    };
+  }
 
   /**
    * No network (or older entries still waiting): the sale waits on this phone with the
@@ -87,7 +115,6 @@ export function CreditSaleForm({
     const paidNow = toNumber(paid);
     if (chosen.length === 0) return { error: "errorLines" };
     if (paidNow > total) return { error: "errorPaidTooMuch" };
-    const method = String(formData.get("method") ?? "cash");
     const { engine } = getOffline();
     let result;
     try {
@@ -95,7 +122,7 @@ export function CreditSaleForm({
         p_lines: chosen,
         p_customer: customerId,
         p_paid: paidNow,
-        p_method: METHODS.some((m) => m.value === method) ? method : "cash",
+        p_method: method,
         p_client_ref: clientRef,
         p_due: /^\d{4}-\d{2}-\d{2}$/.test(due) ? due : null,
         p_override: false,
@@ -126,9 +153,12 @@ export function CreditSaleForm({
     }
   }, undefined);
 
-  function update(key: number, patch: Partial<Line>) {
-    setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
-  }
+  // Forgotten on the receipt (ForgetDraft), or here once the sale waits in the queue.
+  useEffect(() => {
+    if (!remembered) return;
+    if (queued !== null) return clearDraft(userId, customerId);
+    writeDraft(userId, customerId, { lines: lines.map(({ item, qty }) => ({ item, qty })), method, clientRef, sent: unanswered || pending, paid, due });
+  }, [remembered, queued, userId, customerId, lines, method, clientRef, unanswered, pending, paid, due]);
 
   if (queued !== null) {
     return (
@@ -145,7 +175,15 @@ export function CreditSaleForm({
   }
 
   return (
-    <form action={formAction} className="grid gap-5">
+    // Not `action=`: that empties the form after every answer, and the way of paying went back to cash after a refusal.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="grid gap-5"
+    >
       <input type="hidden" name="customer" value={customerId} />
       <input
         type="hidden"
@@ -175,58 +213,7 @@ export function CreditSaleForm({
             {t("againMissing", { names: last.missing.join(", ") })}
           </p>
         ) : null}
-        {lines.map((line, index) => {
-          const chosen = byId.get(line.item);
-          const qty = toNumber(line.qty);
-          const short = chosen !== undefined && qty > chosen.onHand;
-          return (
-            <div key={line.key} className="grid gap-2 rounded-md border border-border p-3">
-              <ItemPicker id={`item-${line.key}`} label={t("itemN", { n: index + 1 })} items={items} value={line.item} onChange={(item) => update(line.key, { item })} />
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-                <div className="grid gap-1">
-                  <Label htmlFor={`qty-${line.key}`}>{chosen ? t("qtyUnit", { unit: chosen.unit }) : t("qty")}</Label>
-                  <Input
-                    id={`qty-${line.key}`}
-                    value={line.qty}
-                    onChange={(e) => update(line.key, { qty: e.target.value })}
-                    inputMode="decimal"
-                    autoComplete="off"
-                    aria-invalid={short || undefined}
-                    aria-describedby={chosen ? `stock-${line.key}` : undefined}
-                    className="money"
-                  />
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="size-12 p-0"
-                  aria-label={t("removeItem", { n: index + 1 })}
-                  disabled={lines.length === 1}
-                  onClick={() => setLines((prev) => prev.filter((l) => l.key !== line.key))}
-                >
-                  <Trash2 className="size-5" aria-hidden />
-                </Button>
-              </div>
-              {chosen ? (
-                <p id={`stock-${line.key}`} className={`text-sm ${short ? "text-owed" : "text-muted-foreground"}`}>
-                  {t("inStock", { qty: formatQty(chosen.onHand), unit: chosen.unit })}
-                  {qty > 0 ? ` · ${formatBirr(qty * chosen.price, locale)}` : null}
-                </p>
-              ) : null}
-            </div>
-          );
-        })}
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          disabled={lines.length >= MAX_LINES}
-          onClick={() => setLines((prev) => [...prev, { key: (prev.at(-1)?.key ?? 0) + 1, item: "", qty: "" }])}
-        >
-          <Plus className="size-5" aria-hidden />
-          {t("addItem")}
-        </Button>
+        <SaleLines lines={lines} items={items} onChange={change(setLines)} />
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-y py-3">
@@ -240,7 +227,7 @@ export function CreditSaleForm({
           id="paid"
           name="paid"
           value={paid}
-          onChange={(e) => setPaid(e.target.value)}
+          onChange={(e) => change(setPaid)(e.target.value)}
           inputMode="decimal"
           autoComplete="off"
           aria-describedby="paid-hint"
@@ -252,7 +239,7 @@ export function CreditSaleForm({
       </div>
       <div className="grid gap-2">
         <Label htmlFor="method">{tc("method")}</Label>
-        <select id="method" name="method" defaultValue="cash" className="h-12 rounded-md border border-input bg-card px-3 text-base">
+        <select id="method" name="method" value={method} onChange={(e) => change(setMethod)(e.target.value)} className="h-12 rounded-md border border-input bg-card px-3 text-base">
           {METHODS.map((m) => (
             <option key={m.value} value={m.value}>
               {tc(m.key)}
@@ -265,9 +252,9 @@ export function CreditSaleForm({
         <input type="hidden" name="due" value={due} />
         {due ? (
           <>
-            <EthDateFields legend={t("due")} lang={locale} today={shiftIsoDay(addisToday(), 366)} value={isoToEth(due)} onChange={(e) => setDue(fieldsToDay(e))} />
+            <EthDateFields legend={t("due")} lang={locale} today={shiftIsoDay(addisToday(), 366)} value={isoToEth(due)} onChange={(e) => change(setDue)(fieldsToDay(e))} />
             <p className="text-sm font-semibold">{formatEthiopianDate(due, locale)}</p>
-            <Button type="button" variant="ghost" className="min-h-12 justify-self-start px-0 underline underline-offset-4" onClick={() => setDue("")}>
+            <Button type="button" variant="ghost" className="min-h-12 justify-self-start px-0 underline underline-offset-4" onClick={() => change(setDue)("")}>
               {t("dueRemove")}
             </Button>
           </>
@@ -275,7 +262,7 @@ export function CreditSaleForm({
           <>
             <p className="text-sm font-bold">{t("due")}</p>
             <p className="text-sm text-muted-foreground">{t("dueHint")}</p>
-            <Button type="button" variant="outline" className="min-h-12 justify-self-start" onClick={() => setDue(shiftIsoDay(addisToday(), 7))}>
+            <Button type="button" variant="outline" className="min-h-12 justify-self-start" onClick={() => change(setDue)(shiftIsoDay(addisToday(), 7))}>
               {t("dueAdd")}
             </Button>
           </>
@@ -293,6 +280,12 @@ export function CreditSaleForm({
         </p>
       ) : null}
 
+      {unanswered && !state?.error ? (
+        <p role="status" className="flex items-start gap-2 rounded-md border border-warn p-3">
+          <TriangleAlert className="mt-0.5 size-5 shrink-0 text-warn" aria-hidden />
+          {t("unanswered")}
+        </p>
+      ) : null}
       {state?.error || locked ? (
         <p role="alert" className="flex items-start gap-2 text-destructive">
           <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />

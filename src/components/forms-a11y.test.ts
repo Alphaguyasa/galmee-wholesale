@@ -13,6 +13,7 @@ import am from "../../messages/am.json";
 import en from "../../messages/en.json";
 import om from "../../messages/om.json";
 import { axeViolations } from "@/lib/galmee/a11y-check";
+import { CashSaleForm } from "./cash-sale-form";
 import { CreditSaleForm } from "./credit-sale-form";
 import { CustomerForm } from "./customer-form";
 import { CustomerSmsForm } from "./customer-sms-form";
@@ -26,7 +27,7 @@ import { WholesalePriceForm } from "./wholesale-price-form";
 // Forms post to server actions and use the app router; the check only renders them.
 vi.mock("@/actions/items", () => ({ createItem: async () => undefined, addStock: async () => undefined, removeStock: async () => undefined, saveWholesalePrice: async () => undefined }));
 vi.mock("@/actions/customers", () => ({ createCustomer: async () => undefined, editCustomer: async () => undefined }));
-vi.mock("@/actions/sales", () => ({ giveOnCredit: async () => undefined }));
+vi.mock("@/actions/sales", () => ({ giveOnCredit: async () => undefined, sellForCash: async () => ({ error: "errorSave" }) }));
 vi.mock("@/actions/promises", () => ({ addPromise: async () => undefined }));
 vi.mock("@/actions/sms", () => ({ saveCustomerSms: async () => undefined }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
@@ -50,12 +51,14 @@ const cases: [string, () => ReactElement][] = [
     "CreditSaleForm",
     () =>
       createElement(CreditSaleForm, {
+        userId: "u1",
         customerId: "c1",
         items: [{ id: "i1", name: "Sugar 50 kg", unit: "sack", price: 650000, onHand: 12 }],
         balance: 120000,
         ceiling: 100000,
       }),
   ],
+  ["CashSaleForm", () => createElement(CashSaleForm, { userId: "u1", items: [{ id: "i1", name: "Sugar 50 kg", unit: "sack", price: 650000, onHand: 12 }] })],
   ["ReceiveStockForm", () => createElement(ReceiveStockForm, { itemId: "i1", unit: "sack", lastCost: 600000 })],
   ["StockOutForm", () => createElement(StockOutForm, { itemId: "i1", unit: "sack" })],
   ["WholesalePriceForm", () => createElement(WholesalePriceForm, { itemId: "i1", unit: "sack", current: 640000 })],

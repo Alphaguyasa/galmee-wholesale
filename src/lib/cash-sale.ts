@@ -1,0 +1,22 @@
+/** The arguments of the core `record_sale` for goods paid in full by a buyer who is not in the book. */
+export type CashSale = { clientRef: string; method: string; lines: readonly { item: string; qty: number; price: number }[] };
+
+/**
+ * The database adds the lines up exactly, so what is paid must be exact too: quantities may have three decimals and
+ * prices two, and plain floating point would leave a sale short by a hair, which it refuses as an unpaid one.
+ */
+export function cashSaleTotal(lines: CashSale["lines"]): number {
+  const units = lines.reduce((sum, l) => sum + Math.round(l.qty * 1000) * Math.round(l.price * 100), 0);
+  return units / 100_000;
+}
+
+export function cashSaleArgs(sale: CashSale) {
+  return {
+    p_lines: sale.lines.map((l) => ({ item_id: l.item, qty: l.qty, price: l.price })),
+    p_customer: null,
+    p_paid: cashSaleTotal(sale.lines),
+    p_method: sale.method,
+    p_client_ref: sale.clientRef,
+    p_due: null,
+  };
+}

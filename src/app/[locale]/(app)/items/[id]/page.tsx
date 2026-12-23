@@ -12,6 +12,7 @@ import { addisTime } from "@/lib/csv";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook, listItemMovements, listPriceChanges, MOVEMENT_LIMIT } from "@/server/dal/item-book";
+import { saleHref } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
 
@@ -20,12 +21,13 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/items/[i
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
-  const [{ profile }, item, movements, prices, t] = await Promise.all([
+  const [{ profile }, item, movements, prices, t, tCashSale] = await Promise.all([
     getSession(),
     getItemBook(id),
     listItemMovements(id),
     listPriceChanges(id),
     getTranslations("Items"),
+    getTranslations("CashSale"),
   ]);
   if (!item) notFound();
 
@@ -172,11 +174,11 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/items/[i
                     <p className="font-bold break-words">{t(`kinds.${m.kind}`)}</p>
                     {m.sale ? (
                       <Link
-                        href={`/customers/${m.sale.customerId}/sales/${m.sale.id}`}
+                        href={saleHref(m.sale.customerId, m.sale.id)}
                         prefetch={false}
                         className="inline-flex min-h-8 w-fit items-center break-words text-primary underline underline-offset-4"
                       >
-                        {m.sale.customerName}
+                        {m.sale.customerId ? m.sale.customerName : tCashSale("title")}
                       </Link>
                     ) : null}
                     <p className="money text-sm text-muted-foreground">{when(m.at)}</p>

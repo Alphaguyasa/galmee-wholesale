@@ -186,6 +186,14 @@ export const creditSaleSchema = z.object({
 
 export type CreditSaleInput = z.infer<typeof creditSaleSchema>;
 
+/** A sale to somebody who pays at once and is not in the book. */
+export const cashSaleSchema = z.object({
+  clientRef: uuidParam,
+  lines: z.array(saleLineSchema).min(1).max(MAX_SALE_LINES),
+  method: z.enum(PAY_METHODS),
+});
+export type CashSaleInput = z.infer<typeof cashSaleSchema>;
+
 export const saleReturnSchema = z.object({
   saleId: uuidParam,
   lines: z.array(z.object({ lineId: uuidParam, qty: z.number().positive().max(10_000_000) })).min(1).max(200),

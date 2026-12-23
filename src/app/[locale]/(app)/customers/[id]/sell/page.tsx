@@ -92,6 +92,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
         </p>
       ) : (
         <CreditSaleForm
+          userId={session.userId}
           customerId={customer.id}
           items={inStock}
           balance={customer.balance}

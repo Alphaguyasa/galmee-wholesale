@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Plus, Search, Users } from "lucide-react";
+import { HandCoins, Plus, Search, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { OwedBar } from "@/components/owed-bar";
@@ -23,9 +23,10 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
   const parsed = searchParam.safeParse(typeof sp.q === "string" ? sp.q : "");
   const query = parsed.success ? parsed.data : "";
 
-  const [t, tg, allCustomers, summary, grades] = await Promise.all([
+  const [t, tg, tSale, allCustomers, summary, grades] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Grade"),
+    getTranslations("CashSale"),
     listCustomers(query),
     getOwedSummary(),
     listGrades(),
@@ -65,6 +66,15 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           className="h-12 bg-card pl-10 text-base"
         />
       </form>
+
+      <div className="px-4 pt-3 md:px-0">
+        <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">
+          <Link href="/cash/sell">
+            <HandCoins aria-hidden />
+            {tSale("title")}
+          </Link>
+        </Button>
+      </div>
 
       {grades.size > 0 ? (
         <nav aria-label={tg("filterLabel")} className="flex gap-2 overflow-x-auto px-4 pt-3 md:px-0">

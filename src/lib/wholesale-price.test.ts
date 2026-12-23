@@ -2,15 +2,20 @@ import { describe, expect, it } from "vitest";
 import { canSellWholesale, canSetWholesale, discountPercent, effectivePrice, parseWholesalePrice } from "./wholesale-price";
 
 describe("effectivePrice", () => {
-  const base = { retail: 120, wholesale: 100, wholesaleCustomer: true, role: "owner" };
+  const base = { retail: 120, wholesale: 100, wholesaleCustomer: true, role: "owner", staffReady: false };
   it("uses the wholesale price for a flagged customer when the item has one", () => {
     expect(effectivePrice(base)).toEqual({ price: 100, kind: "wholesale" });
-    expect(effectivePrice({ ...base, role: "manager" })).toEqual({ price: 100, kind: "wholesale" });
+    expect(effectivePrice({ ...base, role: "manager", staffReady: false })).toEqual({ price: 100, kind: "wholesale" });
   });
   it("falls back to retail: unflagged customer, no wholesale price, or staff", () => {
     expect(effectivePrice({ ...base, wholesaleCustomer: false })).toEqual({ price: 120, kind: "retail" });
     expect(effectivePrice({ ...base, wholesale: null })).toEqual({ price: 120, kind: "retail" });
-    expect(effectivePrice({ ...base, role: "staff" })).toEqual({ price: 120, kind: "retail" });
+    expect(effectivePrice({ ...base, role: "staff", staffReady: false })).toEqual({ price: 120, kind: "retail" });
+  });
+  it("staff sell at the wholesale price once the database lets them, never to an unflagged customer", () => {
+    expect(effectivePrice({ ...base, role: "staff", staffReady: true })).toEqual({ price: 100, kind: "wholesale" });
+    expect(effectivePrice({ ...base, role: "staff", staffReady: true, wholesaleCustomer: false })).toEqual({ price: 120, kind: "retail" });
+    expect(canSellWholesale("", true) || canSetWholesale("staff")).toBe(false);
   });
   it("a wholesale price of 0 still counts as set", () => {
     expect(effectivePrice({ ...base, wholesale: 0 })).toEqual({ price: 0, kind: "wholesale" });
@@ -19,8 +24,8 @@ describe("effectivePrice", () => {
 
 describe("roles", () => {
   it("only owner and manager set or sell at wholesale", () => {
-    for (const r of ["owner", "manager"]) expect(canSetWholesale(r) && canSellWholesale(r)).toBe(true);
-    for (const r of ["staff", "", "admin"]) expect(canSetWholesale(r) || canSellWholesale(r)).toBe(false);
+    for (const r of ["owner", "manager"]) expect(canSetWholesale(r) && canSellWholesale(r, false)).toBe(true);
+    for (const r of ["staff", "", "admin"]) expect(canSetWholesale(r) || canSellWholesale(r, false)).toBe(false);
   });
 });
 

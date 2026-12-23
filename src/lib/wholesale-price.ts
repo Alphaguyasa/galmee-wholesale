@@ -3,8 +3,8 @@
  * price, and a customer may be flagged as a wholesale buyer. A sale to a flagged customer uses the wholesale
  * price where the item has one.
  *
- * Until the shared sale RPC accepts app prices from staff, only the owner or a manager can sell at the
- * wholesale price; staff sell at the retail price (the database would refuse anything else).
+ * Staff sell at the wholesale price where the database lets them (`staffReady`); on one that does not yet, they sell at
+ * the retail price, because it would refuse anything else.
  */
 export type PriceRole = "owner" | "manager" | "staff" | string;
 export type PriceKind = "retail" | "wholesale";
@@ -15,9 +15,9 @@ export function canSetWholesale(role: PriceRole): boolean {
   return role === "owner" || role === "manager";
 }
 
-/** Who may record a sale at the wholesale price today. */
-export function canSellWholesale(role: PriceRole): boolean {
-  return role === "owner" || role === "manager";
+/** Who may record a sale at the wholesale price. */
+export function canSellWholesale(role: PriceRole, staffReady: boolean): boolean {
+  return role === "owner" || role === "manager" || (role === "staff" && staffReady);
 }
 
 export function effectivePrice(input: {
@@ -25,8 +25,9 @@ export function effectivePrice(input: {
   wholesale: number | null | undefined;
   wholesaleCustomer: boolean;
   role: PriceRole;
+  staffReady: boolean;
 }): { price: number; kind: PriceKind } {
-  if (input.wholesaleCustomer && input.wholesale != null && canSellWholesale(input.role)) {
+  if (input.wholesaleCustomer && input.wholesale != null && canSellWholesale(input.role, input.staffReady)) {
     return { price: input.wholesale, kind: "wholesale" };
   }
   return { price: input.retail, kind: "retail" };

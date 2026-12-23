@@ -1,7 +1,7 @@
 import "server-only";
 import { receiptNumber } from "@/server/dal/receipt-number";
 import { getSession } from "@/server/dal/session";
-import { getWholesalePrices, isWholesaleCustomer } from "@/server/dal/wholesale-prices";
+import { getWholesalePrices, isWholesaleCustomer, staffSellsWholesale } from "@/server/dal/wholesale-prices";
 import { effectivePrice } from "@/lib/wholesale-price";
 import { createClient } from "@/lib/supabase/server";
 import type { AppLocale } from "@/i18n/routing";
@@ -28,17 +28,18 @@ const DB_ERRORS: Record<string, Exclude<CreditSaleResult, { ok: true }>["reason"
 export async function recordCreditSale(input: CreditSaleInput): Promise<CreditSaleResult> {
   const supabase = await createClient();
   const ids = [...new Set(input.lines.map((l) => l.item))];
-  const [{ data: items, error: itemsError }, session, wholesaleBuyer, wholesale] = await Promise.all([
+  const [{ data: items, error: itemsError }, session, wholesaleBuyer, wholesale, staffReady] = await Promise.all([
     supabase.from("items").select("id, price").eq("active", true).in("id", ids),
     getSession(),
     isWholesaleCustomer(input.customer),
     getWholesalePrices(ids),
+    staffSellsWholesale(),
   ]);
   if (itemsError) return { ok: false, reason: "failed" };
   const prices = new Map(
     items.map((i) => [
       i.id,
-      effectivePrice({ retail: i.price, wholesale: wholesale.get(i.id), wholesaleCustomer: wholesaleBuyer, role: session.profile.role }).price,
+      effectivePrice({ retail: i.price, wholesale: wholesale.get(i.id), wholesaleCustomer: wholesaleBuyer, role: session.profile.role, staffReady }).price,
     ]),
   );
   if (prices.size !== ids.length) return { ok: false, reason: "unknown_item" };

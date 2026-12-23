@@ -12,7 +12,7 @@ import { sameAgain } from "@/lib/shop-habits";
 import { uuidParam } from "@/server/validation";
 import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
 import { getSession } from "@/server/dal/session";
-import { isWholesaleCustomer } from "@/server/dal/wholesale-prices";
+import { isWholesaleCustomer, staffSellsWholesale } from "@/server/dal/wholesale-prices";
 import { CeilingNote } from "@/components/ceiling-note";
 import { GradeChip } from "@/components/grade-chip";
 import { suggestCeiling } from "@/lib/credit-ceiling";
@@ -27,7 +27,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade, statement, marks, last] = await Promise.all([
+  const [t, tc, tg, customer, items, session, wholesaleBuyer, grade, statement, marks, last, staffReady] = await Promise.all([
     getTranslations("Sales"),
     getTranslations("Customers"),
     getTranslations("Grade"),
@@ -39,6 +39,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
     getStatement(id),
     getStatementMarks(id),
     getLastSale(id, locale),
+    staffSellsWholesale(),
   ]);
   if (!customer) notFound();
   const ceiling = suggestCeiling(statement.filter((row) => countsForCustomer(marks?.get(row.id))), new Date().toISOString());
@@ -52,11 +53,11 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
       id: itemId,
       name,
       unit,
-      price: effectivePrice({ retail: price, wholesale: wholesalePrice, wholesaleCustomer: wholesaleBuyer, role }).price,
+      price: effectivePrice({ retail: price, wholesale: wholesalePrice, wholesaleCustomer: wholesaleBuyer, role, staffReady }).price,
       onHand,
     }));
   const again = last ? sameAgain(last.lines, new Set(inStock.map((i) => i.id))) : null;
-  const pricing = !wholesaleBuyer ? null : canSellWholesale(role) ? "wholesale" : "retailStaff";
+  const pricing = !wholesaleBuyer ? null : canSellWholesale(role, staffReady) ? "wholesale" : "retailStaff";
 
   return (
     <section className="grid max-w-md gap-4 p-4 md:p-0">

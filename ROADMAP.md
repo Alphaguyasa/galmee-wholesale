@@ -19,7 +19,7 @@
 - [x] Retail/wholesale dual price on item + per-customer flag: wholesale price on each item, wholesale buyers marked on the customer page, credit sales to them use the wholesale price (owner and manager)
 - [x] Turning on the Monday SMS asks the owner to type the number of shops it will reach (shown with the message preview); the server checks the number again, so a stale screen cannot switch it on
 - [x] Suggested credit ceiling on the shop page and the credit sale screen: what the shop repays in a month from this business's own book (median repayment x 30 / median days to repay, last 6 months, at least 90 days of history and 3 repayments), with the reason underneath, and a note on the credit sale when it would take the shop above it; it informs, the credit limit stays the stop
-- [ ] Staff can sell at the wholesale price too (waits for a shared rule that lets the sale accept app prices)
+- [ ] Staff can sell at the wholesale price too, to the shops the owner marked and only at the price the owner set (built; switches on by itself with its rule in the database)
 - [x] Evening owner Telegram summary (owner connects Telegram from the app; summary at 20:30)
 - [x] Message times on the Telegram page: quiet hours (start 19:00-23:00, end 06:00-08:00) and the holidays the business keeps (Orthodox, Muslim, both or none); owners and managers change them, everyone else sees them
 - [x] Staff invite + per-staff collections view

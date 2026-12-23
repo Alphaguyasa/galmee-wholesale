@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { readByIds } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 
@@ -49,3 +50,13 @@ export async function setWholesaleCustomer(customerId: string, on: boolean): Pro
   const { error } = await supabase.from("wh_wholesale_customers").insert({ customer_id: customerId });
   return !error;
 }
+
+/**
+ * Whether staff may sell to a wholesale buyer at the wholesale price. `wh_staff_sells_wholesale` is newer than the
+ * generated types; a database without it answers with an error and refuses such a sale, so staff stay at retail.
+ */
+export const staffSellsWholesale = cache(async (): Promise<boolean> => {
+  const supabase = (await createClient()) as unknown as { rpc(fn: "wh_staff_sells_wholesale"): PromiseLike<{ data: unknown; error: unknown }> };
+  const { data, error } = await supabase.rpc("wh_staff_sells_wholesale");
+  return !error && data === true;
+});

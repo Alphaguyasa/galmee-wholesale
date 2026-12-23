@@ -10,7 +10,7 @@ import { filledLines, SaleLines, toNumber, type SaleItemOption, type SaleLine } 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
-import { cashSaleArgs, cashSaleTotal } from "@/lib/cash-sale";
+import { cashSaleArgs, cashSaleTotal, unitPrice } from "@/lib/cash-sale";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { formatBirr } from "@/lib/money";
@@ -20,7 +20,7 @@ import { clearDraft, readDraft, writeDraft } from "@/lib/sale-draft";
 const EMPTY: SaleLine[] = [{ key: 0, item: "", qty: "" }];
 
 /** Goods sold to somebody who pays at once: no name, no credit, the stock and the day's cash are right. */
-export function CashSaleForm({ userId, items }: { userId: string; items: SaleItemOption[] }) {
+export function CashSaleForm({ userId, items, mayAgree = false }: { userId: string; items: SaleItemOption[]; mayAgree?: boolean }) {
   const t = useTranslations("CashSale");
   const ts = useTranslations("Sales");
   const tc = useTranslations("Customers");
@@ -39,7 +39,7 @@ export function CashSaleForm({ userId, items }: { userId: string; items: SaleIte
 
   const byId = new Map(items.map((i) => [i.id, i]));
   const filled = filledLines(lines);
-  const priced = filled.map((l) => ({ item: l.item, qty: toNumber(l.qty), price: byId.get(l.item)?.price ?? 0 }));
+  const priced = filled.map((l) => ({ item: l.item, qty: toNumber(l.qty), price: unitPrice(byId.get(l.item)?.price ?? 0, l.agreed, mayAgree) }));
   const total = Math.round(cashSaleTotal(priced) * 100) / 100;
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export function CashSaleForm({ userId, items }: { userId: string; items: SaleIte
 
   useEffect(() => {
     if (!remembered) return;
-    writeDraft(userId, "cash", { lines: lines.map(({ item, qty }) => ({ item, qty })), method, clientRef, sent: unanswered || pending });
+    writeDraft(userId, "cash", { lines: lines.map(({ item, qty, agreed }) => ({ item, qty, agreed })), method, clientRef, sent: unanswered || pending });
   }, [remembered, userId, lines, method, clientRef, unanswered, pending]);
 
   function reset() {
@@ -100,7 +100,7 @@ export function CashSaleForm({ userId, items }: { userId: string; items: SaleIte
       if (!navigator.onLine || engine.getState().pending > 0) return wait();
       let result;
       try {
-        result = await sellForCash({ clientRef, method, lines: priced.map(({ item, qty }) => ({ item, qty })) });
+        result = await sellForCash({ clientRef, method, lines: priced.map(({ item, qty, price }) => ({ item, qty, ...(price !== byId.get(item)?.price ? { price } : {}) })) });
       } catch {
         return wait(); // no answer: the same reference goes into the queue, so it cannot be booked twice
       }
@@ -118,7 +118,7 @@ export function CashSaleForm({ userId, items }: { userId: string; items: SaleIte
     <div className="grid gap-5">
       <fieldset className="grid gap-3" disabled={unanswered || pending}>
         <legend className="mb-2 text-lg font-bold">{ts("items")}</legend>
-        <SaleLines lines={lines} items={items} onChange={setLines} />
+        <SaleLines lines={lines} items={items} mayAgree={mayAgree} onChange={setLines} />
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-y py-3">

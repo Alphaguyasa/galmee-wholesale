@@ -11,6 +11,7 @@ import { getLastSale } from "@/server/dal/shop-habits";
 import { sameAgain } from "@/lib/shop-habits";
 import { uuidParam } from "@/server/validation";
 import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
+import { mayAgree } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer, staffSellsWholesale } from "@/server/dal/wholesale-prices";
 import { CeilingNote } from "@/components/ceiling-note";
@@ -49,12 +50,13 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
   const inStock = items
     .filter((i) => i.onHand > 0)
     .sort((a, b) => a.name.localeCompare(b.name, locale))
-    .map(({ id: itemId, name, unit, price, wholesalePrice, onHand }) => ({
+    .map(({ id: itemId, name, unit, price, wholesalePrice, onHand, cost }) => ({
       id: itemId,
       name,
       unit,
       price: effectivePrice({ retail: price, wholesale: wholesalePrice, wholesaleCustomer: wholesaleBuyer, role, staffReady }).price,
       onHand,
+      ...(mayAgree(role) ? { cost } : {}),
     }));
   const again = last ? sameAgain(last.lines, new Set(inStock.map((i) => i.id))) : null;
   const pricing = !wholesaleBuyer ? null : canSellWholesale(role, staffReady) ? "wholesale" : "retailStaff";
@@ -95,6 +97,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
           userId={session.userId}
           customerId={customer.id}
           items={inStock}
+          mayAgree={mayAgree(role)}
           balance={customer.balance}
           ceiling={ceiling?.ceiling ?? null}
           last={

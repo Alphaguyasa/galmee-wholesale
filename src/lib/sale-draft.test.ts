@@ -37,6 +37,11 @@ describe("a sale being typed is remembered", () => {
     clearDraft("u1", "shop", m);
     expect(m.size()).toBe(0);
   });
+  it("keeps an agreed price, and leaves out an empty one", () => {
+    const m = memory();
+    writeDraft("u1", "shop", { ...sale, lines: [{ item: "a", qty: "2", agreed: "95" }, { item: "b", qty: "1", agreed: "" }] }, 0, m);
+    expect(readDraft("u1", "shop", both, 1, m)?.lines).toEqual([{ item: "a", qty: "2", agreed: "95" }, { item: "b", qty: "1" }]);
+  });
   it("broken memory is ignored", () => {
     const m = memory();
     m.setItem(draftKey("u1", "shop"), "{oops");

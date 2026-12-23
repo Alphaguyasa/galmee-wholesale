@@ -14,6 +14,9 @@ export type CreditSaleResult =
   | { ok: true; saleId: string }
   | { ok: false; reason: "over_limit" | "override_not_allowed" | "no_stock" | "paid_too_much" | "unknown_item" | "locked" | "failed" };
 
+/** Who may sell at another price than the list says (the same rule as in the database). */
+export const mayAgree = (role: string) => role === "owner" || role === "manager";
+
 /** Where the receipt of a sale lives: under its shop, or under the cash book when nobody is named on it. */
 export const saleHref = (customerId: string | null, saleId: string) => (customerId ? `/customers/${customerId}/sales/${saleId}` : `/cash/sales/${saleId}`);
 
@@ -31,8 +34,8 @@ const DB_ERRORS: Record<string, Exclude<CreditSaleResult, { ok: true }>["reason"
 
 /**
  * Records a sale through wh_record_credit_sale. Prices come from the items table and the shop's wholesale
- * prices (read through RLS), never from the form, so a tampered request cannot change what a customer is
- * charged. A wholesale buyer gets the wholesale price when the seller may sell at it (lib/wholesale-price).
+ * prices (read through RLS). A price from the form counts only when the owner or a manager agreed on it, so a
+ * tampered request from staff cannot change what a customer is charged (the database refuses it too). A wholesale buyer gets the wholesale price when the seller may sell at it (lib/wholesale-price).
  */
 export async function recordCreditSale(input: CreditSaleInput): Promise<CreditSaleResult> {
   const supabase = await createClient();
@@ -54,7 +57,7 @@ export async function recordCreditSale(input: CreditSaleInput): Promise<CreditSa
   if (prices.size !== ids.length) return { ok: false, reason: "unknown_item" };
 
   const { data, error } = await supabase.rpc("wh_record_credit_sale", {
-    p_lines: input.lines.map((l) => ({ item_id: l.item, qty: l.qty, price: prices.get(l.item) })),
+    p_lines: input.lines.map((l) => ({ item_id: l.item, qty: l.qty, price: mayAgree(session.profile.role) && l.price !== undefined ? l.price : prices.get(l.item) })),
     p_customer: input.customer,
     p_paid: input.paid,
     p_method: input.method,
@@ -70,18 +73,18 @@ export async function recordCreditSale(input: CreditSaleInput): Promise<CreditSa
 }
 
 /**
- * Records a sale paid in full by a buyer who is not in the book, at the normal prices. The core `record_sale` books
+ * Records a sale paid in full by a buyer who is not in the book, at the normal prices or the one agreed by the owner or a manager. The core `record_sale` books
  * the sale, takes the goods off the oldest stock and writes the payment; the same reference is never booked twice.
  */
 export async function recordCashSale(input: CashSaleInput): Promise<CreditSaleResult> {
-  await getSession();
+  const { profile } = await getSession();
   const supabase = await createClient();
   const ids = [...new Set(input.lines.map((l) => l.item))];
   const { data: items, error: itemsError } = await supabase.from("items").select("id, price").eq("active", true).in("id", ids);
   if (itemsError) return { ok: false, reason: "failed" };
   const prices = new Map(items.map((i) => [i.id, Number(i.price)]));
   if (prices.size !== ids.length) return { ok: false, reason: "unknown_item" };
-  const sale = cashSaleArgs({ ...input, lines: input.lines.map((l) => ({ ...l, price: prices.get(l.item)! })) });
+  const sale = cashSaleArgs({ ...input, lines: input.lines.map((l) => ({ ...l, price: mayAgree(profile.role) && l.price !== undefined ? l.price : prices.get(l.item)! })) });
   const { data, error } = await supabase.rpc("record_sale", sale as never);
   if (!error && data) return { ok: true, saleId: data };
   const key = Object.keys(DB_ERRORS).find((k) => error?.message.startsWith(k));

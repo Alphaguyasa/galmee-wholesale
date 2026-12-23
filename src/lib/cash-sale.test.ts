@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashSaleArgs, cashSaleTotal } from "./cash-sale";
+import { cashSaleArgs, cashSaleTotal, unitPrice } from "./cash-sale";
 
 describe("a cash sale to a buyer who is not in the book", () => {
   it("is paid to the last santim, however the parts are written", () => {
@@ -13,5 +13,13 @@ describe("a cash sale to a buyer who is not in the book", () => {
     expect(cashSaleArgs({ clientRef: "r", method: "cash", lines: [{ item: "a", qty: 2, price: 50 }] })).toEqual({
       p_lines: [{ item_id: "a", qty: 2, price: 50 }], p_customer: null, p_paid: 100, p_method: "cash", p_client_ref: "r", p_due: null,
     });
+  });
+});
+
+describe("the price agreed with the buyer", () => {
+  it("counts for owner and managers; anything unreadable is the list price", () => {
+    expect([unitPrice(100, "95.5", true), unitPrice(100, "1,250", true), unitPrice(100, "", true), unitPrice(100, undefined, true), unitPrice(100, "abc", true), unitPrice(100, "0", true), unitPrice(100, "95", false)]).toEqual([
+      95.5, 1250, 100, 100, 100, 100, 100,
+    ]);
   });
 });

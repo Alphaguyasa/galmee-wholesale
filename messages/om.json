@@ -349,7 +349,11 @@
     "itemNone": "Meeshaan walfakkaatu hin jiru.",
     "itemMore": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barreessi.",
     "itemFound": "Meeshaa {count}",
-    "unanswered": "Gurgurtaan kun ergameera garuu deebiin hin dhufne. Dura fuula suuqichaa ilaalaa: yoo achi hin jiraanne galmeessaa. Yoo hin jijjiiramne yeroo lama hin galmaa'u."
+    "unanswered": "Gurgurtaan kun ergameera garuu deebiin hin dhufne. Dura fuula suuqichaa ilaalaa: yoo achi hin jiraanne galmeessaa. Yoo hin jijjiiramne yeroo lama hin galmaa'u.",
+    "otherPrice": "Tokkoon {price}. Gatii biraa?",
+    "agreedPrice": "Gatii waliigaltan, {unit} tokkoof",
+    "belowCost": "Gatii ittiin bittan gadi: {cost}.",
+    "listPrice": "Gatii idilee: {price}. Isa fayyadamuuf duwwaa dhiisaa."
   },
   "Receipt": {
     "saleTitle": "Nagahee gurgurtaa liqii #{ref}",

@@ -349,7 +349,11 @@
     "itemNone": "No item matches.",
     "itemMore": "First {shown} of {count}. Type to narrow it down.",
     "itemFound": "{count, plural, one {# item} other {# items}}",
-    "unanswered": "This sale was sent but no answer came. Look at the shop's page first: if the sale is not there, record it. Unchanged, it is never recorded twice."
+    "unanswered": "This sale was sent but no answer came. Look at the shop's page first: if the sale is not there, record it. Unchanged, it is never recorded twice.",
+    "otherPrice": "{price} each. Another price?",
+    "agreedPrice": "Price agreed per {unit}",
+    "belowCost": "Below what it cost you: {cost}.",
+    "listPrice": "List price: {price}. Leave empty to use it."
   },
   "Receipt": {
     "saleTitle": "Credit sale receipt #{ref}",

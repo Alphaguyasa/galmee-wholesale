@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { balanceAboveCeiling } from "@/lib/credit-ceiling";
+import { unitPrice } from "@/lib/cash-sale";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
@@ -37,12 +38,15 @@ export function CreditSaleForm({
   balance = 0,
   ceiling = null,
   last = null,
+  mayAgree = false,
 }: {
   userId: string;
   customerId: string;
   items: SaleItemOption[];
   /** What the shop owes now, and its suggested ceiling (null when there is no suggestion). */
   balance?: number;
+  /** Owner and managers may sell at another price than the list says. */
+  mayAgree?: boolean;
   ceiling?: number | null;
   /** The shop's last sale: the lines that can be sold again now and the names of what is out of stock. */
   last?: { date: string; lines: { item: string; qty: number }[]; missing: string[] } | null;
@@ -69,7 +73,8 @@ export function CreditSaleForm({
 
   const filled = filledLines(lines);
   // Display only: the database recomputes the total from its own prices.
-  const total = filled.reduce((sum, l) => sum + toNumber(l.qty) * (byId.get(l.item)?.price ?? 0), 0);
+  const priceOf = (l: SaleLine) => unitPrice(byId.get(l.item)?.price ?? 0, l.agreed, mayAgree);
+  const total = filled.reduce((sum, l) => sum + toNumber(l.qty) * priceOf(l), 0);
   const onCredit = Math.max(0, total - toNumber(paid));
   const above = balanceAboveCeiling(balance, onCredit, ceiling);
 
@@ -111,7 +116,7 @@ export function CreditSaleForm({
    * Prices are the list prices this screen was given; the database checks them again.
    */
   async function queueSale(formData: FormData): Promise<SaleFormState> {
-    const chosen = filled.map((l) => ({ item_id: l.item, qty: toNumber(l.qty), price: byId.get(l.item)?.price ?? 0 }));
+    const chosen = filled.map((l) => ({ item_id: l.item, qty: toNumber(l.qty), price: priceOf(l) }));
     const paidNow = toNumber(paid);
     if (chosen.length === 0) return { error: "errorLines" };
     if (paidNow > total) return { error: "errorPaidTooMuch" };
@@ -157,7 +162,7 @@ export function CreditSaleForm({
   useEffect(() => {
     if (!remembered) return;
     if (queued !== null) return clearDraft(userId, customerId);
-    writeDraft(userId, customerId, { lines: lines.map(({ item, qty }) => ({ item, qty })), method, clientRef, sent: unanswered || pending, paid, due });
+    writeDraft(userId, customerId, { lines: lines.map(({ item, qty, agreed }) => ({ item, qty, agreed })), method, clientRef, sent: unanswered || pending, paid, due });
   }, [remembered, queued, userId, customerId, lines, method, clientRef, unanswered, pending, paid, due]);
 
   if (queued !== null) {
@@ -188,7 +193,7 @@ export function CreditSaleForm({
       <input
         type="hidden"
         name="lines"
-        value={JSON.stringify(filled.map((l) => ({ item: l.item, qty: toNumber(l.qty) })))}
+        value={JSON.stringify(filled.map((l) => ({ item: l.item, qty: toNumber(l.qty), ...(priceOf(l) !== byId.get(l.item)?.price ? { price: priceOf(l) } : {}) })))}
       />
 
       <fieldset className="grid gap-3">
@@ -213,7 +218,7 @@ export function CreditSaleForm({
             {t("againMissing", { names: last.missing.join(", ") })}
           </p>
         ) : null}
-        <SaleLines lines={lines} items={items} onChange={change(setLines)} />
+        <SaleLines lines={lines} items={items} mayAgree={mayAgree} onChange={change(setLines)} />
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-y py-3">

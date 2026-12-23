@@ -3,6 +3,7 @@ import { CashSaleForm } from "@/components/cash-sale-form";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { listItems } from "@/server/dal/items";
+import { mayAgree } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 
 /** A sale to a buyer who pays at once and is not in the book. */
@@ -10,17 +11,18 @@ export default async function CashSalePage({ params }: PageProps<"/[locale]/cash
   const { locale: rawLocale } = await params;
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
-  const [{ userId }, items, t, ts, tc] = await Promise.all([
+  const [{ userId, profile }, items, t, ts, tc] = await Promise.all([
     getSession(),
     listItems("", locale),
     getTranslations("CashSale"),
     getTranslations("Sales"),
     getTranslations("Cash"),
   ]);
+  const agree = mayAgree(profile.role);
   const inStock = items
     .filter((i) => i.onHand > 0)
     .sort((a, b) => a.name.localeCompare(b.name, locale))
-    .map(({ id, name, unit, price, onHand }) => ({ id, name, unit, price, onHand }));
+    .map(({ id, name, unit, price, onHand, cost }) => ({ id, name, unit, price, onHand, ...(agree ? { cost } : {}) }));
 
   return (
     <section className="grid max-w-md gap-4 px-4 pt-4 pb-6 md:px-0 md:pt-0">
@@ -39,7 +41,7 @@ export default async function CashSalePage({ params }: PageProps<"/[locale]/cash
           </Link>
         </p>
       ) : (
-        <CashSaleForm userId={userId} items={inStock} />
+        <CashSaleForm userId={userId} items={inStock} mayAgree={agree} />
       )}
     </section>
   );

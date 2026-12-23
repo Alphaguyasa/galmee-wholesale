@@ -150,6 +150,13 @@ export const MAX_SALE_LINES = 30;
 const saleLineSchema = z.object({
   item: uuidParam,
   qty: z.coerce.number().positive().max(10_000_000),
+  /** Agreed with the buyer; left out for the list price. */
+  price: z
+    .number()
+    .positive()
+    .max(100_000_000)
+    .transform((v) => Math.round(v * 100) / 100)
+    .optional(),
 });
 
 /** A sale to a known customer where part or all of the total may stay on credit. */

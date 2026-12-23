@@ -3,7 +3,7 @@
  * another screen or an empty battery used to throw it away. Kept per login and per buyer, for half a day.
  */
 export type SaleDraft = {
-  lines: { item: string; qty: string }[];
+  lines: { item: string; qty: string; agreed?: string }[];
   method: string;
   clientRef: string;
   /** It was sent and no answer came: it may be in the books already, so it must go again as it is or be checked. */
@@ -40,7 +40,7 @@ export function readDraft(userId: string, buyer: string, sellable: ReadonlySet<s
     const lines = d.lines.filter((l) => l && isText(l.item) && isText(l.qty) && (l.item !== "" || l.qty !== "") && (d.sent || l.item === "" || sellable.has(l.item)));
     if (lines.length === 0) return null;
     return {
-      lines, method: d.method, clientRef: d.clientRef, sent: d.sent,
+      lines: lines.map(({ item, qty, agreed }) => ({ item, qty, ...(isText(agreed) && agreed !== "" ? { agreed } : {}) })), method: d.method, clientRef: d.clientRef, sent: d.sent,
       ...(isText(d.paid) ? { paid: d.paid } : {}), ...(isText(d.due) ? { due: d.due } : {}),
     };
   } catch {

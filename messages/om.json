@@ -1084,5 +1084,25 @@
     "none": "Bara darbe naannoo {holiday} gurgurtaan galmaa'e hin jiru. Bara dhufu lakkoofsi keessan asitti argama.",
     "nothing": "Ayyaanni dhihoo hin jiru. Tarreen torban shan dura banama.",
     "capped": "Gurgurtaan dubbifamuu danda'u caalaa ture; lakkoofsi dhugaa kana caala."
+  },
+  "Statement": {
+    "open": "Mallatteessuuf maxxansi",
+    "title": "Ibsa liqii {shop}",
+    "period": "Yeroo",
+    "lastDays": "Guyyoota {days} darban",
+    "all": "Hunda",
+    "range": "{from} hanga {to}",
+    "upTo": "Hunda hanga {to}",
+    "day": "Guyyaa",
+    "taken": "Kan fudhatame",
+    "paid": "Kan kaffalame",
+    "left": "Liqii hafe",
+    "before": "Liqii kanaan dura ture",
+    "total": "Ida'ama",
+    "nothing": "Yeroo kana keessatti wanti fudhatame yookaan kaffalame hin jiru.",
+    "owed": "Liqii jiru: {amount}",
+    "ahead": "Kan dursee kaffalame: {amount}",
+    "signShop": "{shop}, maqaa fi mallattoo",
+    "signUs": "{business} bakka bu'ee, maqaa fi mallattoo"
   }
 }

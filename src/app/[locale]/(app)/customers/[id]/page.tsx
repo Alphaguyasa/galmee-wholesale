@@ -38,12 +38,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
 
-  const [details, t, ts, tb, tr, tp, tsms, tg, ttg, customer, statement, marks, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
+  const [details, t, ts, tb, tr, tst, tp, tsms, tg, ttg, customer, statement, marks, promises, session, wholesaleBuyer, sms, grade, tgLinks] = await Promise.all([
     getCustomerDetails(id),
     getTranslations("Customers"),
     getTranslations("Sales"),
     getTranslations("Buys"),
     getTranslations("Receipt"),
+    getTranslations("Statement"),
     getTranslations("Promises"),
     getTranslations("Sms"),
     getTranslations("Grade"),
@@ -251,6 +252,12 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
               <Download className="size-4" aria-hidden />
               {t("downloadStatement")}
             </a>
+          ) : null}
+          {statement.length > 0 ? (
+            <Link href={`/customers/${customer.id}/statement`} prefetch={false} className="inline-flex min-h-12 items-center gap-1.5 text-sm text-primary underline underline-offset-4">
+              <Printer className="size-4" aria-hidden />
+              {tst("open")}
+            </Link>
           ) : null}
           {statement.length > 0 ? (
             <StatementShareButton

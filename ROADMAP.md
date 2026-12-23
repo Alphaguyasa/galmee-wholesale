@@ -176,3 +176,4 @@
 - [x] A credit sale or a payment as a text message or shared, with the goods, in the shop's language
 - [x] Amounts with a comma are read the way they were meant (1,250 and 12,5) in every form
 - [x] Getting ready for a feast: five weeks before each holiday a list of what sold around it last year, less what is in the store now, with what the missing goods cost, to print for the supplier (owner and managers)
+- [x] A shop's statement on paper to go through together and sign: what was owed before, every sale, return and payment with what was left, for 30 or 90 days or the whole book

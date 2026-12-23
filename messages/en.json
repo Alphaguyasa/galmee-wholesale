@@ -1084,5 +1084,25 @@
     "none": "No sales are recorded around last year’s {holiday}. Next year your own numbers will be here.",
     "nothing": "No feast is near. The list opens five weeks before one.",
     "capped": "There were more sales than could be read; the real numbers are higher."
+  },
+  "Statement": {
+    "open": "Print to sign",
+    "title": "Statement for {shop}",
+    "period": "Period",
+    "lastDays": "Last {days} days",
+    "all": "Everything",
+    "range": "{from} to {to}",
+    "upTo": "Everything up to {to}",
+    "day": "Day",
+    "taken": "Taken",
+    "paid": "Paid",
+    "left": "Then owed",
+    "before": "Owed before",
+    "total": "Total",
+    "nothing": "Nothing was taken or paid in this time.",
+    "owed": "Owed: {amount}",
+    "ahead": "Paid ahead: {amount}",
+    "signShop": "{shop}, name and signature",
+    "signUs": "For {business}, name and signature"
   }
 }

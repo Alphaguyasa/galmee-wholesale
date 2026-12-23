@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { TrendingUp, Truck, UserX } from "lucide-react";
+import { TrendingUp, Truck, UserX, Wallet } from "lucide-react";
 import { ReportsView } from "@/components/reports-view";
 import { Link } from "@/i18n/navigation";
 import { addisDay } from "@/lib/galmee/eth-calendar";
@@ -9,7 +9,7 @@ export default async function ReportsPage({ params }: PageProps<"/[locale]/repor
   const { locale } = await params;
   setRequestLocale(locale);
 
-  const [t, tl, tb, session] = await Promise.all([getTranslations("Reports"), getTranslations("Loadout"), getTranslations("Buys"), getSession()]);
+  const [t, tl, tb, tw, session] = await Promise.all([getTranslations("Reports"), getTranslations("Loadout"), getTranslations("Buys"), getTranslations("Worth"), getSession()]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
   return (
@@ -42,6 +42,16 @@ export default async function ReportsPage({ params }: PageProps<"/[locale]/repor
           >
             <TrendingUp className="size-4" aria-hidden />
             {t("earningsLink")}
+          </Link>
+        ) : null}
+        {canExport ? (
+          <Link
+            href="/reports/worth"
+            prefetch={false}
+            className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+          >
+            <Wallet className="size-4" aria-hidden />
+            {tw("title")}
           </Link>
         ) : null}
       </div>

@@ -164,3 +164,4 @@
 - [x] A sale being typed is remembered on the phone for half a day (a call, another screen, an empty battery); one that was sent without an answer says so and cannot be recorded twice
 - [x] The way of paying stays as chosen when a credit sale is refused; it went back to cash without a word
 - [ ] A cash sale prints a numbered receipt like a credit sale (today it shows the short sale code)
+- [x] Where your money is: goods in the store at what they cost and what the shops owe, side by side, with what the goods sell for, goods past their day, goods without a cost and the items that hold most money (owner and managers)

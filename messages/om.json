@@ -977,5 +977,20 @@
     "queued": "Networkiin hin jiru: gurgurtaan {amount} bilbila kana irratti kaa'ameera; yeroo interneetiin deebi'u ergama.",
     "unanswered": "Gurgurtaan kun ergameera garuu deebiin hin dhufne. Ammas galmeessaa: yeroo lama hin galmaa'u.",
     "dayTitle": "Gurgurtaa callaa {count}"
+  },
+  "Worth": {
+    "title": "Maallaqni keessan eessa jira",
+    "total": "Kuusaa keessanii fi suuqiiwwan bira",
+    "explain": "Meeshaan gatii ittiin bittaniin, liqaan hanga har'a jiruun lakkaa'ama. Maallaqni saanduqa yookaan baankii keessa jiruu fi liqaan isin dhiyeessaaf qabdan keessa hin jiru.",
+    "stock": "Meeshaa kuusaa keessa jiru, gosa {count}",
+    "sells": "Gatii har'aatiin {amount} gurgurama.",
+    "owed": "{count, plural, =0 {Suuqiin liqaa qabu hin jiru} other {Suuqii # liqaa qabu}}",
+    "share": "Kana keessaa {percent}%",
+    "toOverdue": "Kan turan ilaali",
+    "expired": "Meeshaan {amount} guyyaan isaa darbeera. Asii olitti lakkaa'ameera; kuusaa keessaa baasaa.",
+    "unknown": "Meeshaan gosa {count} gatiin bittaa waan hin galmoofneef hin lakkaa'amne. {amount} gurgurama.",
+    "most": "Kan maallaqa hedduu qaban",
+    "noCost": "Gatii hin qabu",
+    "tooMany": "Meeshaaleen asitti ida'uuf baay'ee dha."
   }
 }

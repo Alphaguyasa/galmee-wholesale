@@ -977,5 +977,20 @@
     "queued": "No network: the sale of {amount} is saved on this phone and will be sent when the internet is back.",
     "unanswered": "This sale was sent but no answer came. Tap Record cash sale again: it is never recorded twice.",
     "dayTitle": "{count, plural, one {# cash sale} other {# cash sales}}"
+  },
+  "Worth": {
+    "title": "Where your money is",
+    "total": "In your store and with the shops",
+    "explain": "Goods count at what you paid for them, debts at what is owed today. Money in the drawer or the bank and what you owe to suppliers are not in it.",
+    "stock": "{count, plural, one {Goods in the store, # item} other {Goods in the store, # items}}",
+    "sells": "Sells for {amount} at today's prices.",
+    "owed": "{count, plural, =0 {No shop owes you} one {# shop owes you} other {# shops owe you}}",
+    "share": "{percent}% of it",
+    "toOverdue": "See who is late",
+    "expired": "Goods for {amount} are past their expiry day. They are still counted above; take them out of the stock.",
+    "unknown": "{count, plural, one {# item has goods without a cost} other {# items have goods without a cost}}, so they are not counted. They sell for {amount}.",
+    "most": "Most money in",
+    "noCost": "No cost",
+    "tooMany": "There are too many items to add up here."
   }
 }

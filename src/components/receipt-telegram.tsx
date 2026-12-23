@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { RECEIPT_SEND_LIMIT } from "@/lib/receipt-telegram";
 import type { ReceiptKind } from "@/lib/receipt";
+import { steady } from "@/lib/galmee/steady";
 
 /** Under a receipt: send it to the shop's Telegram, or say how the shop gets connected. */
 export function ReceiptTelegram({
@@ -25,7 +26,7 @@ export function ReceiptTelegram({
   sends: number;
 }) {
   const t = useTranslations("Receipt");
-  const [state, formAction, pending] = useActionState(sendReceipt, undefined);
+  const [state, formAction, pending] = useActionState(steady(sendReceipt), undefined);
 
   if (connected === false) {
     return (

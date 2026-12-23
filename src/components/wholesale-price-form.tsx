@@ -6,10 +6,11 @@ import { saveWholesalePrice } from "@/actions/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { steady } from "@/lib/galmee/steady";
 
 export function WholesalePriceForm({ itemId, unit, current }: { itemId: string; unit: string; current: number | null }) {
   const t = useTranslations("Items");
-  const [state, formAction, pending] = useActionState(saveWholesalePrice, undefined);
+  const [state, formAction, pending] = useActionState(steady(saveWholesalePrice), undefined);
 
   return (
     <form action={formAction} className="grid gap-4">

@@ -6,12 +6,13 @@ import { removeStock } from "@/actions/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { steady } from "@/lib/galmee/steady";
 
 const REASONS = ["damaged", "expired", "own_use", "returned", "count"] as const;
 
 export function StockOutForm({ itemId, unit }: { itemId: string; unit: string }) {
   const t = useTranslations("Items");
-  const [state, formAction, pending] = useActionState(removeStock, undefined);
+  const [state, formAction, pending] = useActionState(steady(removeStock), undefined);
 
   return (
     <form action={formAction} className="grid gap-4">

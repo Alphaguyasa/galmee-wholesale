@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { MAX_IMPORT_CHARS, MAX_IMPORT_ROWS, planImport } from "@/lib/customer-import";
+import { steady } from "@/lib/galmee/steady";
 
 /** Pick a CSV file, see which rows will be added and which are skipped (and why), then add them. */
 export function CustomerImportForm({ existingPhones }: { existingPhones: string[] }) {
   const t = useTranslations("Import");
-  const [state, formAction, pending] = useActionState(importCustomers, undefined);
+  const [state, formAction, pending] = useActionState(steady(importCustomers), undefined);
   const [csv, setCsv] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
   const plan = useMemo(() => (csv ? planImport(csv, existingPhones) : null), [csv, existingPhones]);

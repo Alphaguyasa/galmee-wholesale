@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { setWholesaleBuyer } from "@/actions/customers";
 import { Button } from "@/components/ui/button";
+import { steady } from "@/lib/galmee/steady";
 
 /** Owner/manager switch on the customer page: buys at the wholesale price, or at retail. */
 export function WholesaleBuyerToggle({ customerId, on }: { customerId: string; on: boolean }) {
   const t = useTranslations("Customers");
-  const [state, formAction, pending] = useActionState(setWholesaleBuyer, undefined);
+  const [state, formAction, pending] = useActionState(steady(setWholesaleBuyer), undefined);
   return (
     <form action={formAction} className="grid justify-items-end gap-1">
       <input type="hidden" name="customer" value={customerId} />

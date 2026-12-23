@@ -6,6 +6,7 @@ import { addStock } from "@/actions/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { steady } from "@/lib/galmee/steady";
 
 export function ReceiveStockForm({
   itemId,
@@ -20,7 +21,7 @@ export function ReceiveStockForm({
   suppliers?: { id: string; name: string }[];
 }) {
   const t = useTranslations("Items");
-  const [state, formAction, pending] = useActionState(addStock, undefined);
+  const [state, formAction, pending] = useActionState(steady(addStock), undefined);
   // For the supplier's book: a delivery sent twice is owed once.
   const [clientRef] = useState(() => crypto.randomUUID());
 

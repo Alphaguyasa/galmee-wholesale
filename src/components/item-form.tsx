@@ -7,6 +7,7 @@ import { MarginLine } from "@/components/margin-line";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { steady } from "@/lib/galmee/steady";
 
 const TEXT_FIELDS = [
   { name: "nameEn", key: "nameEn", required: true, lang: "en" },
@@ -38,7 +39,7 @@ const amount = (text: string) => (text.trim() === "" ? Number.NaN : Number(text.
 /** Adds an item, or changes the one in `item`. */
 export function ItemForm({ item }: { item?: ItemFormValues }) {
   const t = useTranslations("Items");
-  const [state, formAction, pending] = useActionState(item ? editItem : createItem, undefined);
+  const [state, formAction, pending] = useActionState(steady(item ? editItem : createItem), undefined);
   const [numbers, setNumbers] = useState({
     price: item ? String(item.price) : "",
     cost: item ? String(item.cost) : "",

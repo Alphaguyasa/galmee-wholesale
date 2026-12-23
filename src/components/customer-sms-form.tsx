@@ -6,11 +6,12 @@ import { saveCustomerSms } from "@/actions/sms";
 import { Button } from "@/components/ui/button";
 import { SMS_LANGS, type SmsLang } from "@/lib/weekly-sms";
 import { cn } from "@/lib/utils";
+import { steady } from "@/lib/galmee/steady";
 
 /** Owner/manager on the customer page: does this shop get the weekly balance SMS, and in which language. */
 export function CustomerSmsForm({ customerId, optedOut, lang }: { customerId: string; optedOut: boolean; lang: SmsLang }) {
   const t = useTranslations("Sms");
-  const [state, formAction, pending] = useActionState(saveCustomerSms, undefined);
+  const [state, formAction, pending] = useActionState(steady(saveCustomerSms), undefined);
   const [send, setSend] = useState(!optedOut);
   const [chosen, setChosen] = useState<SmsLang>(lang);
   const changed = send !== !optedOut || chosen !== lang;

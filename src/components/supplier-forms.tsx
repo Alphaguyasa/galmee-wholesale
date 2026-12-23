@@ -15,6 +15,7 @@ import { isoToEth } from "@/lib/galmee/eth-calendar";
 import { fieldsToDay } from "@/lib/galmee/period-picker";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { METHODS } from "@/components/credit-sale-form";
+import { steady } from "@/lib/galmee/steady";
 
 type Action = (prev: SupplierFormState, formData: FormData) => Promise<SupplierFormState>;
 
@@ -22,7 +23,7 @@ type Action = (prev: SupplierFormState, formData: FormData) => Promise<SupplierF
 function SupplierFrame({ action, submit, disabled = false, children }: { action: Action; submit: string; disabled?: boolean; children: ReactNode }) {
   const t = useTranslations("Suppliers");
   const { locked } = useBilling();
-  const [state, formAction, pending] = useActionState(action, undefined);
+  const [state, formAction, pending] = useActionState(steady(action), undefined);
   const error = locked ? "errorLocked" : state?.error;
   function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

@@ -8,6 +8,7 @@ import { StaffList } from "@/components/galmee/staff-list";
 import { staffStrings, type StaffErrorKey, type StaffInvite, type StaffMember, type StaffRole } from "@/lib/galmee/staff";
 import { changeStaffActive, changeStaffRole, inviteStaff, revokeStaffInvite } from "@/actions/staff";
 import { confirmPassword } from "@/actions/reauth";
+import { steadily } from "@/lib/galmee/steady";
 
 /** Settings → Staff: the kit's staff list and invite sheet, wired to this app's server actions. */
 export function StaffScreen({
@@ -44,13 +45,13 @@ export function StaffScreen({
   function memberChange(userId: string, run: () => ReturnType<typeof changeStaffRole>) {
     setBusyUserId(userId);
     setListError(null);
-    startTransition(async () => {
+    startTransition(steadily(async () => {
       const result = await run();
       setBusyUserId(null);
       if (!result.ok && result.code === "reauth") return setRetry(() => () => memberChange(userId, run));
       if (!result.ok) setListError(say(result.code));
       router.refresh();
-    });
+    }));
   }
 
   return (
@@ -98,20 +99,20 @@ export function StaffScreen({
         now={now}
         onCreate={(req: InviteRequest) => {
           setSheetError(null);
-          startTransition(async () => {
+          startTransition(steadily(async () => {
             const result = await inviteStaff(req);
             if (result.ok) setCreated(result.data);
             else setSheetError(say(result.code));
             router.refresh();
-          });
+          }));
         }}
         onRevoke={(id) => {
           setSheetError(null);
-          startTransition(async () => {
+          startTransition(steadily(async () => {
             const result = await revokeStaffInvite(id);
             if (!result.ok) setSheetError(say(result.code));
             router.refresh();
-          });
+          }));
         }}
         onReset={() => setCreated(null)}
       />

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { useBilling } from "@/lib/galmee/use-billing";
+import { steady } from "@/lib/galmee/steady";
 
 export type CustomerFormValues = { id: string; name: string; phone: string | null; creditLimit: number | null; notes: string | null };
 
@@ -15,7 +16,7 @@ export type CustomerFormValues = { id: string; name: string; phone: string | nul
 export function CustomerForm({ customer }: { customer?: CustomerFormValues }) {
   const t = useTranslations("Customers");
   const { locked } = useBilling();
-  const [state, formAction, pending] = useActionState(customer ? editCustomer : createCustomer, undefined);
+  const [state, formAction, pending] = useActionState(steady(customer ? editCustomer : createCustomer), undefined);
   const [v, setV] = useState({
     name: customer?.name ?? "",
     phone: customer?.phone ?? "",

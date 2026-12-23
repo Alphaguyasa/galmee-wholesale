@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
 import { ethiopic, latin } from "../fonts";
+import { NotSent } from "@/components/galmee/not-sent";
 import "../globals.css";
 
 // Every page needs this request's CSP nonce, so nothing is prerendered.
@@ -46,6 +47,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
+        <NotSent lang={locale} />
       </body>
     </html>
   );

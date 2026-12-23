@@ -14,11 +14,12 @@ import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { quickPromiseDays } from "@/lib/promise";
 import { cn } from "@/lib/utils";
+import { steady } from "@/lib/galmee/steady";
 
 export function PromiseForm({ customerId, today, maxDay }: { customerId: string; today: string; maxDay: string }) {
   const t = useTranslations("Promises");
   const locale = useLocale() as AppLocale;
-  const [state, formAction, pending] = useActionState(addPromise, undefined);
+  const [state, formAction, pending] = useActionState(steady(addPromise), undefined);
   const quick = quickPromiseDays(today);
   const [day, setDay] = useState(quick[0].day);
   const outOfRange = day < today || day > maxDay;

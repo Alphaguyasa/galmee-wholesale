@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { checkTypedCount } from "@/lib/weekly-sms";
+import { steady } from "@/lib/galmee/steady";
 
 /**
  * Owner switch for the Monday balance SMS of the whole business. Turning it on messages every listed shop, so the
@@ -14,7 +15,7 @@ import { checkTypedCount } from "@/lib/weekly-sms";
  */
 export function WeeklySmsSwitch({ on, shops }: { on: boolean; shops: number }) {
   const t = useTranslations("Sms");
-  const [state, formAction, pending] = useActionState(switchWeeklySms, undefined);
+  const [state, formAction, pending] = useActionState(steady(switchWeeklySms), undefined);
   const [typed, setTyped] = useState("");
   const confirmId = useId();
   const hintId = useId();

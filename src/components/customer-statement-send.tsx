@@ -5,11 +5,12 @@ import { useTranslations } from "next-intl";
 import { CircleCheck, Send, TriangleAlert } from "lucide-react";
 import { sendCustomerStatement } from "@/actions/telegram";
 import { Button } from "@/components/ui/button";
+import { steady } from "@/lib/galmee/steady";
 
 /** Owner/manager on the shop page, once the shop is on Telegram: send it its statement now. */
 export function CustomerStatementSend({ customerId }: { customerId: string }) {
   const t = useTranslations("CustomerTelegram");
-  const [state, formAction, pending] = useActionState(sendCustomerStatement, undefined);
+  const [state, formAction, pending] = useActionState(steady(sendCustomerStatement), undefined);
 
   return (
     <form action={formAction} className="grid gap-2">

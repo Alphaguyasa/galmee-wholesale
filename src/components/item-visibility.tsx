@@ -4,11 +4,12 @@ import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { setItemVisible } from "@/actions/items";
 import { Button } from "@/components/ui/button";
+import { steady } from "@/lib/galmee/steady";
 
 /** Hides an item no longer sold, or shows it again. Easy to undo, so no question first. */
 export function ItemVisibility({ itemId, active, hasStock }: { itemId: string; active: boolean; hasStock: boolean }) {
   const t = useTranslations("Items");
-  const [state, action, pending] = useActionState(setItemVisible, undefined);
+  const [state, action, pending] = useActionState(steady(setItemVisible), undefined);
 
   return (
     <form action={action} className="grid justify-items-start gap-2 border-t pt-4">

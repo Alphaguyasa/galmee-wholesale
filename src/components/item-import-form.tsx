@@ -9,11 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { MAX_IMPORT_CHARS } from "@/lib/customer-import";
 import { MAX_ITEM_IMPORT_ROWS, planItemImport } from "@/lib/item-import";
+import { steady } from "@/lib/galmee/steady";
 
 /** Pick a CSV item list, see which items will be added (with opening stock) and which lines are skipped, then add them. */
 export function ItemImportForm({ existingNames }: { existingNames: string[] }) {
   const t = useTranslations("ItemImport");
-  const [state, formAction, pending] = useActionState(importItems, undefined);
+  const [state, formAction, pending] = useActionState(steady(importItems), undefined);
   const [csv, setCsv] = useState("");
   const [fileError, setFileError] = useState<string | null>(null);
   const plan = useMemo(() => (csv ? planItemImport(csv, existingNames) : null), [csv, existingNames]);

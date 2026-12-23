@@ -8,6 +8,7 @@ import { inviteCustomerTelegram } from "@/actions/telegram";
 import { printReceipt } from "@/components/galmee/print-receipt-button";
 import { ReceiptQr } from "@/components/galmee/receipt-qr";
 import { Button } from "@/components/ui/button";
+import { steady } from "@/lib/galmee/steady";
 
 /**
  * Owner/manager on the shop page: a one-time Telegram link for the shop, as a QR to scan at the counter, a link to
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
  */
 export function CustomerTelegramInvite({ customerId, shopName, businessName }: { customerId: string; shopName: string; businessName: string }) {
   const t = useTranslations("CustomerTelegram");
-  const [state, formAction, pending] = useActionState(inviteCustomerTelegram, undefined);
+  const [state, formAction, pending] = useActionState(steady(inviteCustomerTelegram), undefined);
   const [copied, setCopied] = useState(false);
   // The print slip goes straight under <body> (so only it prints); that needs the browser.
   const mounted = useSyncExternalStore(noop, () => true, () => false);

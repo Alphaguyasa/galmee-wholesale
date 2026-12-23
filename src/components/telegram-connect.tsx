@@ -6,10 +6,11 @@ import { Send, TriangleAlert } from "lucide-react";
 import { connectTelegram } from "@/actions/telegram";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { steady } from "@/lib/galmee/steady";
 
 export function TelegramConnect({ connected }: { connected: boolean }) {
   const t = useTranslations("Telegram");
-  const [state, formAction, pending] = useActionState(connectTelegram, undefined);
+  const [state, formAction, pending] = useActionState(steady(connectTelegram), undefined);
 
   if (state?.url) {
     return (

@@ -1,3 +1,5 @@
+import { typedNumber } from "@/lib/galmee/typed-number";
+
 /**
  * Retail / wholesale dual price. An item's core price is the retail price; an item may also have a wholesale
  * price, and a customer may be flagged as a wholesale buyer. A sale to a flagged customer uses the wholesale
@@ -38,11 +40,9 @@ export function effectivePrice(input: {
  * Accepts "1,250.50"; refuses negatives, more than 2 decimals and silly sizes.
  */
 export function parseWholesalePrice(raw: string): { ok: true; price: number | null } | { ok: false } {
-  const s = raw.trim().replace(/,/g, "");
-  if (s === "") return { ok: true, price: null };
-  if (!/^\d+(\.\d{1,2})?$/.test(s)) return { ok: false };
-  const n = Number(s);
-  if (!Number.isFinite(n) || n > MAX_WHOLESALE_PRICE) return { ok: false };
+  if (raw.trim() === "") return { ok: true, price: null };
+  const n = typedNumber(raw);
+  if (n === null || n > MAX_WHOLESALE_PRICE) return { ok: false };
   return { ok: true, price: n };
 }
 

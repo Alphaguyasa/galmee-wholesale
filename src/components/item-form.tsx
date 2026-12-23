@@ -1,5 +1,6 @@
 "use client";
 
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { startTransition, useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createItem, editItem } from "@/actions/items";
@@ -34,7 +35,7 @@ export type ItemFormValues = {
   unitLocked: boolean;
 };
 
-const amount = (text: string) => (text.trim() === "" ? Number.NaN : Number(text.trim()));
+const amount = (text: string) => typedNumber(text) ?? Number.NaN;
 
 /** Adds an item, or changes the one in `item`. */
 export function ItemForm({ item }: { item?: ItemFormValues }) {

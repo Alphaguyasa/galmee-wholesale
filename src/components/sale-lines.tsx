@@ -1,5 +1,6 @@
 "use client";
 
+import { typedNumber } from "@/lib/galmee/typed-number";
 import { useLocale, useTranslations } from "next-intl";
 import { Plus, Trash2 } from "lucide-react";
 import { ItemPicker } from "@/components/item-picker";
@@ -16,8 +17,7 @@ export type SaleLine = { key: number; item: string; qty: string; /** A price agr
 export const MAX_LINES = 30;
 
 export function toNumber(value: string): number {
-  const n = Number(value.replace(/,/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : 0;
+  return typedNumber(value, 3) ?? 0;
 }
 
 export const filledLines = (lines: readonly SaleLine[]) => lines.filter((l) => l.item && toNumber(l.qty) > 0);

@@ -2,6 +2,10 @@ import { z } from "zod";
 import { INVITE_CODE } from "@/lib/galmee/staff";
 import { PRICE_BATCH } from "@/lib/price-change";
 import { RETURN_METHODS } from "@/lib/sale-return";
+import { plainTyped } from "@/lib/galmee/typed-number";
+
+/** Numbers as people type them: "1,250.50" and "12,5". */
+const typed = <T extends z.ZodType>(number: T) => z.preprocess(plainTyped, number);
 
 export const MIN_PASSWORD = 10;
 
@@ -41,7 +45,7 @@ export const customerSchema = z.object({
   creditLimit: z
     .string()
     .trim()
-    .transform((v) => (v === "" ? null : Number(v.replace(/,/g, ""))))
+    .transform((v) => (v === "" ? null : Number(plainTyped(v))))
     .pipe(z.number().min(0).max(100_000_000).nullable()),
   notes: z
     .string()
@@ -58,7 +62,7 @@ export const promiseSchema = z.object({
   amount: z
     .string()
     .trim()
-    .transform((v) => (v === "" ? null : Number(v.replace(/,/g, ""))))
+    .transform((v) => (v === "" ? null : Number(plainTyped(v))))
     .pipe(z.number().positive().max(100_000_000).nullable()),
   note: z
     .string()
@@ -81,11 +85,11 @@ export function formToObject(formData: FormData, keys: readonly string[]) {
   return Object.fromEntries(keys.map((k) => [k, formData.get(k) ?? ""]));
 }
 
-const stockCount = z.coerce
+const stockCount = typed(z.coerce
   .number()
   .min(0)
   .max(10_000_000)
-  .refine((n) => Math.round(n * 1000) === n * 1000);
+  .refine((n) => Math.round(n * 1000) === n * 1000));
 
 /** `book` is the number the screen showed: a sale made meanwhile must not be written over. */
 export const correctBatchSchema = z.object({ item: uuidParam, batch: uuidParam, book: stockCount, found: stockCount });
@@ -110,18 +114,18 @@ export const STOCK_OUT_REASONS = ["damaged", "expired", "own_use", "returned", "
 
 export const stockOutSchema = z.object({
   item: uuidParam,
-  qty: z.coerce
+  qty: typed(z.coerce
     .number()
     .positive()
     .max(10_000_000)
-    .refine((n) => Math.round(n * 1000) === n * 1000),
+    .refine((n) => Math.round(n * 1000) === n * 1000)),
   reason: z.enum(STOCK_OUT_REASONS),
 });
 
 export const receiveStockSchema = z.object({
   item: uuidParam,
-  qty: z.coerce.number().positive().max(10_000_000),
-  cost: z.coerce.number().min(0).max(100_000_000),
+  qty: typed(z.coerce.number().positive().max(10_000_000)),
+  cost: typed(z.coerce.number().min(0).max(100_000_000)),
   batch: z
     .string()
     .trim()
@@ -140,16 +144,16 @@ export const itemSchema = z.object({
   nameAm: optionalName,
   nameOm: optionalName,
   unit: z.string().trim().min(1).max(20),
-  price: z.coerce.number().min(0).max(100_000_000),
-  cost: z.coerce.number().min(0).max(100_000_000),
-  reorderLevel: z.coerce.number().min(0).max(10_000_000),
+  price: typed(z.coerce.number().min(0).max(100_000_000)),
+  cost: typed(z.coerce.number().min(0).max(100_000_000)),
+  reorderLevel: typed(z.coerce.number().min(0).max(10_000_000)),
 });
 
 export const MAX_SALE_LINES = 30;
 
 const saleLineSchema = z.object({
   item: uuidParam,
-  qty: z.coerce.number().positive().max(10_000_000),
+  qty: typed(z.coerce.number().positive().max(10_000_000)),
   /** Agreed with the buyer; left out for the list price. */
   price: z
     .number()
@@ -175,7 +179,7 @@ export const creditSaleSchema = z.object({
       }
     })
     .pipe(z.array(saleLineSchema).min(1).max(MAX_SALE_LINES)),
-  paid: z.union([z.literal(""), z.coerce.number().min(0).max(100_000_000)]).transform((v) => (v === "" ? 0 : v)),
+  paid: z.union([z.literal(""), typed(z.coerce.number().min(0).max(100_000_000))]).transform((v) => (v === "" ? 0 : v)),
   method: z.enum(PAY_METHODS),
   due: z
     .union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)])
@@ -230,7 +234,7 @@ export const supplierEntrySchema = z.object({
   amount: z
     .string()
     .trim()
-    .transform((v) => Number(v.replace(/,/g, "")))
+    .transform((v) => Number(plainTyped(v)))
     .pipe(z.number().positive().max(100_000_000)),
   day: isoDay,
   due: z.union([z.literal(""), isoDay]).transform((v) => v || null),

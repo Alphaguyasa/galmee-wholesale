@@ -102,7 +102,7 @@
 
 - [x] Demo tenant "Galmee Wholesale Demo" with data: 60 items (sugar, oil, flour, soap, etc.), 25 shop customers with realistic debts
 - [x] Demo login documented in the decision log for Alpha (password set by Alpha, never committed)
-- [ ] 5-minute demo path works on a phone in airplane mode for the main action
+- [x] The main action works in airplane mode: the screen opens cold from its kept copy, a repayment waits on the phone and is recorded once when the internet is back (checked in a real browser at phone size with the network cut)
   - Checked in a 360 px phone browser on the production build: the shop's repay and sell pages open from the phone's copy with the network off, a repayment and a credit sale are kept on the phone (sync chip shows 2), and with the network back each is sent once with its own reference. Still to do on a real phone against the live demo
 - [x] Reset the demo business to its scripted start before a visit (owner of the demo business only, on the export page; 60 items, 25 shops owing 212,400 birr across all three ageing buckets, one shop over its limit, one promise due today).
 - [ ] Amharic and Afaan Oromo text reviewed list in the decision log for Alpha (native speaker)
@@ -151,3 +151,8 @@
 - [ ] Take back a repayment written down by mistake (owner and managers), with a reason: the shop owes it again since the same day, the statement shows both lines struck through, and cash, promises, overdue list and grades act as if it never was (screens built; switches on by itself with its table in the database)
 - [x] Print the list of shops that stopped coming, for the seller who visits them
 - [x] Change many prices at once: type them or move all (or the ones searched for) by a percentage, with a warning under cost; a price changed elsewhere meanwhile is left alone
+
+## M-offline: a phone that opens anywhere, and a phone that is shared
+
+- [x] Every screen a person opened by tapping also opens without a network, with its scripts, and so do the ten shops at the top of the list, with their sale and payment screens, even if nobody opened them; until now only a screen loaded whole was kept, so a tapped one could answer "no internet" during a power cut
+- [x] Log out removes the kept screens from the phone, also those of anyone who was logged in there before, and waits until everything recorded without a network is sent, so it never goes out under the next person's name

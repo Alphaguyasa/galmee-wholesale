@@ -96,7 +96,7 @@ export default async function SupplierPage({ params }: PageProps<"/[locale]/supp
                     {e.kind === "bill" ? "+" : "−"}
                     {formatBirr(e.amount, locale)}
                   </span>
-                  {e.after !== null ? <span className="num text-sm text-muted-foreground">{t("after", { amount: formatBirr(e.after, locale) })}</span> : null}
+                  {e.after !== null ? <span className="num text-sm text-muted-foreground">{e.after < 0 ? t("ahead", { amount: formatBirr(-e.after, locale) }) : t("after", { amount: formatBirr(e.after, locale) })}</span> : null}
                 </div>
               </li>
             ))}

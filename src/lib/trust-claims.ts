@@ -15,7 +15,7 @@ export const TRUST_CHECKLIST: TrustChecklist = {
   },
   // Owners can still delete a sale row (the deletion is written to the audit log). Not claimed until that is closed.
   ledger_no_delete: { live: false, evidence: "" },
-  server_copy: { live: true, evidence: "src/lib/galmee/offline-queue.test.ts src/lib/logout-cleanup.test.ts" },
+  server_copy: { live: true, evidence: "src/lib/galmee/offline-queue.test.ts src/lib/galmee/page-cache.test.ts" },
   // Needs the sign-out-everywhere database change to be live.
   sign_out_everywhere: { live: false, evidence: "" },
   offline_queue: { live: true, evidence: "src/lib/galmee/offline-chaos.test.ts src/lib/galmee/offline-queue.test.ts" },

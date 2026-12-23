@@ -1068,5 +1068,21 @@
     "optedOut": "{count, plural, other {Suuqonni #}} ergaan akka hin ergamneef waan gaafataniif hin tarreeffamne.",
     "empty": "Har'a namni barreessinuuf hin jiru.",
     "language": "Ergaan tokkoon tokkoon isaa afaan fuula suuqichaa irratti filatameen dha."
+  },
+  "HolidayStock": {
+    "link": "{holiday} dhufaa jira: bara darbe maal akka gurgurame, maal akka isin barbaachisu",
+    "title": "Qophii {holiday}",
+    "when": "{date}, {days, plural, =0 {har'a} other {guyyaa # booda}}",
+    "moon": "Guyyaan isaa ji'a hordofa; guyyaa tokkoon jijjiiramuu danda'a.",
+    "intro": "Bara darbe naannoo {holiday} ({range}) kana gurgurtan. Kan amma kuusaa keessa jiru irraa hir'ifameera.",
+    "short": "Kan bitamu",
+    "enough": "Gahaan jira",
+    "sold": "Yeroo sana {sold} · kuusaa keessa {onHand} {unit}",
+    "buy": "{qty} {unit}",
+    "cost": "Meeshaaleen hanqatan gatii dhumaa kaffaltaniin gara {amount} baasu.",
+    "withoutCost": "{count, plural, other {Meeshaaleen # gatii bittaa waan hin qabneef ida'ama keessa hin jiran.}}",
+    "none": "Bara darbe naannoo {holiday} gurgurtaan galmaa'e hin jiru. Bara dhufu lakkoofsi keessan asitti argama.",
+    "nothing": "Ayyaanni dhihoo hin jiru. Tarreen torban shan dura banama.",
+    "capped": "Gurgurtaan dubbifamuu danda'u caalaa ture; lakkoofsi dhugaa kana caala."
   }
 }

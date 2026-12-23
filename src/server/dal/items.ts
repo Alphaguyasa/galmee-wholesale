@@ -220,20 +220,24 @@ export async function listPriceListItems(locale: Locale): Promise<{ items: ItemR
 }
 
 /** Quantity sold and kept per item over the last 14 days (row-level security keeps it to this business). */
-export async function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: Map<string, number>; capped: boolean }> {
+export function soldLastTwoWeeks(now: Date = new Date()): Promise<{ sold: Map<string, number>; capped: boolean }> {
+  return soldBetween(new Date(now.getTime() - 14 * 86_400_000).toISOString(), now.toISOString(), 5000);
+}
+
+/** Quantity sold and kept per item from one moment up to (not including) another. */
+export async function soldBetween(from: string, until: string, cap = 15_000): Promise<{ sold: Map<string, number>; capped: boolean }> {
   const supabase = await createClient();
-  const since = new Date(now.getTime() - 14 * 86_400_000).toISOString();
-  const CAP = 5000;
   const { rows, capped } = await readPages(
-    (from, to) =>
+    (a, b) =>
       supabase
         .from("sales")
         .select("id, sale_lines(item_id, qty, wh_sale_return_lines(qty))")
-        .gte("created_at", since)
+        .gte("created_at", from)
+        .lt("created_at", until)
         .order("created_at", { ascending: false })
         .order("id")
-        .range(from, to),
-    CAP,
+        .range(a, b),
+    cap,
   );
   const sold = new Map<string, number>();
   for (const s of rows) for (const l of s.sale_lines) sold.set(l.item_id, (sold.get(l.item_id) ?? 0) + keptQty(l));

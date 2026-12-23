@@ -1,9 +1,13 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, ListChecks, Percent, PackageMinus, PackagePlus, Plus, ReceiptText, Search, Truck } from "lucide-react";
+import { CalendarHeart, ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, ListChecks, Percent, PackageMinus, PackagePlus, Plus, ReceiptText, Search, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
+import { addisDay } from "@/lib/galmee/eth-calendar";
+import { nextHolidayToPlan } from "@/lib/galmee/holiday-checklist";
+import { HOLIDAY_NAMES } from "@/lib/galmee/holidays";
+import { PLAN_DAYS } from "@/lib/holiday-list";
 import { margin } from "@/lib/item-book";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook } from "@/server/dal/item-book";
@@ -23,16 +27,18 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const removedId = uuidParam.safeParse(sp.removed);
   const pricedId = uuidParam.safeParse(sp.priced);
 
-  const [t, tp, tr, tsup, items, session, supplierBook] = await Promise.all([
+  const [t, tp, tr, tsup, th, items, session, supplierBook] = await Promise.all([
     getTranslations("Items"),
     getTranslations("PriceList"),
     getTranslations("Reorder"),
     getTranslations("Suppliers"),
+    getTranslations("HolidayStock"),
     listItems(query, locale),
     getSession(),
     hasSupplierBook(),
   ]);
   const canAdd = session.profile.role !== "staff";
+  const feast = canAdd ? nextHolidayToPlan(addisDay(), PLAN_DAYS) : null;
   const tools = [
     ...(supplierBook ? [{ href: "/suppliers", label: tsup("title"), icon: Truck }] : []),
     { href: "/items/reorder", label: tr("link"), icon: ClipboardList },
@@ -63,6 +69,13 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
         <p className="money mt-1 text-[2.5rem] leading-none">{formatQty(items.length)}</p>
         <p className="mt-2">{t("lowCount", { count: low })}</p>
       </section>
+
+      {feast ? (
+        <Link href="/items/holiday" prefetch={false} className="mx-4 mt-3 flex min-h-12 items-center gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm font-semibold md:mx-0">
+          <CalendarHeart className="size-5 shrink-0" aria-hidden />
+          <span className="min-w-0">{th("link", { holiday: HOLIDAY_NAMES[feast.holiday.code][locale] })}</span>
+        </Link>
+      ) : null}
 
       {received ? (
         <p role="status" className="mx-4 mt-4 rounded-md border border-primary bg-card px-3 py-2 md:mx-0">

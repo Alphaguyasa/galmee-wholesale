@@ -1068,5 +1068,21 @@
     "optedOut": "{count, plural, one {# shop asked for no messages and is not listed.} other {# shops asked for no messages and are not listed.}}",
     "empty": "There is nobody to write to today.",
     "language": "Each message is in the language set on the shop’s page."
+  },
+  "HolidayStock": {
+    "link": "{holiday} is coming: what sold last year, and what you need",
+    "title": "Getting ready for {holiday}",
+    "when": "{date}, {days, plural, =0 {today} one {in # day} other {in # days}}",
+    "moon": "The day follows the moon and may move by a day.",
+    "intro": "Around last year’s {holiday} ({range}) you sold this. What is in the store now is taken off.",
+    "short": "To buy",
+    "enough": "You have enough",
+    "sold": "Sold then {sold} · in the store {onHand} {unit}",
+    "buy": "{qty} {unit}",
+    "cost": "The missing goods cost about {amount} at the last price you paid.",
+    "withoutCost": "{count, plural, one {# item has no cost written down and is not in the sum.} other {# items have no cost written down and are not in the sum.}}",
+    "none": "No sales are recorded around last year’s {holiday}. Next year your own numbers will be here.",
+    "nothing": "No feast is near. The list opens five weeks before one.",
+    "capped": "There were more sales than could be read; the real numbers are higher."
   }
 }

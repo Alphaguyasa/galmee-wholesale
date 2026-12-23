@@ -38,10 +38,16 @@ export default async function WorthPage({ params }: PageProps<"/[locale]/reports
             <p className="text-sm text-muted-foreground">{t("explain")}</p>
           </div>
           {w.total > 0 ? (
-            <div className="flex h-4 gap-0.5 overflow-hidden rounded-sm" aria-hidden>
-              {w.stock > 0 ? <span className="bg-primary" style={{ width: `${stockShare}%` }} /> : null}
-              {w.owed > 0 ? <span className="min-w-0 flex-1 bg-owed" /> : null}
-            </div>
+            // An SVG, not a width style: the security policy refuses style attributes.
+            <svg viewBox="0 0 100 4" preserveAspectRatio="none" className="h-4 w-full rounded-sm" aria-hidden>
+              <rect width="100" height="4" className={w.owed > 0 ? "fill-owed" : "fill-primary"} />
+              {w.owed > 0 && w.stock > 0 ? (
+                <>
+                  <rect width={stockShare} height="4" className="fill-primary" />
+                  <rect x={stockShare} width="0.7" height="4" className="fill-background" />
+                </>
+              ) : null}
+            </svg>
           ) : null}
           <dl className="grid gap-3 sm:grid-cols-2">
             <div className="grid content-start gap-1 rounded-md border border-l-4 border-l-primary bg-card p-3">

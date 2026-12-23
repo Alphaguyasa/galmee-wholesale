@@ -49,7 +49,7 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
         <span className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
           <Link
             href={`/customers/${stop.customerId}`}
-            className="truncate font-bold text-primary underline underline-offset-4"
+            className="font-bold break-words text-primary underline underline-offset-4"
           >
             {stop.name}
           </Link>

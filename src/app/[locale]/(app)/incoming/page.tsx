@@ -46,7 +46,7 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
           <ul className="mt-2 divide-y divide-border border-y">
             {rows.map((r) => (
               <li key={r.eventId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 md:px-2">
-                <span className="truncate font-bold">{r.fromName ?? (r.fromPhone ? <span dir="ltr">{r.fromPhone}</span> : t("unknownSender"))}</span>
+                <span className="font-bold break-words">{r.fromName ?? (r.fromPhone ? <span dir="ltr">{r.fromPhone}</span> : t("unknownSender"))}</span>
                 <span className="money font-bold whitespace-nowrap text-money-in">{formatBirr(r.amount, locale)}</span>
                 <span className="col-span-2 text-sm text-muted-foreground">
                   {method(r.channel)}

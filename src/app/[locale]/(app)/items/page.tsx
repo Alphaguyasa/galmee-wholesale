@@ -138,14 +138,14 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
             return (
               <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 md:px-2">
                 <div className="grid min-w-0 gap-0.5">
-                  <Link href={`/items/${i.id}`} prefetch={false} className="-my-1.5 inline-block truncate py-1.5 font-bold text-primary underline-offset-4 hover:underline">
+                  <Link href={`/items/${i.id}`} prefetch={false} className="-my-1.5 inline-block break-words py-1.5 font-bold text-primary underline-offset-4 hover:underline">
                     {i.name}
                   </Link>
                   <span className={`money text-sm ${isLow ? "font-bold text-owed" : "text-muted-foreground"}`}>
                     {t("onHand", { qty: formatQty(i.onHand), unit: i.unit })}
                     {isLow ? ` · ${t("low")}` : ""}
                   </span>
-                  <span className="money truncate text-sm text-muted-foreground">{t("pricePer", { price: formatBirr(i.price, locale), unit: i.unit })}</span>
+                  <span className="text-sm break-words text-muted-foreground">{t("pricePer", { price: formatBirr(i.price, locale), unit: i.unit })}</span>
                   {canAdd ? (
                     <Link
                       href={`/items/${i.id}/wholesale`}
@@ -156,7 +156,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
                       <span className="sr-only">, {i.name}</span>
                     </Link>
                   ) : i.wholesalePrice !== null ? (
-                    <span className="money truncate text-sm text-muted-foreground">{t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) })}</span>
+                    <span className="text-sm break-words text-muted-foreground">{t("wholesaleShort", { price: formatBirr(i.wholesalePrice, locale) })}</span>
                   ) : null}
                 </div>
                 {canAdd ? (

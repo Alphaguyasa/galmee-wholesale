@@ -75,7 +75,7 @@ export function CustomerImportForm({ existingPhones }: { existingPhones: string[
             <ul className="grid gap-1 text-sm">
               {plan.rows.slice(0, 5).map((r) => (
                 <li key={r.line} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                  <span className="truncate">{r.name}</span>
+                  <span className="min-w-0 break-words">{r.name}</span>
                   <span dir="ltr" className="num text-muted-foreground">
                     {r.phone ?? "—"}
                   </span>

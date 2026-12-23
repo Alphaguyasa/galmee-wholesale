@@ -81,7 +81,7 @@ export function ItemImportForm({ existingNames }: { existingNames: string[] }) {
             <ul className="grid gap-1 text-sm">
               {plan.rows.slice(0, 5).map((r) => (
                 <li key={r.line} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
-                  <span className="truncate">{r.nameEn}</span>
+                  <span className="min-w-0 break-words">{r.nameEn}</span>
                   <span className="num text-muted-foreground">{t("rowDetail", { price: r.price, unit: r.unit, qty: r.qty })}</span>
                 </li>
               ))}

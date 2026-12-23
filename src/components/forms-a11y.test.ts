@@ -61,7 +61,7 @@ const cases: [string, () => ReactElement][] = [
       }),
   ],
   ["CashSaleForm", () => createElement(CashSaleForm, { userId: "u1", items: [{ id: "i1", name: "Sugar 50 kg", unit: "sack", price: 650000, onHand: 12 }] })],
-  ["ReceiveStockForm", () => createElement(ReceiveStockForm, { itemId: "i1", unit: "sack", lastCost: 600000 })],
+  ["ReceiveStockForm", () => createElement(ReceiveStockForm, { itemId: "i1", unit: "sack", lastCost: 600000, suppliers: [{ id: "s1", name: "Sugar factory" }] })],
   ["StockOutForm", () => createElement(StockOutForm, { itemId: "i1", unit: "sack" })],
   ["WholesalePriceForm", () => createElement(WholesalePriceForm, { itemId: "i1", unit: "sack", current: 640000 })],
   ["SupplierForm", () => createElement(SupplierForm, { supplier: { id: "s1", name: "Sugar factory", phone: null, note: null, active: true } })],

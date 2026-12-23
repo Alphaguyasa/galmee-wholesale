@@ -299,7 +299,10 @@
     "priceTooLowLink": "ዋጋዎቹን ይመልከቱ",
     "toolCount": "መጋዘን ቁጠር",
     "toolChangePrices": "ብዙ ዋጋዎችን ቀይር",
-    "firstRows": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይፈልጉ።"
+    "firstRows": "ከ{count} የመጀመሪያዎቹ {shown}። ለማጥበብ ይፈልጉ።",
+    "onCreditFrom": "በዱቤ ከማን ተወሰደ",
+    "notOnCredit": "በዱቤ አይደለም",
+    "onCreditHint": "የዚህ ዕቃ ዋጋ ለአቅራቢው ባለብዎት ዕዳ ላይ ይጨመራል።"
   },
   "Sales": {
     "title": "ለ{name} በዱቤ ስጥ",
@@ -1044,6 +1047,7 @@
     "errorNameTaken": "በዚህ ስም አቅራቢ አለዎት።",
     "errorLocked": "ክፍያው እስኪፈጸም ድረስ መተግበሪያው ለማየት ብቻ ነው።",
     "errorRole": "ይህን ማድረግ የሚችሉት ባለቤቱና አስተዳዳሪዎች ብቻ ናቸው።",
-    "errorSave": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።"
+    "errorSave": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+    "goodsInDebtNot": "ዕቃው በክምችት ገብቷል፣ ዕዳው ግን አልተመዘገበም። እዚህ ያስቀምጡት።"
   }
 }

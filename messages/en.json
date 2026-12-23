@@ -299,7 +299,10 @@
     "priceTooLowLink": "Check the prices",
     "toolCount": "Count the store",
     "toolChangePrices": "Change many prices",
-    "firstRows": "First {shown} of {count}. Search to narrow the list."
+    "firstRows": "First {shown} of {count}. Search to narrow the list.",
+    "onCreditFrom": "Taken on credit from",
+    "notOnCredit": "Not on credit",
+    "onCreditHint": "The cost of this delivery is added to what you owe them."
   },
   "Sales": {
     "title": "Give on credit to {name}",
@@ -1044,6 +1047,7 @@
     "errorNameTaken": "You already have a supplier with this name.",
     "errorLocked": "The app is read-only until the subscription is paid.",
     "errorRole": "Only the owner and managers can do this.",
-    "errorSave": "It could not be saved. Try again."
+    "errorSave": "It could not be saved. Try again.",
+    "goodsInDebtNot": "The goods are in the stock, but the debt could not be written down. Save it here."
   }
 }

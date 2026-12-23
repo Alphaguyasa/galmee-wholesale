@@ -76,7 +76,20 @@ export function SupplierForm({ supplier }: { supplier?: { id: string; name: stri
 }
 
 /** A bill (goods taken on credit) or a payment to the supplier. */
-export function SupplierEntryForm({ supplierId, kind, owed, today }: { supplierId: string; kind: "bill" | "payment"; owed: number; today: string }) {
+export function SupplierEntryForm({
+  supplierId,
+  kind,
+  owed,
+  today,
+  start,
+}: {
+  supplierId: string;
+  kind: "bill" | "payment";
+  owed: number;
+  today: string;
+  /** Filled in beforehand: a delivery whose debt could not be written down. */
+  start?: { amount: string; note: string };
+}) {
   const t = useTranslations("Suppliers");
   const tc = useTranslations("Customers");
   const ts = useTranslations("Sales");
@@ -84,7 +97,7 @@ export function SupplierEntryForm({ supplierId, kind, owed, today }: { supplierI
   const [clientRef] = useState(() => crypto.randomUUID());
   const [day, setDay] = useState(today);
   const [due, setDue] = useState("");
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(start?.amount ?? "");
   const wrongDay = day > today || day < shiftIsoDay(today, -366);
   const wrongDue = due !== "" && due < day;
 
@@ -146,7 +159,7 @@ export function SupplierEntryForm({ supplierId, kind, owed, today }: { supplierI
       ) : null}
       <div className="grid gap-2">
         <Label htmlFor="note">{t("entryNote")}</Label>
-        <Input id="note" name="note" maxLength={200} autoComplete="off" className="h-12 text-base" />
+        <Input id="note" name="note" maxLength={200} autoComplete="off" defaultValue={start?.note} className="h-12 text-base" />
       </div>
     </SupplierFrame>
   );

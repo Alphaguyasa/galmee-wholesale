@@ -214,6 +214,8 @@ export const supplierSchema = z.object({
   note: shortNote(300),
 });
 
+export const creditDeliverySchema = z.object({ supplier: uuidParam, clientRef: uuidParam });
+
 export const supplierEntrySchema = z.object({
   supplier: uuidParam,
   kind: z.enum(["bill", "payment"]),

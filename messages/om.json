@@ -299,7 +299,10 @@
     "priceTooLowLink": "Gatiiwwan ilaali",
     "toolCount": "Kuusaa lakkaa'i",
     "toolChangePrices": "Gatii baay'ee jijjiiri",
-    "firstRows": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barbaadi."
+    "firstRows": "{count} keessaa {shown} jalqabaa. Dhiphisuuf barbaadi.",
+    "onCreditFrom": "Liqaan eenyu irraa fudhatame",
+    "notOnCredit": "Liqaan miti",
+    "onCreditHint": "Gatiin meeshaa kanaa liqaa dhiyeessaa kanaa irratti dabalama."
   },
   "Sales": {
     "title": "Liqiidhaan {name}f kenni",
@@ -1044,6 +1047,7 @@
     "errorNameTaken": "Dhiyeessaan maqaa kana qabu duraan jira.",
     "errorLocked": "Hanga kaffaltiin raawwatutti appichi ilaaluuf qofa.",
     "errorRole": "Kana gochuu kan danda'an abbaa qabeenyaa fi hoggantoota qofa.",
-    "errorSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa."
+    "errorSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
+    "goodsInDebtNot": "Meeshaan kuusaa galeera, liqaan garuu hin galmoofne. Asitti olkaa'aa."
   }
 }

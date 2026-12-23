@@ -10,7 +10,9 @@ import { addItem, addItems, getItem, listItemNames, receiveStock, stockOut } fro
 import { correctBatch, setItemActive, updateItem } from "@/server/dal/item-book";
 import { setPrice } from "@/server/dal/shelf";
 import { getSession, redirectTo } from "@/server/dal/session";
-import { correctBatchSchema, formToObject, itemSchema, priceChangeSchema, priceChangesSchema, shelfCountSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
+import { recordSupplierEntry } from "@/server/dal/suppliers";
+import { addisToday } from "@/lib/daily-cash";
+import { correctBatchSchema, creditDeliverySchema, formToObject, itemSchema, priceChangeSchema, priceChangesSchema, shelfCountSchema, receiveStockSchema, stockOutSchema, uuidParam } from "@/server/validation";
 import { canSetWholesale, parseWholesalePrice } from "@/lib/wholesale-price";
 import { setItemWholesalePrice } from "@/server/dal/wholesale-prices";
 import type { FormState } from "./auth";
@@ -30,8 +32,20 @@ export async function addStock(_prev: FormState, formData: FormData): Promise<Fo
   const item = await getItem(parsed.data.item, (await getLocale()) as AppLocale);
   if (!item) return { error: "errorSave" };
 
+  // Goods taken on credit also go into the supplier's book. The choice is checked before anything is written.
+  const onCredit = formData.get("supplier") ? creditDeliverySchema.safeParse(formToObject(formData, ["supplier", "clientRef"])) : null;
+  if (onCredit && !onCredit.success) return { error: "errorSave" };
+
   const { ok } = await receiveStock(parsed.data);
   if (!ok) return { error: "errorSave" };
+  const amount = Math.round(parsed.data.qty * parsed.data.cost * 100) / 100;
+  if (onCredit && amount > 0) {
+    const { supplier, clientRef } = onCredit.data;
+    const note = `${item.name} × ${parsed.data.qty}`.slice(0, 200);
+    const bill = await recordSupplierEntry({ supplier, kind: "bill", amount, clientRef, day: addisToday(), due: null, method: null, note });
+    // The goods are in; only the debt is missing. Sent back here, the delivery would be written twice.
+    if (!bill.ok) return redirectTo(`/suppliers/${supplier}/bill?${new URLSearchParams({ amount: String(amount), note })}`);
+  }
   return redirectTo(`/items?received=${item.id}`);
 }
 

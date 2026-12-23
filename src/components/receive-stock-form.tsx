@@ -1,18 +1,39 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { addStock } from "@/actions/items";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function ReceiveStockForm({ itemId, unit, lastCost }: { itemId: string; unit: string; lastCost: number }) {
+export function ReceiveStockForm({
+  itemId,
+  unit,
+  lastCost,
+  suppliers = [],
+}: {
+  itemId: string;
+  unit: string;
+  lastCost: number;
+  /** The suppliers to choose from when goods are taken on credit; none when the business keeps no supplier book. */
+  suppliers?: { id: string; name: string }[];
+}) {
   const t = useTranslations("Items");
   const [state, formAction, pending] = useActionState(addStock, undefined);
+  // For the supplier's book: a delivery sent twice is owed once.
+  const [clientRef] = useState(() => crypto.randomUUID());
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <form
+      onSubmit={(e) => {
+        // Not `action=`: that empties the form when the server refuses it.
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className="grid gap-4"
+    >
       <input type="hidden" name="item" value={itemId} />
       <div className="grid gap-2">
         <Label htmlFor="qty">{t("qty", { unit })}</Label>
@@ -37,6 +58,23 @@ export function ReceiveStockForm({ itemId, unit, lastCost }: { itemId: string; u
           {t("batchHint")}
         </p>
       </div>
+      {suppliers.length > 0 ? (
+        <div className="grid gap-2">
+          <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
+          <Label htmlFor="supplier">{t("onCreditFrom")}</Label>
+          <select id="supplier" name="supplier" defaultValue="" aria-describedby="supplier-hint" className="h-12 rounded-md border border-input bg-card px-3 text-base">
+            <option value="">{t("notOnCredit")}</option>
+            {suppliers.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+          <p id="supplier-hint" className="text-sm text-muted-foreground">
+            {t("onCreditHint")}
+          </p>
+        </div>
+      ) : null}
       {state?.error ? (
         <p role="alert" className="text-sm text-destructive">
           {t(state.error)}

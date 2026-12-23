@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderTelegramText } from "@/lib/galmee/receipt";
-import { receiptSendError } from "./receipt-telegram";
+import { plainText, receiptSendError } from "./receipt-telegram";
 import { creditSaleReceiptData, repaymentReceiptData } from "./wholesale-receipt";
 
 describe("receiptSendError", () => {
@@ -38,5 +38,11 @@ describe("the text the shop gets", () => {
     );
     expect(text).toContain("WR-000007");
     expect(text).toContain("500.00");
+  });
+});
+
+describe("plainText", () => {
+  it("keeps the words and drops the marks and the link", () => {
+    expect(plainText('<b>Receipt</b>\nOil &lt;5 l&gt; &amp; sugar\n<a href="https://x.example/v?a=1&amp;b=2">Check this receipt</a>\n&amp;lt;')).toBe("Receipt\nOil <5 l> & sugar\n&lt;");
   });
 });

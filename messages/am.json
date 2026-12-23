@@ -164,7 +164,8 @@
     "roundHeading": "የዛሬ ዙር፦ {count} ሱቆች",
     "roundHint": "መጀመሪያ ዛሬ ለመክፈል ቃል የገቡ፣ ከዚያ ቃላቸውን ያላከበሩ፣ ከዚያ የቆየ ዕዳ ያለባቸው።",
     "laterHeading": "ለሌላ ቀን ቃል የገቡ ሱቆች፦ {count}",
-    "promisedFor": "ቃል የገቡበት ቀን፦ {date}"
+    "promisedFor": "ቃል የገቡበት ቀን፦ {date}",
+    "messages": "ለሱቆቹ መልእክት ይጻፉ"
   },
   "Items": {
     "title": "በመጋዘን ያሉ ዕቃዎች",
@@ -1052,6 +1053,20 @@
     "errorLocked": "ክፍያው እስኪፈጸም ድረስ መተግበሪያው ለማየት ብቻ ነው።",
     "errorRole": "ይህን ማድረግ የሚችሉት ባለቤቱና አስተዳዳሪዎች ብቻ ናቸው።",
     "errorSave": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
-    "goodsInDebtNot": "ዕቃው በክምችት ገብቷል፣ ዕዳው ግን አልተመዘገበም። እዚህ ያስቀምጡት።"
+    "goodsInDebtNot": "ዕቃው በክምችት ገብቷል፣ ዕዳው ግን አልተመዘገበም። እዚህ ያስቀምጡት።",
+    "homeLate": "{count, plural, other {# አቅራቢዎች የመክፈያ ቀናቸው አልፏል}}",
+    "homeSoon": "{count, plural, other {በዚህ ሳምንት የሚከፈሉ #}}"
+  },
+  "ShopMessages": {
+    "title": "ለሱቆች መልእክት",
+    "today": "ዛሬ ለመክፈል ቃል የገቡ",
+    "tomorrow": "ነገ ለመክፈል ቃል የገቡ",
+    "broken": "ቃላቸውን ያላከበሩ",
+    "old": "ከ30 ቀን በላይ የቆየ ዱቤ",
+    "other": "ዱቤ ያለባቸው",
+    "detail": "{amount} · {lang}",
+    "optedOut": "{count, plural, other {# ሱቆች}} መልእክት እንዳይላክላቸው ስለጠየቁ አልተዘረዘሩም።",
+    "empty": "ዛሬ የሚጻፍለት ሱቅ የለም።",
+    "language": "እያንዳንዱ መልእክት በሱቁ ገጽ ላይ በተመረጠው ቋንቋ ነው።"
   }
 }

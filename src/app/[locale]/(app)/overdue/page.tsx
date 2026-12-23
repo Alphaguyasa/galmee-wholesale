@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { CalendarCheck, CalendarClock, CalendarX, Clock, Phone } from "lucide-react";
+import { CalendarCheck, CalendarClock, CalendarX, Clock, MessageSquareText, Phone } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { planRound, stopsToday, type RoundStop } from "@/lib/collection";
@@ -147,6 +148,14 @@ export default async function OverduePage({ params }: PageProps<"/[locale]/overd
         <p className="px-4 py-8 md:px-0">{t("empty")}</p>
       ) : (
         <>
+          <div className="px-4 pt-4 md:px-0">
+            <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">
+              <Link href="/overdue/messages" prefetch={false}>
+                <MessageSquareText aria-hidden />
+                {t("messages")}
+              </Link>
+            </Button>
+          </div>
           <section aria-labelledby="round-heading" className="mt-4">
             <h2 id="round-heading" className="px-4 text-lg font-bold md:px-0">
               {t("roundHeading", { count: stopsToday(stops) })}

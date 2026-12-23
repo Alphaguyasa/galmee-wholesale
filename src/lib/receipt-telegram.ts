@@ -15,3 +15,14 @@ const CODES: [string, ReceiptSendError][] = [
 export function receiptSendError(message: string): ReceiptSendError {
   return CODES.find(([code]) => message.includes(code))?.[1] ?? "tgError";
 }
+
+/** A Telegram message without its marks, for an SMS. A link has no words of its own there and is left out. */
+export function plainText(html: string): string {
+  return html
+    .replace(/<a [^>]*>[^<]*<\/a>\n?/g, "")
+    .replace(/<\/?b>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&");
+}

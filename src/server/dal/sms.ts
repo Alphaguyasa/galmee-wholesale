@@ -59,6 +59,18 @@ export async function setCustomerSms(customerId: string, pref: { optedOut: boole
 const PAGE = 1000;
 const MAX_ROWS = 20_000;
 
+/** The language and "no SMS" of every shop that has a choice written down. */
+export async function listSmsPrefs(): Promise<Map<string, SmsPref>> {
+  const supabase = await createClient();
+  const { data, error } = await readAllPages<{ customer_id: string; opted_out: boolean; lang: string }>(
+    (from, to) => supabase.from("wh_customer_sms").select("customer_id, opted_out, lang").order("customer_id").range(from, to),
+    PAGE,
+    MAX_ROWS,
+  );
+  if (error || !data) throw new Error("sms_prefs_load_failed");
+  return new Map(data.map((r) => [r.customer_id, toPref(r)]));
+}
+
 /** Shops owing more than the SMS minimum, and every shop's SMS choice, for the "next Monday" preview. */
 export async function getWeeklySmsInputs(): Promise<{ customers: SmsCandidate[]; prefs: Map<string, SmsPref> }> {
   const supabase = await createClient();
@@ -74,15 +86,11 @@ export async function getWeeklySmsInputs(): Promise<{ customers: SmsCandidate[];
       PAGE,
       MAX_ROWS,
     ),
-    readAllPages<{ customer_id: string; opted_out: boolean; lang: string }>(
-      (from, to) => supabase.from("wh_customer_sms").select("customer_id, opted_out, lang").order("customer_id").range(from, to),
-      PAGE,
-      MAX_ROWS,
-    ),
+    listSmsPrefs(),
   ]);
-  if (debtors.error || !debtors.data || prefs.error || !prefs.data) throw new Error("sms_preview_load_failed");
+  if (debtors.error || !debtors.data) throw new Error("sms_preview_load_failed");
   return {
     customers: debtors.data.flatMap((r) => (r.customer_id ? [{ id: r.customer_id, phone: r.phone, balance: r.balance ?? 0 }] : [])),
-    prefs: new Map(prefs.data.map((r) => [r.customer_id, toPref(r)])),
+    prefs,
   };
 }

@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { HandCoins, Plus, Search, Users } from "lucide-react";
+import { HandCoins, Plus, Search, Truck, Users } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { OwedBar } from "@/components/owed-bar";
@@ -12,6 +12,9 @@ import { LIST_ROWS, getOwedSummary, listCustomers } from "@/server/dal/customers
 import { searchParam } from "@/server/validation";
 import { countGrades, filterByGrade, GRADES, parseGrade } from "@/lib/grade";
 import { listGrades } from "@/server/dal/grades";
+import { addisToday, shiftIsoDay } from "@/lib/daily-cash";
+import { dueCounts, SOON_DAYS } from "@/lib/supplier-book";
+import { listSuppliers } from "@/server/dal/suppliers";
 import { cn } from "@/lib/utils";
 import { ThemeSetting } from "@/components/galmee/theme-setting";
 
@@ -23,14 +26,18 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
   const parsed = searchParam.safeParse(typeof sp.q === "string" ? sp.q : "");
   const query = parsed.success ? parsed.data : "";
 
-  const [t, tg, tSale, allCustomers, summary, grades] = await Promise.all([
+  const [t, tg, tSale, allCustomers, summary, grades, suppliers, tSup] = await Promise.all([
     getTranslations("Customers"),
     getTranslations("Grade"),
     getTranslations("CashSale"),
     listCustomers(query),
     getOwedSummary(),
     listGrades(),
+    listSuppliers(),
+    getTranslations("Suppliers"),
   ]);
+  const today = addisToday();
+  const due = dueCounts(suppliers ?? [], today, shiftIsoDay(today, SOON_DAYS));
   const grade = grades.size > 0 ? parseGrade(sp.grade) : null;
   const customers = filterByGrade(allCustomers, grades, grade);
   const counts = countGrades(grades);
@@ -66,6 +73,15 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
           className="h-12 bg-card pl-10 text-base"
         />
       </form>
+
+      {due.late + due.soon > 0 ? (
+        <Link href="/suppliers" prefetch={false} className={cn("mx-4 mt-3 flex min-h-12 items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold md:mx-0", due.late > 0 ? "border-owed text-owed" : "border-input bg-card")}>
+          <Truck className="size-5 shrink-0" aria-hidden />
+          <span className="min-w-0">
+            {[due.late > 0 ? tSup("homeLate", { count: due.late }) : null, due.soon > 0 ? tSup("homeSoon", { count: due.soon }) : null].filter(Boolean).join(" · ")}
+          </span>
+        </Link>
+      ) : null}
 
       <div className="px-4 pt-3 md:px-0">
         <Button asChild variant="outline" className="h-auto min-h-12 whitespace-normal">

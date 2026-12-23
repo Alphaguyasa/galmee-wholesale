@@ -4,7 +4,8 @@ import { Check } from "lucide-react";
 import { PrintReceiptButton } from "@/components/galmee/print-receipt-button";
 import { Receipt } from "@/components/galmee/receipt";
 import { ReceiptTelegram } from "@/components/receipt-telegram";
-import { getReceiptTelegram } from "@/server/dal/receipt-telegram";
+import { SendText } from "@/components/galmee/send-text";
+import { getReceiptTelegram, getReceiptText } from "@/server/dal/receipt-telegram";
 import { ReceiptWidthToggle, receiptWidthParam } from "@/components/receipt-width-toggle";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
@@ -32,7 +33,7 @@ export default async function PaymentReceiptPage({
   if (!payment) notFound();
   const words = voidStrings(locale);
   // A receipt for money that was never paid is not printed or sent again.
-  const telegram = undo.taken ? null : await getReceiptTelegram("repayment", payment.id, payment.customerId);
+  const [telegram, message] = undo.taken ? [null, null] : await Promise.all([getReceiptTelegram("repayment", payment.id, payment.customerId), getReceiptText("repayment", payment.id, payment.customerId).catch(() => null)]);
 
   const data = repaymentReceiptData(payment, {
     tenant: { name: tenant.name },
@@ -77,6 +78,7 @@ export default async function PaymentReceiptPage({
           <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
         </div>
       )}
+      {message ? <SendText phone={message.phone} text={message.text} lang={locale} /> : null}
       {telegram ? <ReceiptTelegram kind="repayment" id={payment.id} customerId={payment.customerId} {...telegram} /> : null}
       {undo.available && !undo.taken && (profile.role === "owner" || profile.role === "manager") ? (
         <Link href={`/customers/${payment.customerId}/payments/${payment.id}/back`} prefetch={false} className="inline-flex min-h-12 w-fit items-center text-primary underline underline-offset-4 print:hidden">

@@ -4,7 +4,8 @@ import { Check } from "lucide-react";
 import { PrintReceiptButton } from "@/components/galmee/print-receipt-button";
 import { Receipt } from "@/components/galmee/receipt";
 import { ReceiptTelegram } from "@/components/receipt-telegram";
-import { getReceiptTelegram } from "@/server/dal/receipt-telegram";
+import { SendText } from "@/components/galmee/send-text";
+import { getReceiptTelegram, getReceiptText } from "@/server/dal/receipt-telegram";
 import { ReceiptWidthToggle, receiptWidthParam } from "@/components/receipt-width-toggle";
 import { ForgetDraft } from "@/components/forget-draft";
 import { Link } from "@/i18n/navigation";
@@ -28,7 +29,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
 
   const [{ tenant, profile, userId }, t, sale, back] = await Promise.all([getSession(), getTranslations("Receipt"), getSaleReceipt(saleId, id, locale), getSaleReturns(saleId)]);
   if (!sale) notFound();
-  const telegram = await getReceiptTelegram("sale", sale.id, id);
+  const [telegram, message] = await Promise.all([getReceiptTelegram("sale", sale.id, id), getReceiptText("sale", sale.id, id).catch(() => null)]);
 
   const data = creditSaleReceiptData(sale, {
     tenant: { name: tenant.name },
@@ -65,6 +66,7 @@ export default async function SaleReceiptPage({ params, searchParams }: PageProp
       <div className="print:hidden">
         <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
       </div>
+      {message ? <SendText phone={message.phone} text={message.text} lang={locale} /> : null}
       {telegram ? <ReceiptTelegram kind="sale" id={sale.id} customerId={id} {...telegram} /> : null}
       {back ? <SaleReturns sale={sale} back={back} canReturn={profile.role === "owner" || profile.role === "manager"} /> : null}
     </div>

@@ -164,7 +164,8 @@
     "roundHeading": "Marsaa har'aa: suuqii {count}",
     "roundHint": "Jalqaba warra har'a kaffaluuf waadaa galan, itti aansee warra waadaa cabsan, booda liqaa durii.",
     "laterHeading": "Suuqii guyyaa biraaf waadaa galan: {count}",
-    "promisedFor": "Guyyaa waadaa: {date}"
+    "promisedFor": "Guyyaa waadaa: {date}",
+    "messages": "Suuqotaaf barreessi"
   },
   "Items": {
     "title": "Meeshaalee kuusaa keessa jiran",
@@ -1052,6 +1053,20 @@
     "errorLocked": "Hanga kaffaltiin raawwatutti appichi ilaaluuf qofa.",
     "errorRole": "Kana gochuu kan danda'an abbaa qabeenyaa fi hoggantoota qofa.",
     "errorSave": "Olkaa'uun hin danda'amne. Irra deebi'aa yaalaa.",
-    "goodsInDebtNot": "Meeshaan kuusaa galeera, liqaan garuu hin galmoofne. Asitti olkaa'aa."
+    "goodsInDebtNot": "Meeshaan kuusaa galeera, liqaan garuu hin galmoofne. Asitti olkaa'aa.",
+    "homeLate": "{count, plural, other {Dhiyeessitoota # guyyaan kaffaltii isaanii darbe}}",
+    "homeSoon": "{count, plural, other {Torban kana kan kaffalaman #}}"
+  },
+  "ShopMessages": {
+    "title": "Ergaa suuqotaaf",
+    "today": "Har'a kaffaluuf kan waadaa galan",
+    "tomorrow": "Boru kaffaluuf kan waadaa galan",
+    "broken": "Waadaa kan hin eegne",
+    "old": "Liqii guyyaa 30 ol ture",
+    "other": "Kan liqii qaban",
+    "detail": "{amount} · {lang}",
+    "optedOut": "{count, plural, other {Suuqonni #}} ergaan akka hin ergamneef waan gaafataniif hin tarreeffamne.",
+    "empty": "Har'a namni barreessinuuf hin jiru.",
+    "language": "Ergaan tokkoon tokkoon isaa afaan fuula suuqichaa irratti filatameen dha."
   }
 }

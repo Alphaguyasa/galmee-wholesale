@@ -169,3 +169,9 @@
 - [ ] What you owe: suppliers with what was taken on credit and what was paid, whom to pay first, a delivery taken on credit goes in both books at once, late bills, and a wrong line struck out with a reason; also counted under "Where your money is" (screens built, owner and managers only; switches on by itself with its tables in the database)
 - [x] Sales by shop takes off what was brought back: bought, brought back, kept and left on credit, per shop; a cash sale has a name in the sales list instead of an empty place
 - [x] A price agreed with the buyer: owner and managers can type another price for one line of a credit or cash sale, with a warning when it is below what the goods cost; staff sell at the list price
+
+## M-reach: shops hear from you without a paid service
+
+- [x] Reminders to shops from the seller's own phone: who promised to pay today or tomorrow, who broke the promise, who owes longest, each written in that shop's language with the promised sum and day; the list remembers who was written to and leaves out who asked for no messages
+- [x] A credit sale or a payment as a text message or shared, with the goods, in the shop's language
+- [x] Amounts with a comma are read the way they were meant (1,250 and 12,5) in every form

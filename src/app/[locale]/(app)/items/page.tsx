@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, ListChecks, Percent, PackageMinus, PackagePlus, Plus, ReceiptText, Search } from "lucide-react";
+import { ChevronDown, ClipboardList, Coins, EyeOff, Hourglass, ListChecks, Percent, PackageMinus, PackagePlus, Plus, ReceiptText, Search, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -9,6 +9,7 @@ import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook } from "@/server/dal/item-book";
 import { LIST_ROWS, listItems } from "@/server/dal/items";
 import { getSession } from "@/server/dal/session";
+import { hasSupplierBook } from "@/server/dal/suppliers";
 import { searchParam, uuidParam } from "@/server/validation";
 
 export default async function ItemsPage({ params, searchParams }: PageProps<"/[locale]/items">) {
@@ -22,15 +23,18 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const removedId = uuidParam.safeParse(sp.removed);
   const pricedId = uuidParam.safeParse(sp.priced);
 
-  const [t, tp, tr, items, session] = await Promise.all([
+  const [t, tp, tr, tsup, items, session, supplierBook] = await Promise.all([
     getTranslations("Items"),
     getTranslations("PriceList"),
     getTranslations("Reorder"),
+    getTranslations("Suppliers"),
     listItems(query, locale),
     getSession(),
+    hasSupplierBook(),
   ]);
   const canAdd = session.profile.role !== "staff";
   const tools = [
+    ...(supplierBook ? [{ href: "/suppliers", label: tsup("title"), icon: Truck }] : []),
     { href: "/items/reorder", label: tr("link"), icon: ClipboardList },
     { href: "/items/price-list", label: tp("link"), icon: ReceiptText },
     ...(canAdd

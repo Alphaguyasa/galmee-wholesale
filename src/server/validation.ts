@@ -204,3 +204,27 @@ export const saleReturnSchema = z.object({
 });
 
 export const priceChangesSchema = z.array(priceChangeSchema).min(1).max(PRICE_BATCH);
+
+const isoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const shortNote = (max: number) => z.string().trim().max(max).transform((v) => v || null);
+
+export const supplierSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  phone: z.union([z.literal(""), phoneSchema]).transform((v) => v || null),
+  note: shortNote(300),
+});
+
+export const supplierEntrySchema = z.object({
+  supplier: uuidParam,
+  kind: z.enum(["bill", "payment"]),
+  clientRef: uuidParam,
+  amount: z
+    .string()
+    .trim()
+    .transform((v) => Number(v.replace(/,/g, "")))
+    .pipe(z.number().positive().max(100_000_000)),
+  day: isoDay,
+  due: z.union([z.literal(""), isoDay]).transform((v) => v || null),
+  method: z.union([z.literal(""), z.enum(PAY_METHODS)]).transform((v) => v || null),
+  note: shortNote(200),
+});

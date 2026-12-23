@@ -22,6 +22,7 @@ import { PromiseForm } from "./promise-form";
 import { ReceiveStockForm } from "./receive-stock-form";
 import { RepaymentForm } from "./repayment-form";
 import { StockOutForm } from "./stock-out-form";
+import { StrikeOutForm, SupplierEntryForm, SupplierForm } from "./supplier-forms";
 import { WholesalePriceForm } from "./wholesale-price-form";
 
 // Forms post to server actions and use the app router; the check only renders them.
@@ -29,6 +30,7 @@ vi.mock("@/actions/items", () => ({ createItem: async () => undefined, addStock:
 vi.mock("@/actions/customers", () => ({ createCustomer: async () => undefined, editCustomer: async () => undefined }));
 vi.mock("@/actions/sales", () => ({ giveOnCredit: async () => undefined, sellForCash: async () => ({ error: "errorSave" }) }));
 vi.mock("@/actions/promises", () => ({ addPromise: async () => undefined }));
+vi.mock("@/actions/suppliers", () => ({ saveSupplier: async () => undefined, saveSupplierEntry: async () => undefined, strikeOutEntry: async () => undefined }));
 vi.mock("@/actions/sms", () => ({ saveCustomerSms: async () => undefined }));
 vi.mock("@/lib/supabase/client", () => ({ createClient: () => ({}) }));
 vi.mock("@/i18n/navigation", () => ({
@@ -62,6 +64,10 @@ const cases: [string, () => ReactElement][] = [
   ["ReceiveStockForm", () => createElement(ReceiveStockForm, { itemId: "i1", unit: "sack", lastCost: 600000 })],
   ["StockOutForm", () => createElement(StockOutForm, { itemId: "i1", unit: "sack" })],
   ["WholesalePriceForm", () => createElement(WholesalePriceForm, { itemId: "i1", unit: "sack", current: 640000 })],
+  ["SupplierForm", () => createElement(SupplierForm, { supplier: { id: "s1", name: "Sugar factory", phone: null, note: null, active: true } })],
+  ["SupplierEntryForm (bill)", () => createElement(SupplierEntryForm, { supplierId: "s1", kind: "bill", owed: 0, today: TODAY })],
+  ["SupplierEntryForm (payment)", () => createElement(SupplierEntryForm, { supplierId: "s1", kind: "payment", owed: 500, today: TODAY })],
+  ["StrikeOutForm", () => createElement(StrikeOutForm, { supplierId: "s1", entryId: "e1" })],
   ["CustomerSmsForm", () => createElement(CustomerSmsForm, { customerId: "c1", optedOut: false, lang: "am" })],
 ];
 

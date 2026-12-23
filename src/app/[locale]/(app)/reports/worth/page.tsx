@@ -7,6 +7,8 @@ import { addisDay } from "@/lib/galmee/eth-calendar";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getSession } from "@/server/dal/session";
+import { supplierTotals } from "@/lib/supplier-book";
+import { listSuppliers } from "@/server/dal/suppliers";
 import { getWorth } from "@/server/dal/worth";
 
 /** Where the owner's money is today: in the store and with the shops. */
@@ -16,7 +18,8 @@ export default async function WorthPage({ params }: PageProps<"/[locale]/reports
   const locale = rawLocale as AppLocale;
   const [t, te, session] = await Promise.all([getTranslations("Worth"), getTranslations("Earnings"), getSession()]);
   if (session.profile.role === "staff") return redirect({ href: "/reports", locale });
-  const w = await getWorth(locale);
+  const [w, suppliers] = await Promise.all([getWorth(locale), listSuppliers()]);
+  const youOwe = suppliers ? supplierTotals(suppliers).owed : 0;
   const stockShare = w ? sharePercent(w.stock, w.total) : 0;
 
   return (
@@ -67,6 +70,14 @@ export default async function WorthPage({ params }: PageProps<"/[locale]/reports
               </dd>
             </div>
           </dl>
+          {youOwe > 0 ? (
+            <div className="grid gap-1 rounded-md border bg-card p-3">
+              <Link href="/suppliers" className="inline-flex min-h-11 w-fit items-center text-primary underline underline-offset-4">
+                {t("youOwe", { amount: formatBirr(youOwe, locale) })}
+              </Link>
+              <p className="font-bold">{t("left", { amount: formatBirr(Math.round((w.total - youOwe) * 100) / 100, locale) })}</p>
+            </div>
+          ) : null}
           {w.expired > 0 ? (
             <p role="note" className="rounded-md border border-warn p-3 text-sm">
               {t("expired", { amount: formatBirr(w.expired, locale) })}

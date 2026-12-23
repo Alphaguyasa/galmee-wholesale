@@ -288,11 +288,11 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                     {row.isDebt ? <ArrowUpRight className="size-4 shrink-0" aria-hidden /> : <ArrowDownLeft className="size-4 shrink-0" aria-hidden />}
                     {undone ? words[mark.kind] : row.isReturn ? t("broughtBack") : row.isDebt ? t("debt") : t("repayment")}
                   </span>
-                  <span className={`money whitespace-nowrap ${undone ? "text-muted-foreground line-through" : ""}`}>{formatBirr(row.amount, locale)}</span>
+                  <span className={`money text-right whitespace-nowrap ${undone ? "text-muted-foreground line-through" : ""}`}>{formatBirr(row.amount, locale)}</span>
                   <time dateTime={row.at} className="text-sm text-muted-foreground">
                     {formatEthiopianDate(row.at, locale)}
                   </time>
-                  <span className="money text-sm whitespace-nowrap text-muted-foreground">
+                  <span className="money text-right text-sm whitespace-nowrap text-muted-foreground">
                     {t("balanceAfter", { amount: formatBirr(row.balanceAfter, locale) })}
                   </span>
                   {row.isOpening ? (

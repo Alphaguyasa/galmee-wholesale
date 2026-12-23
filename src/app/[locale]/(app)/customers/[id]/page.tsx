@@ -209,8 +209,8 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             {sms.optedOut ? tsms("customerOff") : customer.phone ? tsms(`lang_${sms.lang}`) : tsms("customerNoPhone")}
           </dd>
           {sp.sms === "saved" ? (
-            <dd role="status" className="col-span-2 text-sm text-paid">
-              {tsms("savedShop")}
+            <dd className="col-span-2 text-sm text-paid">
+              <span role="status">{tsms("savedShop")}</span>
             </dd>
           ) : null}
           {canSetCustomerSms(session.profile.role) ? (

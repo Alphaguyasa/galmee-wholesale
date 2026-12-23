@@ -51,7 +51,6 @@ const cases: [string, () => ReactElement][] = [
     () =>
       createElement(CreditSaleForm, {
         customerId: "c1",
-        clientRef: "00000000-0000-4000-8000-000000000001",
         items: [{ id: "i1", name: "Sugar 50 kg", unit: "sack", price: 650000, onHand: 12 }],
         balance: 120000,
         ceiling: 100000,

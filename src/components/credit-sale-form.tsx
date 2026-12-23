@@ -42,14 +42,12 @@ function toNumber(value: string): number {
 
 export function CreditSaleForm({
   customerId,
-  clientRef,
   items,
   balance = 0,
   ceiling = null,
   last = null,
 }: {
   customerId: string;
-  clientRef: string;
   items: SaleItemOption[];
   /** What the shop owes now, and its suggested ceiling (null when there is no suggestion). */
   balance?: number;
@@ -61,6 +59,9 @@ export function CreditSaleForm({
   const tc = useTranslations("Customers");
   const locale = useLocale() as AppLocale;
   const { locked } = useBilling();
+  // Made here and never by the page: a page kept for use without a network is opened many times, and with a reference
+  // baked into it the second sale would be taken for the first one sent again, and be lost.
+  const [clientRef] = useState(() => crypto.randomUUID());
   const [lines, setLines] = useState<Line[]>([{ key: 0, item: "", qty: "" }]);
   const [paid, setPaid] = useState("");
   const [due, setDue] = useState("");
@@ -113,6 +114,7 @@ export function CreditSaleForm({
   }
 
   const [state, formAction, pending] = useActionState(async (prev: SaleFormState, formData: FormData) => {
+    formData.set("clientRef", clientRef);
     const { engine } = getOffline();
     if (!navigator.onLine || engine.getState().pending > 0) return queueSale(formData);
     try {
@@ -145,7 +147,6 @@ export function CreditSaleForm({
   return (
     <form action={formAction} className="grid gap-5">
       <input type="hidden" name="customer" value={customerId} />
-      <input type="hidden" name="clientRef" value={clientRef} />
       <input
         type="hidden"
         name="lines"

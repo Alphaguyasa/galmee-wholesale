@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { saveCustomerSms } from "@/actions/sms";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { SMS_LANGS, type SmsLang } from "@/lib/weekly-sms";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,7 @@ export function CustomerSmsForm({ customerId, optedOut, lang }: { customerId: st
   const changed = send !== !optedOut || chosen !== lang;
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <KeptForm action={formAction} className="grid gap-3">
       <input type="hidden" name="customer" value={customerId} />
       <input type="hidden" name="send" value={send ? "1" : "0"} />
       <input type="hidden" name="lang" value={chosen} />
@@ -64,6 +65,6 @@ export function CustomerSmsForm({ customerId, optedOut, lang }: { customerId: st
           {t(state.error)}
         </p>
       ) : null}
-    </form>
+    </KeptForm>
   );
 }

@@ -4,6 +4,7 @@ import { useActionState, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { CircleCheck, FileUp, TriangleAlert } from "lucide-react";
 import { importCustomers } from "@/actions/customers";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
@@ -50,7 +51,7 @@ export function CustomerImportForm({ existingPhones }: { existingPhones: string[
   }
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       <div className="grid gap-2">
         <Label htmlFor="file">{t("file")}</Label>
         <input
@@ -116,6 +117,6 @@ export function CustomerImportForm({ existingPhones }: { existingPhones: string[
         <FileUp className="size-5" aria-hidden />
         {plan && plan.rows.length > 0 ? t("add", { count: plan.rows.length }) : t("addNone")}
       </Button>
-    </form>
+    </KeptForm>
   );
 }

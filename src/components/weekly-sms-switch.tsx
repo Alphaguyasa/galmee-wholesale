@@ -3,6 +3,7 @@
 import { useActionState, useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { switchWeeklySms } from "@/actions/sms";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +23,7 @@ export function WeeklySmsSwitch({ on, shops }: { on: boolean; shops: number }) {
   const ready = on || checkTypedCount(typed, shops) === "ok";
 
   return (
-    <form action={formAction} className="grid gap-3">
+    <KeptForm action={formAction} className="grid gap-3">
       <input type="hidden" name="on" value={on ? "0" : "1"} />
       {on ? null : (
         <div className="grid max-w-sm gap-1.5 rounded-md border border-dashed p-3">
@@ -62,6 +63,6 @@ export function WeeklySmsSwitch({ on, shops }: { on: boolean; shops: number }) {
           {t(state.error)}
         </p>
       ) : null}
-    </form>
+    </KeptForm>
   );
 }

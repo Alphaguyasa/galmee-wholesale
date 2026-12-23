@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { removeStock } from "@/actions/items";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +16,7 @@ export function StockOutForm({ itemId, unit }: { itemId: string; unit: string })
   const [state, formAction, pending] = useActionState(steady(removeStock), undefined);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       <input type="hidden" name="item" value={itemId} />
       <div className="grid gap-2">
         <Label htmlFor="qty">{t("outQty", { unit })}</Label>
@@ -41,6 +42,6 @@ export function StockOutForm({ itemId, unit }: { itemId: string; unit: string })
       <Button type="submit" size="lg" variant="destructive" disabled={pending} aria-busy={pending}>
         {t("out")}
       </Button>
-    </form>
+    </KeptForm>
   );
 }

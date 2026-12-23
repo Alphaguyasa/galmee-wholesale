@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useTranslations } from "next-intl";
 import { saveWholesalePrice } from "@/actions/items";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,7 @@ export function WholesalePriceForm({ itemId, unit, current }: { itemId: string; 
   const [state, formAction, pending] = useActionState(steady(saveWholesalePrice), undefined);
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       <input type="hidden" name="item" value={itemId} />
       <div className="grid gap-2">
         <Label htmlFor="wholesale">{t("wholesalePer", { unit })}</Label>
@@ -38,6 +39,6 @@ export function WholesalePriceForm({ itemId, unit, current }: { itemId: string; 
       <Button type="submit" size="lg" disabled={pending} aria-busy={pending}>
         {t("wholesaleSave")}
       </Button>
-    </form>
+    </KeptForm>
   );
 }

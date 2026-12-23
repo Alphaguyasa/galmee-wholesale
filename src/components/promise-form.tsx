@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { addPromise } from "@/actions/promises";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EthDateFields } from "@/components/galmee/period-picker";
@@ -25,7 +26,7 @@ export function PromiseForm({ customerId, today, maxDay }: { customerId: string;
   const outOfRange = day < today || day > maxDay;
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       <input type="hidden" name="customer" value={customerId} />
       <fieldset className="grid gap-2">
         <legend className="mb-2 text-sm font-medium">{t("when")}</legend>
@@ -75,6 +76,6 @@ export function PromiseForm({ customerId, today, maxDay }: { customerId: string;
       <Button type="submit" size="lg" disabled={pending || outOfRange} aria-busy={pending}>
         {t("save")}
       </Button>
-    </form>
+    </KeptForm>
   );
 }

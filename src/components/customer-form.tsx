@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { createCustomer, editCustomer } from "@/actions/customers";
+import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,7 +35,7 @@ export function CustomerForm({ customer }: { customer?: CustomerFormValues }) {
   const wrong = (...errors: string[]) => (error && errors.includes(error) ? { "aria-invalid": true, "aria-errormessage": "customer-form-error" } : {});
 
   return (
-    <form action={formAction} className="grid gap-4">
+    <KeptForm action={formAction} className="grid gap-4">
       {customer ? <input type="hidden" name="customer" value={customer.id} /> : null}
       <div className="grid gap-2">
         <Label htmlFor="name">{t("name")}</Label>
@@ -78,6 +79,6 @@ export function CustomerForm({ customer }: { customer?: CustomerFormValues }) {
       <Button type="submit" size="lg" disabled={pending || locked} aria-busy={pending}>
         {t("save")}
       </Button>
-    </form>
+    </KeptForm>
   );
 }

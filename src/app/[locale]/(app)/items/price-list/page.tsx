@@ -1,9 +1,10 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileText } from "lucide-react";
 import { PagePrintButton } from "@/components/page-print-button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
+import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatAmount } from "@/lib/money";
 import { hasWholesale, priceListRows } from "@/lib/price-list";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,10 @@ export default async function PriceListPage({ params, searchParams }: PageProps<
           <Link href="/items/price-list?all=1" aria-current={all ? "page" : undefined} className={tab(all)}>{t("all")}</Link>
         </nav>
         {rows.length > 0 ? <PagePrintButton label={t("print")} /> : null}
+        <Link href="/proforma" prefetch={false} className="inline-flex min-h-12 items-center gap-2 text-primary underline underline-offset-4">
+          <FileText className="size-4" aria-hidden />
+          {proformaStrings(locale).title}
+        </Link>
       </div>
 
       {rows.length === 0 ? (

@@ -1,11 +1,12 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, ChevronDown, Download, Handshake, Pencil, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, CalendarCheck, CalendarClock, CalendarX, Check, ChevronDown, Download, FileText, Handshake, Pencil, Phone, Printer, ShoppingBasket, TriangleAlert } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
+import { proformaStrings } from "@/lib/galmee/proforma";
 import { formatBirr } from "@/lib/money";
 import { getCustomer, getCustomerDetails, getStatement, STATEMENT_ROWS } from "@/server/dal/customers";
 import { getCustomerPromises, type PromiseDTO } from "@/server/dal/promises";
@@ -164,6 +165,10 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         <Link href={`/customers/${customer.id}/buys`} prefetch={false} className="inline-flex min-h-12 w-fit items-center gap-2 text-primary underline underline-offset-4">
           <ShoppingBasket className="size-4" aria-hidden />
           {tb("link")}
+        </Link>
+        <Link href={`/proforma?shop=${customer.id}`} prefetch={false} className="inline-flex min-h-12 w-fit items-center gap-2 text-primary underline underline-offset-4">
+          <FileText className="size-4" aria-hidden />
+          {proformaStrings(locale).title}
         </Link>
       </div>
 

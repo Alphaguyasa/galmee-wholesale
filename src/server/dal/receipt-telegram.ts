@@ -1,5 +1,4 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { getTranslations } from "next-intl/server";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { renderTelegramText } from "@/lib/galmee/receipt";
@@ -26,8 +25,7 @@ export type ReceiptTelegramDTO = {
 export async function getReceiptTelegram(kind: ReceiptKind, id: string, customerId: string): Promise<ReceiptTelegramDTO | null> {
   const { profile } = await getSession();
   const canSee = profile.role === "owner" || profile.role === "manager";
-  // wh_receipt_sends is newer than the generated types.
-  const supabase = (await createClient()) as unknown as SupabaseClient;
+  const supabase = await createClient();
   const [links, sends] = await Promise.all([
     canSee ? listCustomerTelegramLinks(customerId) : null,
     supabase.from("wh_receipt_sends").select("id").eq("ref_table", TABLE[kind]).eq("ref_id", id).limit(RECEIPT_SEND_LIMIT),
@@ -77,7 +75,7 @@ export async function sendReceiptTelegram(
 ): Promise<{ ok: true; sent: number } | { ok: false; error: ReceiptSendError }> {
   const receipt = await receiptBody(kind, id, customerId);
   if (!receipt) return { ok: false, error: "tgNotFound" };
-  const supabase = (await createClient()) as unknown as SupabaseClient;
+  const supabase = await createClient();
   const { data, error } = await supabase.rpc("wh_queue_receipt", { p_kind: kind, p_id: id, p_body: receipt.body });
   if (error) return { ok: false, error: receiptSendError(error.message) };
   return { ok: true, sent: typeof data === "number" ? data : 1 };

@@ -43,7 +43,7 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
     staffSellsWholesale(),
   ]);
   if (!customer) notFound();
-  const ceiling = suggestCeiling(statement.filter((row) => countsForCustomer(marks?.get(row.id))), new Date().toISOString());
+  const ceiling = suggestCeiling(statement.filter((row) => countsForCustomer(marks.get(row.id))), new Date().toISOString());
 
   // The same rule the server applies when the sale is saved (recordCreditSale), so the form shows what is charged.
   const role = session.profile.role;

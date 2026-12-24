@@ -13,7 +13,7 @@ import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook } from "@/server/dal/item-book";
 import { LIST_ROWS, listItems } from "@/server/dal/items";
 import { getSession } from "@/server/dal/session";
-import { hasSupplierBook } from "@/server/dal/suppliers";
+import { mayUseSuppliers } from "@/server/dal/suppliers";
 import { searchParam, uuidParam } from "@/server/validation";
 
 export default async function ItemsPage({ params, searchParams }: PageProps<"/[locale]/items">) {
@@ -35,7 +35,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
     getTranslations("HolidayStock"),
     listItems(query, locale),
     getSession(),
-    hasSupplierBook(),
+    mayUseSuppliers(),
   ]);
   const canAdd = session.profile.role !== "staff";
   const feast = canAdd ? nextHolidayToPlan(addisDay(), PLAN_DAYS) : null;

@@ -423,7 +423,8 @@
     "byMe": "What you took in",
     "broughtBack": "Goods brought back: {amount}.",
     "broughtBackSub": "Money given back {money}, taken off debts {debt}.",
-    "givenBack": "Gave back {amount} for returned goods"
+    "givenBack": "Gave back {amount} for returned goods",
+    "supplierCash": "{amount} was paid to suppliers in cash this day. It is not taken off above: if it came out of this drawer, that much less is in it."
   },
   "Export": {
     "title": "Download your records",
@@ -455,6 +456,14 @@
       "returns": {
         "title": "Goods brought back",
         "sub": "What came back, why, off the debt or in money"
+      },
+      "suppliers": {
+        "title": "Suppliers: what you owe",
+        "sub": "Goods taken on credit and what you paid, with the day to pay by"
+      },
+      "moves": {
+        "title": "Money out of the drawer",
+        "sub": "Expenses, what the owner took, the bank and change put in"
       }
     }
   },
@@ -694,7 +703,6 @@
     "link": "Type what shops already owe, one after another",
     "title": "Opening balances",
     "intro": "A shop already in your list is found by phone or exact name; a new one is added. The balance shows on the shop as \"Opening balance\" and does not count against its pays-back grade.",
-    "notReady": "Typing opening balances is not switched on yet. Use the notebook photo or add each shop for now.",
     "back": "Back to customers",
     "errorRole": "Only the owner or a manager can enter opening balances.",
     "notebookLink": "Have the notebook pages? Photograph them instead"

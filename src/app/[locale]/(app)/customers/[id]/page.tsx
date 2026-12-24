@@ -62,7 +62,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
   if (!customer) notFound();
   const words = voidStrings(locale);
   // A mistake that was taken back says nothing about how the shop pays, and only confuses the shop itself.
-  const real = statement.filter((row) => countsForCustomer(marks?.get(row.id)));
+  const real = statement.filter((row) => countsForCustomer(marks.get(row.id)));
   const ceiling = suggestCeiling(real, new Date().toISOString());
 
   const owes = customer.balance > 0;
@@ -280,7 +280,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         ) : (
           <ul className="mt-2 divide-y divide-border border-y">
             {(showAll ? statement : statement.slice(0, STATEMENT_ROWS)).map((row) => {
-              const mark = marks?.get(row.id);
+              const mark = marks.get(row.id);
               const undone = mark?.kind === "voided" || mark?.kind === "correction";
               return (
                 <li key={row.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3 px-4 py-3 md:px-2">

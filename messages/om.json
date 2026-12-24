@@ -423,7 +423,8 @@
     "byMe": "Kan ati fudhatte",
     "broughtBack": "Meeshaa deebi'e: {amount}.",
     "broughtBackSub": "Maallaqa deebi'e {money}, liqii irraa kan hir'ate {debt}.",
-    "givenBack": "Meeshaa deebi'eef {amount} deebise"
+    "givenBack": "Meeshaa deebi'eef {amount} deebise",
+    "supplierCash": "Guyyaa kana {amount} dhiyeessitootaaf callaan kaffalameera. Olitti hin hir'ifamne: saanduqa kana keessaa yoo ba'e, hanga sana hir'ata."
   },
   "Export": {
     "title": "Galmee kee buusi",
@@ -455,6 +456,14 @@
       "returns": {
         "title": "Meeshaalee deebi'an",
         "sub": "Maaltu deebi'e, maaliif, liqii irraa ykn maallaqaan"
+      },
+      "suppliers": {
+        "title": "Liqaa dhiyeessitootaa",
+        "sub": "Meeshaa liqiin fudhatame fi kan kaffaltan, guyyaa kaffaltii waliin"
+      },
+      "moves": {
+        "title": "Maallaqa sanduuqa keessaa ba'e",
+        "sub": "Baasii, kan abbaan qabeenyaa fudhate, kan baankii deemee fi kan itti galfame"
       }
     }
   },
@@ -694,7 +703,6 @@
     "link": "Liqii suuqonni duraan qaban tokko tokkoon barreessaa",
     "title": "Liqii jalqabaa",
     "intro": "Suuqiin tarree keessa jiru bilbilaan ykn maqaa sirriin argama; haaraan ni dabalama. Liqiin fuula suuqii irratti \"Liqii jalqabaa\" jedhamee mul'ata; sadarkaa kaffaltii isaa hin tuqu.",
-    "notReady": "Liqii jalqabaa barreessuun ammallee hin banamne. Amma suuraa galmee fayyadamaa ykn suuqii tokkoon tokkoo dabalaa.",
     "back": "Gara maamiltootaatti deebi'i",
     "errorRole": "Liqii jalqabaa galchuu kan danda'u abbaa qabeenyaa ykn hogganaa qofa.",
     "notebookLink": "Fuulota galmee qabdu? Isaan suuraa kaasaa"

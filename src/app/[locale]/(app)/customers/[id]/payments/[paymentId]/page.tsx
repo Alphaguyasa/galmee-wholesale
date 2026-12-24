@@ -33,7 +33,7 @@ export default async function PaymentReceiptPage({
   if (!payment) notFound();
   const words = voidStrings(locale);
   // A receipt for money that was never paid is not printed or sent again.
-  const [telegram, message] = undo.taken ? [null, null] : await Promise.all([getReceiptTelegram("repayment", payment.id, payment.customerId), getReceiptText("repayment", payment.id, payment.customerId).catch(() => null)]);
+  const [telegram, message] = undo ? [null, null] : await Promise.all([getReceiptTelegram("repayment", payment.id, payment.customerId), getReceiptText("repayment", payment.id, payment.customerId).catch(() => null)]);
 
   const data = repaymentReceiptData(payment, {
     tenant: { name: tenant.name },
@@ -57,10 +57,10 @@ export default async function PaymentReceiptPage({
           {t("paymentSaved")}
         </p>
       ) : null}
-      {undo.taken ? (
+      {undo ? (
         <p role="status" className="grid gap-0.5 rounded-md border border-owed p-3 text-owed">
           <span className="font-bold">{words.correction}</span>
-          <span className="text-sm break-words">{[undo.taken.reason, undo.taken.by ? words.by(undo.taken.by) : null, formatEthiopianDate(undo.taken.at, locale)].filter(Boolean).join(" · ")}</span>
+          <span className="text-sm break-words">{[undo.reason, undo.by ? words.by(undo.by) : null, formatEthiopianDate(undo.at, locale)].filter(Boolean).join(" · ")}</span>
         </p>
       ) : null}
       <h1 className="sr-only">{t("paymentTitle", { ref: payment.ref })}</h1>
@@ -73,14 +73,14 @@ export default async function PaymentReceiptPage({
       <div className="overflow-x-auto print:overflow-visible">
         <Receipt data={data} width={width} id={RECEIPT_ID} className="mx-0" />
       </div>
-      {undo.taken ? null : (
+      {undo ? null : (
         <div className="print:hidden">
           <PrintReceiptButton targetId={RECEIPT_ID} label={t("print")} />
         </div>
       )}
       {message ? <SendText phone={message.phone} text={message.text} lang={locale} /> : null}
       {telegram ? <ReceiptTelegram kind="repayment" id={payment.id} customerId={payment.customerId} {...telegram} /> : null}
-      {undo.available && !undo.taken && (profile.role === "owner" || profile.role === "manager") ? (
+      {!undo && (profile.role === "owner" || profile.role === "manager") ? (
         <Link href={`/customers/${payment.customerId}/payments/${payment.id}/back`} prefetch={false} className="inline-flex min-h-12 w-fit items-center text-primary underline underline-offset-4 print:hidden">
           {words.correct}
         </Link>

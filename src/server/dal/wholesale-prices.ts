@@ -51,12 +51,8 @@ export async function setWholesaleCustomer(customerId: string, on: boolean): Pro
   return !error;
 }
 
-/**
- * Whether staff may sell to a wholesale buyer at the wholesale price. `wh_staff_sells_wholesale` is newer than the
- * generated types; a database without it answers with an error and refuses such a sale, so staff stay at retail.
- */
+/** Whether staff may sell to a wholesale buyer at the wholesale price; on a failed read they stay at retail. */
 export const staffSellsWholesale = cache(async (): Promise<boolean> => {
-  const supabase = (await createClient()) as unknown as { rpc(fn: "wh_staff_sells_wholesale"): PromiseLike<{ data: unknown; error: unknown }> };
-  const { data, error } = await supabase.rpc("wh_staff_sells_wholesale");
+  const { data, error } = await (await createClient()).rpc("wh_staff_sells_wholesale");
   return !error && data === true;
 });

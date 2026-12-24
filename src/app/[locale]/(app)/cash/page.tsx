@@ -19,6 +19,7 @@ import { returnTotals, takingsAfterReturns } from "@/lib/sale-return";
 import { getReturnsByDay } from "@/server/dal/returns";
 import { listCashSales, saleHref } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
+import { supplierCashPaid } from "@/server/dal/suppliers";
 
 // Cash and Telebirr are always listed (the owner looks for them); the rest only when used that day.
 const ALWAYS_SHOWN = new Set(["cash", "telebirr"]);
@@ -33,7 +34,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, tsms, tSale, report, session, collected, returns, cashSales, moves] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, tsms, tSale, report, session, collected, returns, cashSales, moves, supplierCash] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
@@ -48,6 +49,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
     getReturnsByDay(day, day),
     listCashSales(day, locale),
     listCashMoves(day, day),
+    supplierCashPaid(day, day),
   ]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
@@ -119,6 +121,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
           </>
         }
       />
+      {supplierCash > 0 ? <p className="num rounded-md border border-warn/40 bg-warn/10 p-3 text-sm md:max-w-md">{t("supplierCash", { amount: formatBirr(supplierCash, locale) })}</p> : null}
       <Link href="/money-out" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start whitespace-normal")}>
         <Wallet className="size-5" aria-hidden />
         {s.link}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo } from "react";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { useTranslations } from "next-intl";
 import { ExportCsvButton } from "@/components/galmee/export-csv-button";
 import { ReportScreen } from "@/components/galmee/report-screen";
@@ -55,10 +54,9 @@ export function ReportsView({
     const supabase = createClient();
     /** What shops brought back in the period; throws when it cannot be read, so no total is silently wrong. */
     const returned = async (range: { from: string; to: string }): Promise<Returned[]> => {
-      // Not in the generated types until the returns tables are on the live database.
       const { rows, capped } = await readPages<Returned>(
         async (from, to) => {
-          const { data, error } = await (supabase as unknown as SupabaseClient)
+          const { data, error } = await supabase
             .from("wh_sale_returns")
             .select("id, customer_id, created_at, created_by, reason, total, off_debt, money_back, method, customers(name), wh_sale_return_lines(item_id, qty, price)")
             .gte("created_at", range.from)
@@ -66,7 +64,7 @@ export function ReportsView({
             .order("created_at")
             .order("id")
             .range(from, to);
-          return { data: data as unknown as Returned[] | null, error };
+          return { data, error };
         },
         ROW_CAP * 5,
       );

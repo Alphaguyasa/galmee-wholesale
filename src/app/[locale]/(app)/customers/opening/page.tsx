@@ -2,7 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { OpeningBalanceLoop } from "@/components/opening-balance-loop";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
-import { canEnterOpening, openingBalancesReady } from "@/server/dal/opening";
+import { canEnterOpening } from "@/server/dal/opening";
 import { getSession } from "@/server/dal/session";
 
 export default async function OpeningBalancesPage({ params }: PageProps<"/[locale]/customers/opening">) {
@@ -11,7 +11,6 @@ export default async function OpeningBalancesPage({ params }: PageProps<"/[local
 
   const [session, t] = await Promise.all([getSession(), getTranslations("Opening")]);
   const allowed = canEnterOpening(session.profile.role);
-  const ready = allowed ? await openingBalancesReady() : false;
 
   return (
     <section className="grid max-w-md min-w-0 gap-5 p-4 md:p-0">
@@ -23,9 +22,7 @@ export default async function OpeningBalancesPage({ params }: PageProps<"/[local
       </div>
       {!allowed ? (
         <p>{t("errorRole")}</p>
-      ) : !ready ? (
-        <p>{t("notReady")}</p>
-      ) : (
+            ) : (
         <>
           <p>{t("intro")}</p>
           <OpeningBalanceLoop locale={locale as AppLocale} />

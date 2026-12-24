@@ -33,7 +33,8 @@ export default async function CustomersPage({ params, searchParams }: PageProps<
     listCustomers(query),
     getOwedSummary(),
     listGrades(),
-    listSuppliers(),
+    // This line is only a reminder here: the credit list opens even when it cannot be read.
+    listSuppliers().catch(() => null),
     getTranslations("Suppliers"),
   ]);
   const today = addisToday();

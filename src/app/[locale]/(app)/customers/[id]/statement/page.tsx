@@ -34,7 +34,7 @@ export default async function ShopStatementPage({ params, searchParams }: PagePr
   const period = sheetPeriod(sp.days);
   const today = addisToday();
   const from = period === "all" ? null : shiftIsoDay(today, -Number(period));
-  const sheet = statementSheet(rows.filter((r) => countsForCustomer(marks?.get(r.id))), from);
+  const sheet = statementSheet(rows.filter((r) => countsForCustomer(marks.get(r.id))), from);
   const cell = "num py-1.5 text-end align-top whitespace-nowrap";
 
   return (

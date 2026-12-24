@@ -20,8 +20,8 @@ export default async function RepaymentBackPage({ params }: PageProps<"/[locale]
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success || !uuidParam.safeParse(paymentId).success) notFound();
   const [{ profile }, payment, undo, t] = await Promise.all([getSession(), getPaymentReceipt(paymentId, id), getRepaymentVoid(paymentId), getTranslations("Receipt")]);
-  if (!payment || !undo.available) notFound();
-  if (undo.taken || (profile.role !== "owner" && profile.role !== "manager")) return redirectTo(`/customers/${id}/payments/${paymentId}`);
+  if (!payment) notFound();
+  if (undo || (profile.role !== "owner" && profile.role !== "manager")) return redirectTo(`/customers/${id}/payments/${paymentId}`);
   const s = voidStrings(locale);
 
   return (

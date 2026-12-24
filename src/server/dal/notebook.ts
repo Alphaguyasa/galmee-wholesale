@@ -1,5 +1,4 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { pageReaderFromEnv, pageReadingAvailable } from "@/lib/galmee/page-reader";
 import { MAX_OPEN_DRAFTS, canImport } from "@/lib/galmee/notebook-import";
@@ -27,7 +26,7 @@ export async function readNotebookDraft(draftId: string): Promise<NotebookReadDT
   const reader = pageReaderFromEnv();
   if (!reader) return { ok: false, reason: "reading_off" };
   const supabase = await createClient();
-  // The import RPCs are newer than the generated types; ReadClient names exactly what is used.
+  // ReadClient names exactly what the shared reader uses.
   return readDraft({ client: supabase as unknown as ReadClient, draftId, reader });
 }
 
@@ -38,8 +37,7 @@ export async function readNotebookDraft(draftId: string): Promise<NotebookReadDT
 export async function listWaitingNotebookPages(): Promise<WaitingPage[]> {
   const session = await getSession();
   if (!canImport(session.profile.role)) return [];
-  // import_drafts is newer than the generated types.
-  const supabase = (await createClient()) as unknown as SupabaseClient;
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("import_drafts")
     .select("id, photo_path, status, extracted, created_at")

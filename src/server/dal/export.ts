@@ -3,6 +3,8 @@ import { formatEthiopianShort } from "@/lib/ethiopian-calendar";
 import { addisDay, addisTime, toCsv, type CsvCell, type ExportKind } from "@/lib/csv";
 import { createClient } from "@/lib/supabase/server";
 import { readByIds } from "@/lib/read-pages";
+import { printedReceiptNo } from "@/lib/receipt";
+import { listCashMoves } from "./cash-moves";
 import { listReturns } from "./returns";
 import { getUserId } from "./session";
 
@@ -108,20 +110,56 @@ async function paymentsCsv(supabase: Client): Promise<string> {
   );
 }
 
-async function salesCsv(supabase: Client): Promise<string> {
-  const rows = await readAll((from, to) =>
-    supabase
-      .from("sales")
-      .select("id, created_at, total, paid, method, customers(name)")
-      .order("created_at")
-      .order("id")
-      .range(from, to),
+/** The numbers already printed, by sale; a sale whose receipt nobody opened yet has none and shows its short code. */
+async function receiptNumbers(supabase: Client): Promise<Map<string, string>> {
+  const rows = await readAll((from, to) => supabase.from("wh_receipts").select("ref_id, receipt_no").eq("ref_table", "sales").order("ref_id").range(from, to));
+  return new Map(rows.map((r) => [r.ref_id, r.receipt_no]));
+}
+const saleNo = (id: string, issued: Map<string, string>) => `#${printedReceiptNo("sale", id, issued.get(id))}`;
+
+/** What is owed to suppliers: every bill and payment, wrong ones marked with their reason instead of left out. */
+async function suppliersCsv(supabase: Client): Promise<string> {
+  const [names, rows] = await Promise.all([
+    readAll((from, to) => supabase.from("wh_suppliers").select("id, name, phone").order("id").range(from, to)),
+    readAll((from, to) =>
+      supabase.from("wh_supplier_entries").select("id, supplier_id, kind, amount, day, due_date, method, note, void_reason").order("day").order("created_at").order("id").range(from, to),
+    ),
+  ]);
+  const byId = new Map(names.map((s) => [s.id, s]));
+  return toCsv(
+    ["day", "ethiopian_date", "supplier", "phone", "kind", "amount", "pay_by", "method", "note", "struck_out_because"],
+    rows.map((r) => [
+      r.day, formatEthiopianShort(`${r.day}T09:00:00Z`), byId.get(r.supplier_id)?.name, byId.get(r.supplier_id)?.phone, r.kind === "payment" ? "paid" : "goods_on_credit", r.amount, r.due_date, r.method, r.note, r.void_reason,
+    ]),
   );
+}
+
+/** Money that left the drawer, or was put in, without a sale. */
+async function movesCsv(): Promise<string> {
+  const moves = await listCashMoves("2000-01-01", addisDay(new Date().toISOString()));
+  return toCsv(
+    ["day", "ethiopian_date", "kind", "category", "amount", "method", "note", "by", "struck_out_because"],
+    [...moves].reverse().map((m) => [m.day, formatEthiopianShort(`${m.day}T09:00:00Z`), m.kind, m.category, m.amount, m.method, m.note, m.byName, m.struckOut]),
+  );
+}
+
+async function salesCsv(supabase: Client): Promise<string> {
+  const [rows, issued] = await Promise.all([
+    readAll((from, to) =>
+      supabase
+        .from("sales")
+        .select("id, created_at, total, paid, method, customers(name)")
+        .order("created_at")
+        .order("id")
+        .range(from, to),
+    ),
+    receiptNumbers(supabase),
+  ]);
   return toCsv(
     [...DATE_HEADER, "receipt", "customer", "total", "paid", "on_credit", "method"],
     rows.map((r) => [
       ...dateCells(r.created_at),
-      `#${r.id.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
+      saleNo(r.id, issued),
       r.customers?.name,
       r.total,
       r.paid,
@@ -138,7 +176,8 @@ async function returnsCsv(supabase: Client): Promise<string> {
     table === "customers"
       ? new Map((await readByIds(ids, (some, a, b) => supabase.from("customers").select("id, name").in("id", some).order("id").range(a, b))).map((r) => [r.id, r.name]))
       : new Map((await readByIds(ids, (some, a, b) => supabase.from("items").select("id, name_en").in("id", some).order("id").range(a, b))).map((r) => [r.id, r.name_en]));
-  const [shops, items] = await Promise.all([
+  const [issued, shops, items] = await Promise.all([
+    receiptNumbers(supabase),
     names("customers", [...new Set(returns.flatMap((r) => (r.customerId ? [r.customerId] : [])))]),
     names("items", [...new Set(returns.flatMap((r) => r.lines.map((l) => l.itemId)))]),
   ]);
@@ -148,7 +187,7 @@ async function returnsCsv(supabase: Client): Promise<string> {
       .sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id))
       .map((r) => [
         ...dateCells(r.at),
-        `#${r.saleId.replace(/-/g, "").slice(0, 8).toUpperCase()}`,
+        saleNo(r.saleId, issued),
         r.customerId ? shops.get(r.customerId) : null,
         r.lines.map((l) => `${items.get(l.itemId) ?? "?"} x ${l.qty}`).join("; "),
         r.total,
@@ -210,6 +249,10 @@ export async function buildExport(kind: ExportKind): Promise<string> {
       return returnsCsv(supabase);
     case "items":
       return itemsCsv(supabase);
+    case "suppliers":
+      return suppliersCsv(supabase);
+    case "moves":
+      return movesCsv();
   }
 }
 

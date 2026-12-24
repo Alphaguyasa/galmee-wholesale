@@ -5,8 +5,9 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
-import { reorderCost, reorderList } from "@/lib/reorder";
+import { foldPacks, reorderCost, reorderList } from "@/lib/reorder";
 import { listPriceListItems, soldLastTwoWeeks } from "@/server/dal/items";
+import { listPackRules } from "@/server/dal/packs";
 import { getSession } from "@/server/dal/session";
 
 export default async function ReorderPage({ params }: PageProps<"/[locale]/items/reorder">) {
@@ -14,13 +15,15 @@ export default async function ReorderPage({ params }: PageProps<"/[locale]/items
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
 
-  const [t, session, { items }, { sold, capped }] = await Promise.all([
+  const [t, session, { items }, { sold, capped }, packs] = await Promise.all([
     getTranslations("Reorder"),
     getSession(),
     listPriceListItems(locale),
     soldLastTwoWeeks(),
+    listPackRules(),
   ]);
-  const rows = reorderList(items, sold);
+  const counted = foldPacks(items, sold, packs);
+  const rows = reorderList(counted.items, counted.sold);
   const showCost = session.profile.role !== "staff";
   const cost = reorderCost(rows);
 

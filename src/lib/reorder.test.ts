@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reorderCost, reorderList, type ReorderInput } from "./reorder";
+import { foldPacks, reorderCost, reorderList, type ReorderInput } from "./reorder";
 
 const it_ = (id: string, onHand: number, reorderLevel: number, cost = 100): ReorderInput => ({ id, name: id, unit: "bag", onHand, reorderLevel, cost });
 
@@ -19,5 +19,25 @@ describe("reorderList", () => {
   it("adds up the money needed at today's cost, skipping items without a cost", () => {
     expect(reorderCost(rows)).toBe(4000);
     expect(reorderCost(reorderList([it_("x", 0, 3, 0)], new Map()))).toBe(0);
+  });
+});
+
+describe("foldPacks", () => {
+  const item = (id: string, onHand: number, over = {}) => ({ id, name: id, unit: "x", onHand, reorderLevel: 0, cost: 0, ...over });
+  it("counts pieces as part of their carton, step by step", () => {
+    const { items, sold } = foldPacks(
+      [item("piece", 12), item("box", 2), item("carton", 1), item("sugar", 5)],
+      new Map([["piece", 60], ["box", 4], ["carton", 3], ["sugar", 1]]),
+      [{ pack: "carton", unit: "box", units: 4 }, { pack: "box", unit: "piece", units: 6 }],
+    );
+    expect(items.map((i) => [i.id, i.onHand])).toEqual([["carton", 2], ["sugar", 5]]);
+    expect(sold.get("carton")).toBe(6.5);
+    expect(reorderList(items, sold).map((r) => [r.id, r.suggest])).toEqual([["carton", 5]]);
+  });
+  it("leaves everything as it is without packs, and ends on a circle or a hidden carton", () => {
+    const list = [item("a", 1), item("b", 2)];
+    expect(foldPacks(list, new Map(), []).items).toEqual(list);
+    expect(foldPacks(list, new Map(), [{ pack: "a", unit: "b", units: 2 }, { pack: "b", unit: "a", units: 2 }]).items).toEqual(list);
+    expect(foldPacks(list, new Map(), [{ pack: "gone", unit: "b", units: 2 }]).items).toEqual(list);
   });
 });

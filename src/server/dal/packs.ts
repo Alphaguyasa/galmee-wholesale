@@ -30,6 +30,11 @@ async function rules(): Promise<RuleRow[] | null> {
   return error ? null : data;
 }
 
+/** The rules alone, for lists that count pieces as part of their carton. */
+export async function listPackRules(): Promise<{ pack: string; unit: string; units: number }[]> {
+  return ((await rules()) ?? []).map((r) => ({ pack: r.pack_item_id, unit: r.unit_item_id, units: r.units }));
+}
+
 /** For the sale screens: the packs each loose item can be taken from. Empty when there are none. */
 export async function listPacksByUnit(items: readonly { id: string; name: string; unit: string; onHand: number }[]): Promise<Map<string, PackOf[]>> {
   const byId = new Map(items.map((i) => [i.id, i]));

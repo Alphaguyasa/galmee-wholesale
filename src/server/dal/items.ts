@@ -75,10 +75,11 @@ export async function getItem(id: string, locale: Locale): Promise<ItemRowDTO | 
     .maybeSingle();
   if (error) throw new Error("item_load_failed");
   if (!data) return null;
-  const [{ data: stock }, wholesale] = await Promise.all([
+  const [{ data: stock, error: stockError }, wholesale] = await Promise.all([
     supabase.from("item_stock").select("qty_on_hand").eq("item_id", id).maybeSingle(),
     getWholesalePrices([id]),
   ]);
+  if (stockError) throw new Error("item_stock_failed");
   return {
     id: data.id,
     name: pickName(data, locale),

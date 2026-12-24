@@ -62,6 +62,7 @@ export async function getItemBook(id: string): Promise<ItemBookDTO | null> {
 
 async function memberNames(): Promise<Map<string, string>> {
   const supabase = await createClient();
+  // read-ok: only the names beside the figures; a line without one stays right.
   const { data } = await supabase.from("profiles").select("user_id, full_name");
   return new Map((data ?? []).map((p) => [p.user_id, p.full_name]));
 }
@@ -92,6 +93,7 @@ export async function listItemMovements(itemId: string): Promise<MovementDTO[]> 
   if (error) throw new Error("item_movements_failed");
   const saleIds = [...new Set(data.flatMap((m) => (m.ref_table === "sales" && m.ref_id ? [m.ref_id] : [])))];
   const sales = saleIds.length ? await supabase.from("sales").select("id, customer_id, customers(name)").in("id", saleIds) : { data: [], error: null };
+  // read-ok: the movement is listed with or without its receipt.
   const saleById = new Map((sales.data ?? []).map((s) => [s.id, s]));
   return data.map((m) => {
     const s = m.ref_id ? saleById.get(m.ref_id) : undefined;

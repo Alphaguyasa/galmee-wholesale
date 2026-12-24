@@ -36,7 +36,8 @@ export async function checkExportAccess(scope: "book" | "statement" = "book"): P
   const userId = await getUserId();
   if (!userId) return "logged_out";
   const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("role, active").eq("user_id", userId).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("role, active").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("profile_failed");
   if (!data?.active) return "not_allowed";
   if (scope === "book" && data.role !== "owner" && data.role !== "manager") return "not_allowed";
   return "ok";

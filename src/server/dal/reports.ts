@@ -54,6 +54,7 @@ export async function getStaffCollections(day: string): Promise<StaffCollectionR
     if (data.length < PAGE) break;
   }
 
+  // read-ok: only the names beside the figures; a line without one stays right.
   const { data: people } = await supabase.from("profiles").select("user_id, full_name");
   const names = new Map((people ?? []).map((p) => [p.user_id, p.full_name]));
   return collectionsByStaff(payments, names);

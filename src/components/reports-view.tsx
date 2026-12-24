@@ -222,6 +222,7 @@ export function ReportsView({
 
   return (
     <ReportScreen
+      business={tenantName}
       defs={onlyUserId ? all.filter((d) => d.key !== "items") : all}
       lang={lang}
       today={today}

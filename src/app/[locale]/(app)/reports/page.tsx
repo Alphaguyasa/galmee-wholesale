@@ -14,11 +14,11 @@ export default async function ReportsPage({ params }: PageProps<"/[locale]/repor
 
   return (
     <div className="grid grid-cols-1 gap-4 px-4 pt-4 pb-6 md:px-0 md:pt-0">
-      <div className="grid gap-1">
+      <div className="grid gap-1 print:hidden">
         <h1 className="text-[1.5625rem] leading-tight font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("intro")}</p>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 print:hidden">
         <Link
           href="/loadout"
           className="inline-flex min-h-11 w-fit items-center gap-2 rounded-md border px-4 text-sm font-semibold hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"

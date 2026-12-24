@@ -218,8 +218,8 @@
   @page {
     margin: 0;
   }
-  body:has([data-printing]) > *:not(:has([data-printing])),
-  body:has([data-printing]) .galmee-receipt:not([data-printing]) {
+  /* Only the marked paper, what is in it and what holds it: the title, buttons and other receipts of the page stay off. */
+  body:has([data-printing]) :not(:has([data-printing])):not([data-printing]):not([data-printing] *) {
     display: none !important;
   }
   .galmee-receipt[data-printing] {

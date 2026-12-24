@@ -218,7 +218,7 @@ export function CreditSaleForm({
             {t("againMissing", { names: last.missing.join(", ") })}
           </p>
         ) : null}
-        <SaleLines lines={lines} items={items} mayAgree={mayAgree} onChange={change(setLines)} />
+        <SaleLines lines={lines} items={items} mayAgree={mayAgree} buyer={customerId} onChange={change(setLines)} />
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-y py-3">

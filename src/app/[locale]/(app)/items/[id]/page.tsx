@@ -12,6 +12,7 @@ import { addisTime } from "@/lib/csv";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr, formatQty } from "@/lib/money";
 import { getItemBook, listItemMovements, listPriceChanges, MOVEMENT_LIMIT } from "@/server/dal/item-book";
+import { getItemPacks } from "@/server/dal/packs";
 import { saleHref } from "@/server/dal/sales";
 import { getSession } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
@@ -21,13 +22,15 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/items/[i
   setRequestLocale(rawLocale);
   const locale = rawLocale as AppLocale;
   if (!uuidParam.safeParse(id).success) notFound();
-  const [{ profile }, item, movements, prices, t, tCashSale] = await Promise.all([
+  const [{ profile }, item, movements, prices, t, tCashSale, packs, tk] = await Promise.all([
     getSession(),
     getItemBook(id),
     listItemMovements(id),
     listPriceChanges(id),
     getTranslations("Items"),
     getTranslations("CashSale"),
+    getItemPacks(id, locale),
+    getTranslations("Packs"),
   ]);
   if (!item) notFound();
 
@@ -117,6 +120,24 @@ export default async function ItemPage({ params }: PageProps<"/[locale]/items/[i
             ) : null}
           </dd>
         </div>
+        {packs && (packs.opensInto || packs.comesFrom.length > 0 || canManage) ? (
+          <div className="flex items-start justify-between gap-3 p-3">
+            <dt>{tk("title")}</dt>
+            <dd className="grid min-w-0 justify-items-end gap-0.5 text-right">
+              {packs.opensInto ? <span className="money break-words">{tk("rule", { unit: item.unit, qty: formatQty(packs.opensInto.units), loose: packs.opensInto.name })}</span> : null}
+              {packs.opensInto || canManage ? (
+                <Link href={`/items/${item.id}/pack`} prefetch={false} className="inline-flex min-h-8 items-center text-sm text-primary underline underline-offset-4">
+                  {packs.opensInto ? tk("openLink") : tk("setLink")}
+                </Link>
+              ) : null}
+              {packs.comesFrom.map((p) => (
+                <Link key={p.id} href={`/items/${p.id}/pack`} prefetch={false} className="money inline-flex min-h-8 items-center text-sm break-words text-primary underline underline-offset-4">
+                  {tk("comesFrom", { name: p.name, qty: formatQty(p.units) })}
+                </Link>
+              ))}
+            </dd>
+          </div>
+        ) : null}
         {canManage ? (
           <div className="flex items-start justify-between gap-3 p-3">
             <dt>{t("latestCost")}</dt>

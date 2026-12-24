@@ -9,9 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { AppLocale } from "@/i18n/routing";
 import { unitPrice } from "@/lib/cash-sale";
+import { Link } from "@/i18n/navigation";
 import { formatBirr, formatQty } from "@/lib/money";
+import { packsToOpen, type PackOf } from "@/lib/packs";
 
-export type SaleItemOption = { id: string; name: string; unit: string; price: number; onHand: number; /** What it cost, for owner and managers only. */ cost?: number };
+export type SaleItemOption = { id: string; name: string; unit: string; price: number; onHand: number; /** What it cost, for owner and managers only. */ cost?: number; /** Loose goods that come out of a pack: which one to open when they run short. */ pack?: PackOf };
 export type SaleLine = { key: number; item: string; qty: string; /** A price agreed for this sale; empty for the list price. */ agreed?: string };
 
 export const MAX_LINES = 30;
@@ -27,15 +29,19 @@ export function SaleLines({
   lines,
   items,
   mayAgree = false,
+  buyer,
   onChange,
 }: {
   lines: SaleLine[];
   items: SaleItemOption[];
   /** Owner and managers may sell at another price than the list says. */
   mayAgree?: boolean;
+  /** The customer's id, or "cash": where to come back to after opening a pack. */
+  buyer: string;
   onChange: (next: (prev: SaleLine[]) => SaleLine[]) => void;
 }) {
   const t = useTranslations("Sales");
+  const tp = useTranslations("Packs");
   const locale = useLocale() as AppLocale;
   const byId = new Map(items.map((i) => [i.id, i]));
   const update = (key: number, patch: Partial<SaleLine>) => onChange((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
@@ -81,6 +87,11 @@ export function SaleLines({
                 {t("inStock", { qty: formatQty(chosen.onHand), unit: chosen.unit })}
                 {qty > 0 ? ` · ${formatBirr(qty * price, locale)}` : null}
               </p>
+            ) : null}
+            {chosen?.pack && short ? (
+              <Link href={`/items/${chosen.pack.id}/pack?open=${packsToOpen(qty, chosen.onHand, chosen.pack)}&from=${buyer}`} prefetch={false} className="inline-flex min-h-11 w-fit items-center text-sm font-semibold text-primary underline underline-offset-4">
+                {tp("openForSale", { name: chosen.pack.name, qty: formatQty(chosen.pack.units), unit: chosen.unit })}
+              </Link>
             ) : null}
             {chosen && mayAgree ? (
               line.agreed === undefined ? (

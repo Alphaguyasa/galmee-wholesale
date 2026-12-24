@@ -26,7 +26,7 @@ export function parseQty(text: string): number | null {
   return n !== null && n < 10_000_000 ? n : null;
 }
 
-export const MOVEMENT_KINDS = ["received", "sold", "damaged", "expired", "own_use", "returned", "count", "brought_back", "other"] as const;
+export const MOVEMENT_KINDS = ["received", "sold", "damaged", "expired", "own_use", "returned", "count", "brought_back", "opened", "other"] as const;
 export type MovementKind = (typeof MOVEMENT_KINDS)[number];
 
 /**
@@ -37,6 +37,8 @@ export function describeMovement(m: { type: string; qty: number; reason: string 
   if (m.type === "in") return { kind: m.reason === "return" ? "brought_back" : "received", change: m.qty };
   if (m.type === "out") return { kind: "sold", change: -Math.abs(m.qty) };
   const reason = (m.reason ?? "").replace(/^out:/, "");
+  // A pack opened, or taken back: what left as cartons is there as pieces.
+  if (reason === "opened" || reason === "opened_back") return { kind: "opened", change: m.qty };
   const known = MOVEMENT_KINDS.find((k) => k === reason && k !== "received" && k !== "sold" && k !== "brought_back");
   return { kind: known ?? "other", change: m.qty };
 }

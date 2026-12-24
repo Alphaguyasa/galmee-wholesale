@@ -118,7 +118,7 @@ export function CashSaleForm({ userId, items, mayAgree = false }: { userId: stri
     <div className="grid gap-5">
       <fieldset className="grid gap-3" disabled={unanswered || pending}>
         <legend className="mb-2 text-lg font-bold">{ts("items")}</legend>
-        <SaleLines lines={lines} items={items} mayAgree={mayAgree} onChange={setLines} />
+        <SaleLines lines={lines} items={items} mayAgree={mayAgree} buyer="cash" onChange={setLines} />
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-y py-3">

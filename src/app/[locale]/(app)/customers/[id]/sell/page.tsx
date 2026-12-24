@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
+import { packFor } from "@/lib/packs";
 import { getCustomer, getStatement } from "@/server/dal/customers";
 import { listItems } from "@/server/dal/items";
 import { getLastSale } from "@/server/dal/shop-habits";
@@ -12,6 +13,7 @@ import { sameAgain } from "@/lib/shop-habits";
 import { uuidParam } from "@/server/validation";
 import { canSellWholesale, effectivePrice } from "@/lib/wholesale-price";
 import { mayAgree } from "@/server/dal/sales";
+import { listPacksByUnit } from "@/server/dal/packs";
 import { getSession } from "@/server/dal/session";
 import { isWholesaleCustomer, staffSellsWholesale } from "@/server/dal/wholesale-prices";
 import { CeilingNote } from "@/components/ceiling-note";
@@ -47,15 +49,18 @@ export default async function SellPage({ params }: PageProps<"/[locale]/customer
 
   // The same rule the server applies when the sale is saved (recordCreditSale), so the form shows what is charged.
   const role = session.profile.role;
+  const packs = await listPacksByUnit(items);
   const inStock = items
-    .filter((i) => i.onHand > 0)
+    .map((i) => ({ ...i, pack: packFor(packs.get(i.id) ?? []) }))
+    .filter((i) => i.onHand > 0 || i.pack)
     .sort((a, b) => a.name.localeCompare(b.name, locale))
-    .map(({ id: itemId, name, unit, price, wholesalePrice, onHand, cost }) => ({
+    .map(({ id: itemId, name, unit, price, wholesalePrice, onHand, cost, pack }) => ({
       id: itemId,
       name,
       unit,
       price: effectivePrice({ retail: price, wholesale: wholesalePrice, wholesaleCustomer: wholesaleBuyer, role, staffReady }).price,
       onHand,
+      pack,
       ...(mayAgree(role) ? { cost } : {}),
     }));
   const again = last ? sameAgain(last.lines, new Set(inStock.map((i) => i.id))) : null;

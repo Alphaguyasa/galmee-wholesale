@@ -213,16 +213,18 @@
   }
 }
 
-/* Galmee receipt kit: when one receipt is marked for printing, only it prints, edge to edge. */
+/* Galmee receipt kit: when one receipt is marked for printing, only it prints, edge to edge.
+   Lists and statements on A4 keep the margins of the browser. */
+@page galmee-roll {
+  margin: 0;
+}
 @media print {
-  @page {
-    margin: 0;
-  }
   /* Only the marked paper, what is in it and what holds it: the title, buttons and other receipts of the page stay off. */
   body:has([data-printing]) :not(:has([data-printing])):not([data-printing]):not([data-printing] *) {
     display: none !important;
   }
   .galmee-receipt[data-printing] {
+    page: galmee-roll;
     margin: 0;
     border: 0;
     padding: 2mm;

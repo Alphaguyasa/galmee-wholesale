@@ -187,3 +187,5 @@
 ## M-files: the whole business in the downloads
 
 - [x] The supplier book and the money out of the drawer as files, wrong lines with their reason, and the number printed on the receipt in the files of sales and returns
+- [x] Proforma (from a shop's page or the price list): the price offer an office, school or shop asks for before it buys, with the store's own prices or the shop's wholesale prices, VAT and how long it is valid, on A4 or as a text
+- [x] Printed lists, statements and reports have margins and only the paper on them; only a receipt goes to the edge of its roll

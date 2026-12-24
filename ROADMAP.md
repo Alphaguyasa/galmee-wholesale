@@ -184,6 +184,10 @@
 - [x] The cash of the day takes them off in one figure and says how it was worked out; in the month workbook as well
 - [x] Cash paid to suppliers that day is named beside the drawer, so a count that is short by it is understood
 
+## M-packs: bought by the carton, also sold by the piece
+
+- [ ] The owner says once how many pieces are in a carton; when the pieces run short during a sale, a carton is opened from there and the sale goes on. The pieces carry the carton's cost to the cent and its expiry day, an opening is neither a sale nor a loss, and a wrong one is taken back (screens built; switches on by itself with its tables in the database)
+
 ## M-files: the whole business in the downloads
 
 - [x] The supplier book and the money out of the drawer as files, wrong lines with their reason, and the number printed on the receipt in the files of sales and returns

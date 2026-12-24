@@ -245,6 +245,76 @@ export type Database = {
           },
         ]
       }
+      cash_moves: {
+        Row: {
+          amount: number
+          business_date: string
+          category: string | null
+          client_ref: string | null
+          created_at: string
+          created_by: string
+          created_by_name: string | null
+          id: string
+          kind: string
+          method: Database["public"]["Enums"]["pay_method"]
+          note: string | null
+          tenant_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          business_date: string
+          category?: string | null
+          client_ref?: string | null
+          created_at?: string
+          created_by?: string
+          created_by_name?: string | null
+          id?: string
+          kind: string
+          method?: Database["public"]["Enums"]["pay_method"]
+          note?: string | null
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          business_date?: string
+          category?: string | null
+          client_ref?: string | null
+          created_at?: string
+          created_by?: string
+          created_by_name?: string | null
+          id?: string
+          kind?: string
+          method?: Database["public"]["Enums"]["pay_method"]
+          note?: string | null
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cash_moves_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cash_moves_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       credit_ledger: {
         Row: {
           amount: number
@@ -1770,6 +1840,139 @@ export type Database = {
           },
         ]
       }
+      wh_supplier_entries: {
+        Row: {
+          amount: number
+          client_ref: string
+          created_at: string
+          created_by: string
+          day: string
+          due_date: string | null
+          id: string
+          kind: string
+          method: Database["public"]["Enums"]["pay_method"] | null
+          note: string | null
+          supplier_id: string
+          tenant_id: string
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_ref: string
+          created_at?: string
+          created_by?: string
+          day: string
+          due_date?: string | null
+          id?: string
+          kind: string
+          method?: Database["public"]["Enums"]["pay_method"] | null
+          note?: string | null
+          supplier_id: string
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Update: {
+          amount?: number
+          client_ref?: string
+          created_at?: string
+          created_by?: string
+          day?: string
+          due_date?: string | null
+          id?: string
+          kind?: string
+          method?: Database["public"]["Enums"]["pay_method"] | null
+          note?: string | null
+          supplier_id?: string
+          tenant_id?: string
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wh_supplier_entries_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "wh_supplier_balances"
+            referencedColumns: ["supplier_id"]
+          },
+          {
+            foreignKeyName: "wh_supplier_entries_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "wh_suppliers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_supplier_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_supplier_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
+      wh_suppliers: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          tenant_id?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wh_suppliers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_suppliers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       wh_wholesale_customers: {
         Row: {
           created_at: string
@@ -2069,6 +2272,36 @@ export type Database = {
           },
         ]
       }
+      wh_supplier_balances: {
+        Row: {
+          active: boolean | null
+          balance: number | null
+          last_day: string | null
+          name: string | null
+          next_due: string | null
+          oldest_open_day: string | null
+          phone: string | null
+          supplier_id: string | null
+          tenant_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "wh_suppliers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_suppliers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
     }
     Functions: {
       adjust_stock: {
@@ -2112,6 +2345,33 @@ export type Database = {
         }[]
       }
       bot_revoke_link: { Args: { p_link: string }; Returns: undefined }
+      cash_move_record: {
+        Args: {
+          p_amount: number
+          p_category?: string
+          p_client_ref?: string
+          p_day?: string
+          p_kind: string
+          p_method?: Database["public"]["Enums"]["pay_method"]
+          p_note?: string
+        }
+        Returns: string
+      }
+      cash_move_void: {
+        Args: { p_move: string; p_reason: string }
+        Returns: undefined
+      }
+      cash_moves_by_day: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cash_in: number
+          cash_out: number
+          day: string
+          expenses: number
+          taken_by_owner: number
+          to_bank: number
+        }[]
+      }
       create_tenant: {
         Args: {
           p_full_name: string
@@ -2292,9 +2552,30 @@ export type Database = {
         }[]
       }
       wh_send_statement: { Args: { p_customer: string }; Returns: number }
+      wh_staff_sells_wholesale: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       wh_stock_out: {
         Args: { p_item: string; p_qty: number; p_reason: string }
         Returns: number
+      }
+      wh_supplier_entry: {
+        Args: {
+          p_amount: number
+          p_client_ref: string
+          p_day?: string
+          p_due?: string
+          p_kind: string
+          p_method?: Database["public"]["Enums"]["pay_method"]
+          p_note?: string
+          p_supplier: string
+        }
+        Returns: string
+      }
+      wh_supplier_void: {
+        Args: { p_entry: string; p_reason: string }
+        Returns: string
       }
     }
     Enums: {

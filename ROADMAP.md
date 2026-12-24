@@ -177,3 +177,8 @@
 - [x] Amounts with a comma are read the way they were meant (1,250 and 12,5) in every form
 - [x] Getting ready for a feast: five weeks before each holiday a list of what sold around it last year, less what is in the store now, with what the missing goods cost, to print for the supplier (owner and managers)
 - [x] A shop's statement on paper to go through together and sign: what was owed before, every sale, return and payment with what was left, for 30 or 90 days or the whole book
+
+## M-drawer: money that leaves the drawer without a sale
+
+- [x] Expenses, what the owner took, what went to the bank and change put in are written down when they happen; a wrong one is struck out with a reason; expenses of the month by kind for owner and manager
+- [x] The cash of the day takes them off in one figure and says how it was worked out; in the month workbook as well

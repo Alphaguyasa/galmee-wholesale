@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Download, HandCoins, MessageSquareText, Send, Smartphone, Users } from "lucide-react";
+import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, CreditCard, Download, HandCoins, MessageSquareText, Send, Smartphone, Users, Wallet } from "lucide-react";
 import { EmptyState } from "@/components/galmee/empty-state";
 import { EthDayField } from "@/components/galmee/eth-day-field";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
@@ -9,9 +9,11 @@ import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { addisToday, isIsoDay, shiftIsoDay } from "@/lib/daily-cash";
 import { subscriptionStrings } from "@/lib/galmee/billing-payments";
+import { drawerCash, moveStrings, moveTotals } from "@/lib/galmee/cash-moves";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { cn } from "@/lib/utils";
+import { listCashMoves } from "@/server/dal/cash-moves";
 import { getDailyCash, getStaffCollections } from "@/server/dal/reports";
 import { returnTotals, takingsAfterReturns } from "@/lib/sale-return";
 import { getReturnsByDay } from "@/server/dal/returns";
@@ -31,7 +33,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
 
   const today = addisToday();
   const day = typeof sp.day === "string" && isIsoDay(sp.day) && sp.day <= today ? sp.day : today;
-  const [t, te, tr, ti, tt, ts, tsms, tSale, report, session, collected, returns, cashSales] = await Promise.all([
+  const [t, te, tr, ti, tt, ts, tsms, tSale, report, session, collected, returns, cashSales, moves] = await Promise.all([
     getTranslations("Cash"),
     getTranslations("Export"),
     getTranslations("Reports"),
@@ -45,12 +47,18 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
     getStaffCollections(day),
     getReturnsByDay(day, day),
     listCashSales(day, locale),
+    listCashMoves(day, day),
   ]);
   const canExport = session.profile.role === "owner" || session.profile.role === "manager";
 
   const back = returnTotals(returns);
   // Staff see their own line only; what others gave back is not theirs to hand over.
   const byStaff = takingsAfterReturns(collected, canExport ? returns : returns.filter((r) => r.staffId === session.userId));
+  // Staff see only their own moves, so for them the whole drawer cannot be worked out: they get the link alone.
+  const s = moveStrings(locale);
+  const moved = moveTotals(canExport ? moves : []);
+  const cashIn = report.cashIn - back.cashBack;
+  const drawer = drawerCash(cashIn, moved);
   const isToday = day === today;
   const credit = report.rows.find((r) => r.method === "credit");
   const methodRows = report.rows.filter(
@@ -100,11 +108,21 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
       </form>
 
       <MoneySummaryCard
-        tone="in"
-        label={t("cashIn")}
-        figure={formatBirr(report.cashIn - back.cashBack, locale)}
-        sub={`${t("totalIn", { amount: formatBirr(report.totalIn - back.moneyBack, locale) })} · ${t("salesCount", { count: report.salesCount })}`}
+        tone={drawer < 0 ? "warn" : "in"}
+        label={moved.cashIn + moved.cashOut > 0 ? s.drawer : t("cashIn")}
+        figure={formatBirr(drawer, locale)}
+        sub={
+          <>
+            {moved.cashIn + moved.cashOut > 0 ? <span className="block">{s.drawerHow(formatBirr(cashIn, locale), formatBirr(moved.cashIn, locale), formatBirr(moved.cashOut, locale))}</span> : null}
+            {drawer < 0 && moved.count > 0 ? <span className="block font-semibold text-foreground">{s.drawerMinus}</span> : null}
+            <span className="block">{`${t("totalIn", { amount: formatBirr(report.totalIn - back.moneyBack, locale) })} · ${t("salesCount", { count: report.salesCount })}`}</span>
+          </>
+        }
       />
+      <Link href="/money-out" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "h-auto min-h-12 justify-self-start whitespace-normal")}>
+        <Wallet className="size-5" aria-hidden />
+        {s.link}
+      </Link>
       <div className="grid gap-3 sm:grid-cols-2">
         <MoneySummaryCard
           tone="band"

@@ -1,9 +1,11 @@
 import { getTranslations } from "next-intl/server";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { addisDay, formatEthDay, formatEthMonth, monthPeriod, untilToday } from "@/lib/galmee/eth-calendar";
+import { cashMoveSheet } from "@/lib/galmee/cash-moves";
 import { monthWorkbook } from "@/lib/month-workbook";
 import { monthsBack } from "@/lib/months-back";
 import { buildXlsx } from "@/lib/xlsx";
+import { listCashMoves } from "@/server/dal/cash-moves";
 import { getMonthBook } from "@/server/dal/earnings";
 import { checkExportAccess } from "@/server/dal/export";
 import { hasRecentAuth } from "@/server/dal/reauth";
@@ -51,7 +53,8 @@ export async function GET(request: Request) {
       loss: { damaged: tk("damaged"), expired: tk("expired"), own_use: tk("own_use"), count: tk("count"), other: tk("other") },
     },
   });
-  return new Response(buildXlsx(sheets).buffer as ArrayBuffer, {
+  const moves = cashMoveSheet(await listCashMoves(period.fromDay, period.toDay), locale);
+  return new Response(buildXlsx([...sheets, moves]).buffer as ArrayBuffer, {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="galmee-wholesale-${period.fromDay}-to-${period.toDay}.xlsx"`,

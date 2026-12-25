@@ -1,4 +1,5 @@
 import "server-only";
+import { phoneSearch } from "@/lib/phone";
 import { receiptNumber } from "@/server/dal/receipt-number";
 import { readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
@@ -55,7 +56,7 @@ export async function listCustomers(query: string): Promise<CustomerRowDTO[]> {
   const supabase = await createClient();
   const { rows } = await readPages((from, to) => {
     let request = supabase.from("customer_balances").select("customer_id, name, phone, balance, oldest_debt_at");
-    if (query) request = request.or(`name.ilike.*${query}*,phone.ilike.*${query}*`);
+    if (query) request = request.or(`name.ilike.*${query}*,phone.ilike.*${phoneSearch(query) ?? query}*`);
     return request.order("balance", { ascending: false }).order("name").order("customer_id").range(from, to);
   }, SHOP_CAP);
   return rows.flatMap((row) =>

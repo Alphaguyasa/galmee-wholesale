@@ -96,7 +96,8 @@
 
 - [ ] Weekly SMS to each customer with balance due
 - [x] Evening Telegram to owner: total owed, today's collections
-- [ ] Edge Function reads `notifications` queue and sends (needs AfroMessage/Telegram keys: ask in the decision log)
+- [x] Edge Function reads the `notifications` queue and sends the Telegram messages, every minute
+- [ ] The same queue sends SMS (needs the key of the SMS service)
 
 ## M4: Demo ready
 

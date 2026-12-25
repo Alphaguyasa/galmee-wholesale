@@ -12,7 +12,7 @@ import type { FormState } from "./auth";
 export type CustomerFormState =
   | {
       error: string;
-      /** Who already has the phone, for a link to that customer. */
+      /** Who already has the phone or the name, for a link to that customer. */
       other?: { id: string; name: string };
     }
   | undefined;
@@ -27,6 +27,7 @@ function readCustomer(formData: FormData) {
 
 function refused(r: Exclude<CustomerSaveResult, { ok: true }>): CustomerFormState {
   if (r.reason === "phone_taken") return { error: "errorPhoneTaken", other: r.other };
+  if (r.reason === "same_name") return { error: "errorSameName", other: r.other };
   return { error: r.reason === "locked" ? "errorLocked" : "errorSave" };
 }
 

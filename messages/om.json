@@ -149,6 +149,7 @@
     "notesHint": "Hojjettoota keessan qofatu arga, fakkeenyaaf suuqichi eessa akka jiru ykn eenyu akka fudhatu.",
     "errorNotes": "Yaadannichi baay'ee dheeraadha (yoo baay'ate qubee 300).",
     "errorPhoneTaken": "Lakkoofsi bilbilaa kun maqaa {name}tiin galmaa'eera.",
+    "errorSameName": "{name} bilbila malee duraanuu jira. Isa bani, yookaan bilbila yookaan maqaa irratti jecha biraa dabali.",
     "openCustomer": "Maamila sana bani",
     "errorEditRole": "Kana kan jijjiiruu danda'an abbaa qabeenyaa ykn hoggantoota qofa.",
     "broughtBack": "Meeshaan deebi'e",

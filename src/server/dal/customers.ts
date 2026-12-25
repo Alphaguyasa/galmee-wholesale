@@ -1,5 +1,6 @@
 import "server-only";
 import { phoneSearch } from "@/lib/phone";
+import { sameName } from "@/lib/same-name";
 import { receiptNumber } from "@/server/dal/receipt-number";
 import { readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
@@ -104,7 +105,7 @@ export type CustomerInput = { name: string; phone: string | null; creditLimit: n
 
 export type CustomerSaveResult =
   | { ok: true; id: string }
-  | { ok: false; reason: "phone_taken"; other: { id: string; name: string } }
+  | { ok: false; reason: "phone_taken" | "same_name"; other: { id: string; name: string } }
   | { ok: false; reason: "locked" | "failed" };
 
 const saveError = (message: string | undefined): CustomerSaveResult => ({
@@ -124,11 +125,20 @@ async function phoneOwner(phone: string, exceptId?: string): Promise<{ id: strin
   return data[0] ?? null;
 }
 
+/** A customer of this name who has no phone either, or null: two of them cannot be told apart, and one of them is the form sent twice. */
+async function nameWithoutPhone(name: string): Promise<{ id: string; name: string } | null> {
+  const supabase = await createClient();
+  const like = name.trim().replace(/[\\%_]/g, "\\$&").replace(/\s+/g, "%");
+  const { data, error } = await supabase.from("customers").select("id, name").is("phone", null).ilike("name", like).order("created_at").limit(50);
+  if (error) throw new Error("name_check_failed");
+  return data.find((c) => sameName(c.name, name)) ?? null;
+}
+
 const toRow = (input: CustomerInput) => ({ name: input.name, phone: input.phone, credit_limit: input.creditLimit, notes: input.notes });
 
 export async function addCustomer(input: CustomerInput): Promise<CustomerSaveResult> {
-  const other = input.phone ? await phoneOwner(input.phone) : null;
-  if (other) return { ok: false, reason: "phone_taken", other };
+  const other = input.phone ? await phoneOwner(input.phone) : await nameWithoutPhone(input.name);
+  if (other) return { ok: false, reason: input.phone ? "phone_taken" : "same_name", other };
   const supabase = await createClient();
   const { data, error } = await supabase.from("customers").insert(toRow(input)).select("id").single();
   return error ? saveError(error.message) : { ok: true, id: data.id };

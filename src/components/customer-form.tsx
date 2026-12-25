@@ -69,7 +69,7 @@ export function CustomerForm({ customer }: { customer?: CustomerFormValues }) {
       {error ? (
         <p id="customer-form-error" role="alert" className="text-sm text-destructive">
           {t(error, { name: state?.other?.name ?? "" })}{" "}
-          {state?.other && error === "errorPhoneTaken" ? (
+          {state?.other && (error === "errorPhoneTaken" || error === "errorSameName") ? (
             <Link href={`/customers/${state.other.id}`} className="inline-flex min-h-12 items-center font-bold underline underline-offset-4">
               {t("openCustomer")}
             </Link>

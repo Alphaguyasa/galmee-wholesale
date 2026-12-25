@@ -149,6 +149,7 @@
     "notesHint": "Only your staff see it, for example where the shop is or who collects.",
     "errorNotes": "The note is too long (300 letters at most).",
     "errorPhoneTaken": "{name} already has this phone number.",
+    "errorSameName": "{name} is there already, also without a phone. Open that one, or write a phone or another word in the name.",
     "openCustomer": "Open that customer",
     "errorEditRole": "Only the owner or a manager can change this.",
     "broughtBack": "Goods brought back",

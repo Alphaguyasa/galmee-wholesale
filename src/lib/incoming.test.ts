@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countByState, santimToBirr, toIncomingRows, type QueueRow } from "./incoming";
+import { countByState, incomingError, santimToBirr, toIncomingRows, withoutTaken, type QueueRow } from "./incoming";
 
 const row = (over: Partial<QueueRow>): QueueRow => ({
   event_id: "e1",
@@ -46,5 +46,21 @@ describe("toIncomingRows", () => {
     ]);
     expect(rows.map((r) => r.eventId)).toEqual(["d", "b", "c", "a"]);
     expect(countByState(rows)).toEqual({ exact: 2, review: 2 });
+  });
+});
+
+describe("withoutTaken", () => {
+  it("does not offer a sale that was already paid by another payment", () => {
+    const rows = toIncomingRows([row({}), row({ event_id: "e2", matched_sale_id: "s2" })]);
+    const left = withoutTaken(rows, new Set(["s1"]));
+    expect(left.map((r) => [r.eventId, r.state, r.matchedSaleId])).toEqual([["e1", "no_candidate", null], ["e2", "exact", "s2"]]);
+  });
+});
+
+describe("incomingError", () => {
+  it("says what stopped it", () => {
+    expect(["not_exact", "sale_taken", "already_recorded", "owes_less", "not_allowed", "locked", "paused", "x"].map(incomingError)).toEqual([
+      "errorNotExact", "errorTaken", "errorRecorded", "errorOwesLess", "errorRole", "errorLocked", "errorLocked", "errorSave",
+    ]);
   });
 });

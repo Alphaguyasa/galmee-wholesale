@@ -14,6 +14,19 @@ export type IncomingRow = {
   matchedSaleId: string | null;
 };
 
+export type IncomingError = "errorNotExact" | "errorTaken" | "errorRecorded" | "errorOwesLess" | "errorRole" | "errorLocked" | "errorSave";
+
+/** Why a payment was not written on the customer's account, or not taken back. */
+export function incomingError(message: string): IncomingError {
+  if (/^(not_exact|not_open)/.test(message)) return "errorNotExact";
+  if (/^sale_taken/.test(message)) return "errorTaken";
+  if (/^already_recorded/.test(message)) return "errorRecorded";
+  if (/^owes_less/.test(message)) return "errorOwesLess";
+  if (/^not_allowed/.test(message)) return "errorRole";
+  if (/^(locked|paused)$/.test(message)) return "errorLocked";
+  return "errorSave";
+}
+
 export type QueueRow = {
   event_id: string | null;
   channel: string | null;
@@ -57,6 +70,11 @@ export function toIncomingRows(rows: QueueRow[]): IncomingRow[] {
   // exact matches first (quick to check), then the ones that need a look; newest first inside each
   const rank = (s: MatchState) => (s === "exact" ? 0 : 1);
   return out.sort((a, b) => rank(a.state) - rank(b.state) || b.occurredAt.localeCompare(a.occurredAt));
+}
+
+/** A sale that already got its payment does not wait for another one, whatever the queue says. */
+export function withoutTaken(rows: IncomingRow[], takenSales: ReadonlySet<string>): IncomingRow[] {
+  return rows.map((r) => (r.matchedSaleId && takenSales.has(r.matchedSaleId) ? { ...r, state: "no_candidate", candidates: 0, matchedSaleId: null } : r));
 }
 
 export function countByState(rows: IncomingRow[]): { exact: number; review: number } {

@@ -1,11 +1,13 @@
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { CircleCheck, Search } from "lucide-react";
 import { StatusBadge } from "@/components/galmee/status-badge";
+import { IncomingButton } from "@/components/incoming-forms";
 import { Link } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { countByState } from "@/lib/incoming";
 import { formatBirr } from "@/lib/money";
+import { cn } from "@/lib/utils";
 import { listIncoming } from "@/server/dal/incoming";
 import { getSession } from "@/server/dal/session";
 
@@ -23,7 +25,7 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
     getFormatter(),
   ]);
   const allowed = session.profile.role === "owner" || session.profile.role === "manager";
-  const rows = allowed ? await listIncoming() : [];
+  const { rows, confirmed } = allowed ? await listIncoming() : { rows: [], confirmed: null };
   const counts = countByState(rows);
   const method = (m: string) => tc(`methods.${(METHODS as readonly string[]).includes(m) ? m : "other"}`);
 
@@ -84,12 +86,38 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
                     </Link>
                   ) : null}
                 </div>
+                {confirmed && r.sale ? <IncomingButton eventId={r.eventId} label={t("confirm")} name={`${r.sale.customerName}, ${formatBirr(r.amount, locale)}`} /> : null}
               </li>
             ))}
           </ul>
-          <p className="mt-3 px-4 text-sm text-muted-foreground md:px-0">{t("nothingApplied")}</p>
+          <p className="mt-3 px-4 text-sm text-muted-foreground md:px-0">{t(confirmed ? "confirmHint" : "nothingApplied")}</p>
         </section>
       )}
+
+      {confirmed && confirmed.length > 0 ? (
+        <section aria-labelledby="confirmed-heading">
+          <h2 id="confirmed-heading" className="px-4 font-bold md:px-0">{t("confirmedTitle")}</h2>
+          <ul className="mt-2 divide-y divide-border border-y">
+            {confirmed.slice(0, 30).map((c) => (
+              <li key={c.eventId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 md:px-2">
+                {c.customerId ? (
+                  <Link href={`/customers/${c.customerId}`} className="inline-flex min-h-12 items-center font-bold break-words underline underline-offset-4">{c.customerName}</Link>
+                ) : (
+                  <span className="font-bold break-words">{c.customerName}</span>
+                )}
+                <span className={cn("money font-bold whitespace-nowrap", c.struckOut ? "text-muted-foreground line-through" : "text-money-in")}>{formatBirr(c.amount, locale)}</span>
+                <span className="col-span-2 text-sm text-muted-foreground">
+                  {method(c.method)}
+                  {" · "}
+                  <time dateTime={c.at}>{formatEthiopianDate(c.at, locale)}</time>
+                  {c.struckOut ? <> · {t("struckOut")}</> : null}
+                </span>
+                <IncomingButton eventId={c.eventId} undo label={t(c.struckOut ? "backToList" : "undo")} name={`${c.customerName}, ${formatBirr(c.amount, locale)}`} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

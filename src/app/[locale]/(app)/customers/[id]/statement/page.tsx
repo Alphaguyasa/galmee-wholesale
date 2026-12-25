@@ -68,6 +68,7 @@ export default async function ShopStatementPage({ params, searchParams }: PagePr
             {from ? t("range", { from: formatEthiopianDate(from, locale), to: formatEthiopianDate(today, locale) }) : t("upTo", { to: formatEthiopianDate(today, locale) })}
           </p>
         </header>
+        <div role="region" aria-label={t("title", { shop: customer.name })} tabIndex={0} className="overflow-x-auto print:overflow-visible">
         <table className="w-full text-xs sm:text-sm">
           <thead>
             <tr className="border-b text-start">
@@ -105,6 +106,7 @@ export default async function ShopStatementPage({ params, searchParams }: PagePr
             </tr>
           </tfoot>
         </table>
+        </div>
         {sheet.lines.length === 0 ? <p>{t("nothing")}</p> : null}
         <p className="text-lg font-bold">{sheet.owed < 0 ? t("ahead", { amount: formatBirr(-sheet.owed, locale) }) : t("owed", { amount: formatBirr(sheet.owed, locale) })}</p>
         <div className="mt-6 grid grid-cols-2 gap-6 text-sm break-inside-avoid">

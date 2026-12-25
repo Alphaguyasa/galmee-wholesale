@@ -50,16 +50,20 @@ function dateCells(iso: string): CsvCell[] {
 const DATE_HEADER = ["date", "time", "ethiopian_date"];
 
 async function customersCsv(supabase: Client): Promise<string> {
-  const rows = await readAll((from, to) =>
-    supabase
-      .from("customer_balances")
-      .select("customer_id, name, phone, credit_limit, balance, oldest_debt_at")
-      .order("name")
-      .order("customer_id")
-      .range(from, to),
-  );
+  const [rows, wholesale] = await Promise.all([
+    readAll((from, to) =>
+      supabase
+        .from("customer_balances")
+        .select("customer_id, name, phone, credit_limit, balance, oldest_debt_at")
+        .order("name")
+        .order("customer_id")
+        .range(from, to),
+    ),
+    readAll((from, to) => supabase.from("wh_wholesale_customers").select("customer_id").order("customer_id").range(from, to)),
+  ]);
+  const atWholesale = new Set(wholesale.map((w) => w.customer_id));
   return toCsv(
-    ["name", "phone", "credit_limit", "owes", "owing_since", "owing_since_ethiopian"],
+    ["name", "phone", "credit_limit", "owes", "owing_since", "owing_since_ethiopian", "wholesale_price"],
     rows.map((r) => [
       r.name,
       r.phone,
@@ -67,6 +71,7 @@ async function customersCsv(supabase: Client): Promise<string> {
       r.balance ?? 0,
       r.oldest_debt_at ? addisDay(r.oldest_debt_at) : null,
       r.oldest_debt_at ? formatEthiopianShort(r.oldest_debt_at) : null,
+      r.customer_id && atWholesale.has(r.customer_id) ? "yes" : "no",
     ]),
   );
 }
@@ -170,6 +175,25 @@ async function salesCsv(supabase: Client): Promise<string> {
   );
 }
 
+/** What was sold on every sale: one row per item, at the price it was sold for. */
+async function saleLinesCsv(supabase: Client): Promise<string> {
+  const [rows, issued] = await Promise.all([
+    readAll((from, to) =>
+      supabase.from("sale_lines").select("id, sale_id, qty, price, items(sku, name_en, unit), sales!inner(created_at, customers(name))").order("id").range(from, to),
+    ),
+    receiptNumbers(supabase),
+  ]);
+  return toCsv(
+    [...DATE_HEADER, "receipt", "customer", "sku", "item", "unit", "qty", "price", "line_total"],
+    [...rows]
+      .sort((a, b) => a.sales.created_at.localeCompare(b.sales.created_at) || a.sale_id.localeCompare(b.sale_id) || a.id.localeCompare(b.id))
+      .map((r) => [
+        ...dateCells(r.sales.created_at), saleNo(r.sale_id, issued), r.sales.customers?.name, r.items?.sku, r.items?.name_en, r.items?.unit, r.qty, r.price,
+        Math.round(Number(r.qty) * Number(r.price) * 100) / 100,
+      ]),
+  );
+}
+
 /** Every return: what came back, from whom, and where the money went. */
 async function returnsCsv(supabase: Client): Promise<string> {
   const returns = await listReturns("2000-01-01T00:00:00Z", new Date(Date.now() + 86_400_000).toISOString());
@@ -201,7 +225,7 @@ async function returnsCsv(supabase: Client): Promise<string> {
 }
 
 async function itemsCsv(supabase: Client): Promise<string> {
-  const [items, stock] = await Promise.all([
+  const [items, stock, wholesale, packs] = await Promise.all([
     readAll((from, to) =>
       supabase
         .from("items")
@@ -213,10 +237,15 @@ async function itemsCsv(supabase: Client): Promise<string> {
     readAll((from, to) =>
       supabase.from("item_stock").select("item_id, qty_on_hand, next_expiry").order("item_id").range(from, to),
     ),
+    readAll((from, to) => supabase.from("wh_item_prices").select("item_id, wholesale_price").order("item_id").range(from, to)),
+    readAll((from, to) => supabase.from("wh_item_packs").select("pack_item_id, unit_item_id, units").order("pack_item_id").range(from, to)),
   ]);
   const onHand = new Map(stock.map((s) => [s.item_id, s]));
+  const wholesalePrice = new Map(wholesale.map((w) => [w.item_id, w.wholesale_price]));
+  const names = new Map(items.map((i) => [i.id, i.name_en]));
+  const pack = new Map(packs.map((p) => [p.pack_item_id, p]));
   return toCsv(
-    ["sku", "name_en", "name_am", "name_om", "category", "unit", "price", "cost", "on_hand", "next_expiry", "reorder_level", "active"],
+    ["sku", "name_en", "name_am", "name_om", "category", "unit", "price", "wholesale_price", "cost", "on_hand", "next_expiry", "reorder_level", "active", "opens_into", "pieces_inside"],
     items.map((i) => [
       i.sku,
       i.name_en,
@@ -225,11 +254,14 @@ async function itemsCsv(supabase: Client): Promise<string> {
       i.category,
       i.unit,
       i.price,
+      wholesalePrice.get(i.id),
       i.cost,
       onHand.get(i.id)?.qty_on_hand ?? 0,
       onHand.get(i.id)?.next_expiry,
       i.reorder_level,
       i.active ? "yes" : "no",
+      names.get(pack.get(i.id)?.unit_item_id ?? ""),
+      pack.get(i.id)?.units,
     ]),
   );
 }
@@ -246,6 +278,8 @@ export async function buildExport(kind: ExportKind): Promise<string> {
       return paymentsCsv(supabase);
     case "sales":
       return salesCsv(supabase);
+    case "lines":
+      return saleLinesCsv(supabase);
     case "returns":
       return returnsCsv(supabase);
     case "items":

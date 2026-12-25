@@ -31,7 +31,7 @@ export function addisTime(iso: string): string {
   return new Date(Date.parse(iso) + 3 * 3_600_000).toISOString().slice(11, 16);
 }
 
-export const EXPORT_KINDS = ["customers", "ledger", "payments", "sales", "returns", "items", "suppliers", "moves"] as const;
+export const EXPORT_KINDS = ["customers", "ledger", "payments", "sales", "lines", "returns", "items", "suppliers", "moves"] as const;
 export type ExportKind = (typeof EXPORT_KINDS)[number];
 
 export function isExportKind(value: string): value is ExportKind {

@@ -450,6 +450,10 @@
         "title": "Sales",
         "sub": "Every sale with total, paid and on credit"
       },
+      "lines": {
+        "title": "What was sold",
+        "sub": "Every item of every sale, with quantity and price"
+      },
       "items": {
         "title": "Items and stock",
         "sub": "Prices, cost and quantity on hand"

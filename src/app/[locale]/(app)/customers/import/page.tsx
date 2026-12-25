@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CustomerImportForm } from "@/components/customer-import-form";
 import { Link } from "@/i18n/navigation";
-import { listCustomerPhones } from "@/server/dal/customers";
+import { listKnownCustomers } from "@/server/dal/customers";
 import { getSession } from "@/server/dal/session";
 
 export default async function ImportCustomersPage({ params }: PageProps<"/[locale]/customers/import">) {
@@ -18,7 +18,7 @@ export default async function ImportCustomersPage({ params }: PageProps<"/[local
         <>
           <p>{t("intro")}</p>
           <p className="text-sm text-muted-foreground">{t("format")}</p>
-          <CustomerImportForm existingPhones={await listCustomerPhones()} />
+          <CustomerImportForm known={await listKnownCustomers()} />
           <p className="text-sm">
             <Link href="/customers/notebook" className="inline-block py-2 text-primary underline underline-offset-4">
               {tn("link")}

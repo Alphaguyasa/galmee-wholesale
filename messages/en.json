@@ -572,6 +572,7 @@
     "problem_creditLimit": "credit limit is not a number",
     "problem_duplicateInFile": "same phone number as an earlier line",
     "problem_alreadyACustomer": "already a customer with this phone number",
+    "problem_alreadyByName": "already a customer with this name, without a phone number",
     "tooMany": "Only the first {max} shops are added. Import the rest in a second file.",
     "noPhoneColumn": "No phone column was found, so shops are added without phone numbers.",
     "add": "{count, plural, =1 {Add 1 shop} other {Add # shops}}",

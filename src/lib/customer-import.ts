@@ -10,7 +10,8 @@ export type ImportProblem =
   | "phone"
   | "creditLimit"
   | "duplicateInFile"
-  | "alreadyACustomer";
+  | "alreadyACustomer"
+  | "alreadyByName";
 
 export type ImportPlan = {
   rows: ImportRow[];
@@ -103,13 +104,16 @@ function parseLimit(raw: string): number | null | "bad" {
  * as name, phone, credit limit. Each good row is checked the same way as the add-customer form;
  * a number already used by a customer of this business, or twice in the file, is skipped.
  */
-export function planImport(text: string, existingPhones: readonly string[]): ImportPlan {
+export function planImport(text: string, existingPhones: readonly string[], namesWithoutPhone: readonly string[] = []): ImportPlan {
   const all = parseCsv(text.slice(0, MAX_IMPORT_CHARS));
   const header = all.length > 0 ? findColumns(all[0]) : null;
   const columns = header ?? { name: 0, phone: 1, creditLimit: 2 };
   const firstData = header ? 1 : 0;
 
   const known = new Set(existingPhones.map(phoneKey));
+  // Without a phone only the name can tell that the same file came a second time.
+  const nameKey = (n: string) => n.trim().replace(/\s+/g, " ").toLocaleLowerCase("en");
+  const knownNames = new Set(namesWithoutPhone.map(nameKey));
   const inFile = new Set<string>();
   const rows: ImportRow[] = [];
   const problems: ImportPlan["problems"] = [];
@@ -134,6 +138,10 @@ export function planImport(text: string, existingPhones: readonly string[]): Imp
     const creditLimit = parseLimit(get(columns.creditLimit));
     if (creditLimit === "bad") {
       problems.push({ line, problem: "creditLimit" });
+      continue;
+    }
+    if (!phone && knownNames.has(nameKey(name))) {
+      problems.push({ line, problem: "alreadyByName" });
       continue;
     }
     if (phone) {

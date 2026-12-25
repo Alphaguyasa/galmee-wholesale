@@ -572,6 +572,7 @@
     "problem_creditLimit": "የዱቤ ገደቡ ቁጥር አይደለም",
     "problem_duplicateInFile": "ከቀደመ መስመር ጋር አንድ አይነት ስልክ ቁጥር",
     "problem_alreadyACustomer": "በዚህ ስልክ ቁጥር ደንበኛ አስቀድሞ አለ",
+    "problem_alreadyByName": "በዚህ ስም ስልክ የሌለው ደንበኛ አስቀድሞ አለ",
     "tooMany": "የመጀመሪያዎቹ {max} ሱቆች ብቻ ይገባሉ። የቀሩትን በሌላ ፋይል ያስገቡ።",
     "noPhoneColumn": "የስልክ ዓምድ አልተገኘም፤ ሱቆቹ ያለ ስልክ ቁጥር ይገባሉ።",
     "add": "{count} ሱቆችን አስገባ",

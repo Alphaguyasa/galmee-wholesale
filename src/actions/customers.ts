@@ -3,7 +3,7 @@
 import { MAX_IMPORT_CHARS, planImport } from "@/lib/customer-import";
 import { canEditCustomer } from "@/lib/customer-edit";
 import { canSetWholesale } from "@/lib/wholesale-price";
-import { addCustomer, addCustomers, getCustomer, listCustomerPhones, updateCustomer, type CustomerSaveResult } from "@/server/dal/customers";
+import { addCustomer, addCustomers, getCustomer, listKnownCustomers, updateCustomer, type CustomerSaveResult } from "@/server/dal/customers";
 import { setWholesaleCustomer } from "@/server/dal/wholesale-prices";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { customerSchema, formToObject, uuidParam } from "@/server/validation";
@@ -64,7 +64,8 @@ export async function importCustomers(_prev: ImportState, formData: FormData): P
   if (typeof csv !== "string" || csv.trim() === "") return { error: "errorEmpty" };
   if (csv.length > MAX_IMPORT_CHARS) return { error: "errorTooBig" };
 
-  const plan = planImport(csv, await listCustomerPhones());
+  const known = await listKnownCustomers();
+  const plan = planImport(csv, known.phones, known.namesWithoutPhone);
   if (plan.rows.length === 0) return { error: "errorNothing" };
   const added = await addCustomers(plan.rows);
   if (added === null) return { error: "errorSave" };

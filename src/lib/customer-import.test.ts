@@ -59,6 +59,15 @@ describe("planImport", () => {
     expect(plan.rows).toEqual([{ line: 1, name: "Tsegaye Shop", phone: "0912345678", creditLimit: 10000 }]);
   });
 
+  it("does not add the same file a second time, also where there is no phone", () => {
+    const csv = "Name,Phone\nAbay Travel,0911000001\nSunrise  NGO,\n";
+    const first = planImport(csv, []);
+    expect(first.rows).toHaveLength(2);
+    const again = planImport(csv, ["0911000001"], ["sunrise ngo"]);
+    expect(again.rows).toEqual([]);
+    expect(again.problems.map((x) => x.problem)).toEqual(["alreadyACustomer", "alreadyByName"]);
+  });
+
   it("reports bad rows by line and skips numbers already used", () => {
     const csv = [
       "Name,Phone,Credit limit",

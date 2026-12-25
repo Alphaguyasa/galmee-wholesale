@@ -153,14 +153,14 @@ export async function getCustomerDetails(id: string): Promise<CustomerDetailsDTO
   return data ? { id: data.id, name: data.name, phone: data.phone, creditLimit: data.credit_limit, notes: data.notes } : null;
 }
 
-/** Every phone number already on a customer of the business (RLS limits it to the caller's business). */
-export async function listCustomerPhones(): Promise<string[]> {
+/** What an import must not add again: the phones of the business's customers, and the names of those without one. */
+export async function listKnownCustomers(): Promise<{ phones: string[]; namesWithoutPhone: string[] }> {
   const supabase = await createClient();
   const { rows } = await readPages(
-    (from, to) => supabase.from("customers").select("phone").not("phone", "is", null).order("id").range(from, to),
+    (from, to) => supabase.from("customers").select("name, phone").order("id").range(from, to),
     50_000,
   );
-  return rows.flatMap((r) => (r.phone ? [r.phone] : []));
+  return { phones: rows.flatMap((r) => (r.phone ? [r.phone] : [])), namesWithoutPhone: rows.flatMap((r) => (r.phone ? [] : [r.name])) };
 }
 
 /** Adds many customers in one insert; all or nothing. Returns how many were added, or null on error. */

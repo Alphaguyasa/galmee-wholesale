@@ -572,6 +572,7 @@
     "problem_creditLimit": "daangaan liqaa lakkoofsa miti",
     "problem_duplicateInFile": "lakkoofsa bilbilaa sarara duraa wajjin tokko",
     "problem_alreadyACustomer": "lakkoofsa bilbilaa kanaan maamilli duraan jira",
+    "problem_alreadyByName": "maqaa kanaan maamilli bilbila hin qabne duraan jira",
     "tooMany": "Suuqiiwwan {max} jalqabaa qofatu galfama. Kan hafan faayilii biraatiin galchi.",
     "noPhoneColumn": "Tarreen bilbilaa hin argamne; suuqiiwwan lakkoofsa bilbilaa malee galfamu.",
     "add": "Suuqii {count} galchi",

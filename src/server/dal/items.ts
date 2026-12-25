@@ -130,7 +130,7 @@ export async function addItem(input: {
 }): Promise<{ id: string } | "exists" | null> {
   const supabase = await createClient();
   // Sent again after a lost answer it would be there twice. The same name in another unit (a carton, a piece) is another item.
-  const same = await supabase.from("items").select("name_en, unit").ilike("name_en", input.nameEn.replace(/[\\%_]/g, "\\$&")).limit(50);
+  const same = await supabase.from("items").select("name_en, unit").ilike("name_en", input.nameEn.trim().replace(/[\\%_]/g, "\\$&").replace(/\s+/g, "%")).limit(50);
   if (same.error) return null;
   if (same.data.some((i) => sameName(i.name_en, input.nameEn) && i.unit === input.unit)) return "exists";
   const { data, error } = await supabase

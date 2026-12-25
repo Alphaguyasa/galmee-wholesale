@@ -1468,6 +1468,79 @@ export type Database = {
           },
         ]
       }
+      wh_incoming_confirms: {
+        Row: {
+          confirmed_at: string
+          confirmed_by: string | null
+          event_id: string
+          id: string
+          payment_id: string
+          sale_id: string
+          tenant_id: string
+          undone_at: string | null
+          undone_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          event_id: string
+          id?: string
+          payment_id: string
+          sale_id: string
+          tenant_id: string
+          undone_at?: string | null
+          undone_by?: string | null
+        }
+        Update: {
+          confirmed_at?: string
+          confirmed_by?: string | null
+          event_id?: string
+          id?: string
+          payment_id?: string
+          sale_id?: string
+          tenant_id?: string
+          undone_at?: string | null
+          undone_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wh_incoming_confirms_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "payment_match_queue"
+            referencedColumns: ["event_id"]
+          },
+          {
+            foreignKeyName: "wh_incoming_confirms_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_incoming_confirms_sale_id_fkey"
+            columns: ["sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_incoming_confirms_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_incoming_confirms_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
       wh_item_packs: {
         Row: {
           pack_item_id: string
@@ -2772,6 +2845,7 @@ export type Database = {
           days_over_60: number
         }[]
       }
+      wh_confirm_incoming: { Args: { p_event: string }; Returns: string }
       wh_daily_cash: {
         Args: { p_day?: string }
         Returns: {
@@ -2882,6 +2956,10 @@ export type Database = {
       wh_supplier_void: {
         Args: { p_entry: string; p_reason: string }
         Returns: string
+      }
+      wh_undo_incoming: {
+        Args: { p_event: string; p_reason: string }
+        Returns: undefined
       }
       wh_undo_opening: { Args: { p_opening: string }; Returns: undefined }
     }

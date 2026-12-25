@@ -25,7 +25,7 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
     getFormatter(),
   ]);
   const allowed = session.profile.role === "owner" || session.profile.role === "manager";
-  const { rows, confirmed } = allowed ? await listIncoming() : { rows: [], confirmed: null };
+  const { rows, confirmed } = allowed ? await listIncoming() : { rows: [], confirmed: [] };
   const counts = countByState(rows);
   const method = (m: string) => tc(`methods.${(METHODS as readonly string[]).includes(m) ? m : "other"}`);
 
@@ -86,15 +86,15 @@ export default async function IncomingPage({ params }: PageProps<"/[locale]/inco
                     </Link>
                   ) : null}
                 </div>
-                {confirmed && r.sale ? <IncomingButton eventId={r.eventId} label={t("confirm")} name={`${r.sale.customerName}, ${formatBirr(r.amount, locale)}`} /> : null}
+                {r.sale ? <IncomingButton eventId={r.eventId} label={t("confirm")} name={`${r.sale.customerName}, ${formatBirr(r.amount, locale)}`} /> : null}
               </li>
             ))}
           </ul>
-          <p className="mt-3 px-4 text-sm text-muted-foreground md:px-0">{t(confirmed ? "confirmHint" : "nothingApplied")}</p>
+          <p className="mt-3 px-4 text-sm text-muted-foreground md:px-0">{t("confirmHint")}</p>
         </section>
       )}
 
-      {confirmed && confirmed.length > 0 ? (
+      {confirmed.length > 0 ? (
         <section aria-labelledby="confirmed-heading">
           <h2 id="confirmed-heading" className="px-4 font-bold md:px-0">{t("confirmedTitle")}</h2>
           <ul className="mt-2 divide-y divide-border border-y">

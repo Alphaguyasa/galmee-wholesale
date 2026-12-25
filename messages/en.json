@@ -514,7 +514,6 @@
     "state_no_candidate": "No open sale for this amount",
     "state_contested": "Another payment fits the same sale",
     "saleLink": "{name}: {amount} owed on the sale of {date}",
-    "nothingApplied": "Nothing here is marked paid by itself. Record the repayment on the customer's page after you check it.",
     "confirm": "Write it on the account",
     "confirmHint": "Nothing is marked paid by itself. One tap writes a payment that fits as a repayment on the shop's account; you can take it back below.",
     "confirmedTitle": "Written on the account",

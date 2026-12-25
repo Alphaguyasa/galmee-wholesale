@@ -514,7 +514,6 @@
     "state_no_candidate": "Gurgurtaan banaa hanga kanaa hin jiru",
     "state_contested": "Kaffaltiin biraas gurgurtaa kana wal sima",
     "saleLink": "{name}: gurgurtaa {date} irratti liqaa {amount}",
-    "nothingApplied": "Wanti asii kamuu ofumaan akka kaffalametti hin galmaa'u. Erga mirkaneessitanii booda fuula maamilaa irratti kaffaltii galmeessaa.",
     "confirm": "Herrega irratti barreessi",
     "confirmHint": "Wanti ofumaan akka kaffalametti galmaa'u hin jiru. Kaffaltii wal simu tuqaa tokkoon herrega suuqii irratti akka deebii liqaatti barreessitu; gaditti deebisuu dandeessu.",
     "confirmedTitle": "Kan herrega irratti barreeffaman",

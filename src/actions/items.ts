@@ -83,6 +83,7 @@ export async function createItem(_prev: FormState, formData: FormData): Promise<
   if (!parsed.success) return itemFieldError(parsed.error.issues[0]?.path[0]);
 
   const created = await addItem(parsed.data);
+  if (created === "exists") return { error: "errorItemExists" };
   if (!created) return { error: "errorSave" };
   return redirectTo(`/items/${created.id}/receive`);
 }

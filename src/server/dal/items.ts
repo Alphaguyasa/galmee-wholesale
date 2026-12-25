@@ -1,4 +1,5 @@
 import "server-only";
+import { sameName } from "@/lib/same-name";
 import { keptQty } from "@/lib/net-of-returns";
 import { createClient } from "@/lib/supabase/server";
 import { itemKey, type ItemImportRow } from "@/lib/item-import";
@@ -126,8 +127,12 @@ export async function addItem(input: {
   price: number;
   cost: number;
   reorderLevel: number;
-}): Promise<{ id: string } | null> {
+}): Promise<{ id: string } | "exists" | null> {
   const supabase = await createClient();
+  // Sent again after a lost answer it would be there twice. The same name in another unit (a carton, a piece) is another item.
+  const same = await supabase.from("items").select("name_en, unit").ilike("name_en", input.nameEn.replace(/[\\%_]/g, "\\$&")).limit(50);
+  if (same.error) return null;
+  if (same.data.some((i) => sameName(i.name_en, input.nameEn) && i.unit === input.unit)) return "exists";
   const { data, error } = await supabase
     .from("items")
     .insert({

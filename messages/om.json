@@ -207,6 +207,7 @@
     "errorUnit": "Safartuu galchi, fakkeenyaaf kuntaala.",
     "errorNumber": "Gatiiwwanii fi sadarkaan akeekkachiisaa lakkoofsa zeeroo ykn isaa ol ta'uu qabu.",
     "errorItemName": "Maqaa Ingiliziitiin galchi (yoo xiqqaate qubee 2).",
+    "errorItemExists": "Kun maqaa kanaan duraanuu tarree kee irra jira. Osoo irra deebitee hin dabalin achi ilaali.",
     "outShort": "Baasi",
     "outFor": "{name} kuusaa keessaa baasi",
     "outTitle": "{name} kuusaa keessaa baasi",

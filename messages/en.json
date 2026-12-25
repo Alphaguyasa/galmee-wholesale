@@ -207,6 +207,7 @@
     "errorUnit": "Enter a unit, for example bag.",
     "errorNumber": "Prices and the warning level must be numbers, zero or more.",
     "errorItemName": "Enter the English name (at least 2 letters).",
+    "errorItemExists": "This is already on your list, with the same name. Look there before you add it again.",
     "outShort": "Take out",
     "outFor": "Take {name} out of stock",
     "outTitle": "Take {name} out of stock",

@@ -1468,6 +1468,77 @@ export type Database = {
           },
         ]
       }
+      wh_item_packs: {
+        Row: {
+          pack_item_id: string
+          tenant_id: string
+          unit_item_id: string
+          units: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          pack_item_id: string
+          tenant_id: string
+          unit_item_id: string
+          units: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          pack_item_id?: string
+          tenant_id?: string
+          unit_item_id?: string
+          units?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wh_item_packs_pack_item_id_fkey"
+            columns: ["pack_item_id"]
+            isOneToOne: true
+            referencedRelation: "item_stock"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "wh_item_packs_pack_item_id_fkey"
+            columns: ["pack_item_id"]
+            isOneToOne: true
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_item_packs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_item_packs_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "wh_item_packs_unit_item_id_fkey"
+            columns: ["unit_item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stock"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "wh_item_packs_unit_item_id_fkey"
+            columns: ["unit_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wh_item_prices: {
         Row: {
           item_id: string
@@ -1582,6 +1653,92 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "wh_owner_summary"
             referencedColumns: ["tenant_id"]
+          },
+        ]
+      }
+      wh_pack_openings: {
+        Row: {
+          client_ref: string
+          id: string
+          opened_at: string
+          opened_by: string | null
+          pack_item_id: string
+          packs: number
+          tenant_id: string
+          undone_at: string | null
+          undone_by: string | null
+          unit_item_id: string
+          units: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_ref: string
+          id?: string
+          opened_at?: string
+          opened_by?: string | null
+          pack_item_id: string
+          packs: number
+          tenant_id: string
+          undone_at?: string | null
+          undone_by?: string | null
+          unit_item_id: string
+          units: number
+        }
+        Update: {
+          client_ref?: string
+          id?: string
+          opened_at?: string
+          opened_by?: string | null
+          pack_item_id?: string
+          packs?: number
+          tenant_id?: string
+          undone_at?: string | null
+          undone_by?: string | null
+          unit_item_id?: string
+          units?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wh_pack_openings_pack_item_id_fkey"
+            columns: ["pack_item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stock"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "wh_pack_openings_pack_item_id_fkey"
+            columns: ["pack_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_pack_openings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wh_pack_openings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "wh_owner_summary"
+            referencedColumns: ["tenant_id"]
+          },
+          {
+            foreignKeyName: "wh_pack_openings_unit_item_id_fkey"
+            columns: ["unit_item_id"]
+            isOneToOne: false
+            referencedRelation: "item_stock"
+            referencedColumns: ["item_id"]
+          },
+          {
+            foreignKeyName: "wh_pack_openings_unit_item_id_fkey"
+            columns: ["unit_item_id"]
+            isOneToOne: false
+            referencedRelation: "items"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -2638,6 +2795,10 @@ export type Database = {
         }
         Returns: string
       }
+      wh_open_pack: {
+        Args: { p_client_ref: string; p_pack: string; p_packs: number }
+        Returns: number
+      }
       wh_owed_summary: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -2693,6 +2854,10 @@ export type Database = {
         }[]
       }
       wh_send_statement: { Args: { p_customer: string }; Returns: number }
+      wh_set_pack: {
+        Args: { p_pack: string; p_unit: string; p_units: number }
+        Returns: undefined
+      }
       wh_staff_sells_wholesale: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -2718,6 +2883,7 @@ export type Database = {
         Args: { p_entry: string; p_reason: string }
         Returns: string
       }
+      wh_undo_opening: { Args: { p_opening: string }; Returns: undefined }
     }
     Enums: {
       pay_method: "cash" | "telebirr" | "cbe_birr" | "chapa" | "bank" | "other"

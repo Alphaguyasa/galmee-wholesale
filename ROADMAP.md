@@ -186,7 +186,7 @@
 
 ## M-packs: bought by the carton, also sold by the piece
 
-- [ ] The owner says once how many pieces are in a carton; when the pieces run short during a sale, a carton is opened from there and the sale goes on. The pieces carry the carton's cost to the cent and its expiry day, an opening is neither a sale nor a loss, and a wrong one is taken back (screens built; switches on by itself with its tables in the database)
+- [x] The owner says once how many pieces are in a carton; when the pieces run short during a sale, a carton is opened from there and the sale goes on. The pieces carry the carton's cost to the cent and its expiry day, an opening is neither a sale nor a loss, and a wrong one is taken back
 
 ## M-files: the whole business in the downloads
 

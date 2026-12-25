@@ -79,7 +79,7 @@ export async function AppShell({ tenantName, logoUrl, userName, roleLabel, role,
         </main>
       </div>
 
-      <div className="print:hidden">
+      <div className="md:hidden print:hidden">
         <AppNav variant="bottom" />
       </div>
     </div>

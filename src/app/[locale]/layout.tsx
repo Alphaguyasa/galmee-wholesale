@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import { parseTheme, THEME_COOKIE, themeColorFor } from "@/lib/galmee/theme";
 import { ethiopic, latin } from "../fonts";
+import { NewDay } from "@/components/galmee/new-day";
 import { NotSent } from "@/components/galmee/not-sent";
 import "../globals.css";
 
@@ -47,6 +48,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ServiceWorkerRegister />
+        <NewDay />
         <NotSent lang={locale} />
       </body>
     </html>

@@ -61,7 +61,7 @@ export function PriceRow({ problem }: { problem: PriceProblem }) {
         ) : null}
         <div className="min-w-32 flex-1">
           <BirrInput
-            unitLabel="ETB"
+            unitLabel={locale === "am" ? "ብር" : "ETB"}
             className="h-12"
             aria-label={t(kind === "wholesale" ? "newWholesale" : "newRetail", { name })}
             value={text}

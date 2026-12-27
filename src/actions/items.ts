@@ -23,7 +23,7 @@ export async function addStock(_prev: FormState, formData: FormData): Promise<Fo
   const session = await getSession();
   if (session.profile.role === "staff") return { error: "errorReceiveRole" };
 
-  const parsed = receiveStockSchema.safeParse(formToObject(formData, ["item", "qty", "cost", "batch"]));
+  const parsed = receiveStockSchema.safeParse(formToObject(formData, ["item", "qty", "cost", "batch", "clientRef"]));
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.path[0] === "cost" ? "errorCost" : "errorQty" };
   }
@@ -36,8 +36,8 @@ export async function addStock(_prev: FormState, formData: FormData): Promise<Fo
   const onCredit = formData.get("supplier") ? creditDeliverySchema.safeParse(formToObject(formData, ["supplier", "clientRef"])) : null;
   if (onCredit && !onCredit.success) return { error: "errorSave" };
 
-  const { ok } = await receiveStock(parsed.data);
-  if (!ok) return { error: "errorSave" };
+  const received = await receiveStock(parsed.data);
+  if (!received.ok) return { error: received.reason === "reused" ? "errorReused" : "errorSave" };
   const amount = Math.round(parsed.data.qty * parsed.data.cost * 100) / 100;
   if (onCredit && amount > 0) {
     const { supplier, clientRef } = onCredit.data;
@@ -54,13 +54,14 @@ export async function removeStock(_prev: FormState, formData: FormData): Promise
   const session = await getSession();
   if (session.profile.role === "staff") return { error: "errorOutRole" };
 
-  const parsed = stockOutSchema.safeParse(formToObject(formData, ["item", "qty", "reason"]));
+  const parsed = stockOutSchema.safeParse(formToObject(formData, ["item", "qty", "reason", "clientRef"]));
   if (!parsed.success) return { error: parsed.error.issues[0]?.path[0] === "reason" ? "errorOutReason" : "errorQty" };
 
   const result = await stockOut(parsed.data);
   if (!result.ok) {
     if (result.reason === "no_stock") return { error: "errorOutTooMany" };
     if (result.reason === "not_allowed") return { error: "errorOutRole" };
+    if (result.reason === "reused") return { error: "errorReused" };
     return { error: "errorOutSave" };
   }
   return redirectTo(`/items?removed=${parsed.data.item}`);

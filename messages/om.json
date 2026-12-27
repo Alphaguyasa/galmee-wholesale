@@ -228,6 +228,7 @@
     "errorOutReason": "Sababa meeshaan itti bahu filadhu.",
     "errorOutTooMany": "Kun kan harka jiru caala.",
     "errorOutSave": "Homtuu hin baane. Irra deebi'ii yaali.",
+    "errorReused": "Kun baay'ina biraatiin galmaa'eera. Irra deebitee barreessuu dura kuusaa ilaali.",
     "priced": "{name}: gatii jumlaa {price}",
     "pricedCleared": "{name}: amma gatii jumlaa hin qabu, bittoonni jumlaa gatii idilee kaffalu",
     "wholesaleShort": "Jumlaa {price}",

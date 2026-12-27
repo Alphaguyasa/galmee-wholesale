@@ -93,27 +93,35 @@ export async function getItem(id: string, locale: Locale): Promise<ItemRowDTO | 
   };
 }
 
-/** New stock batch and an "in" movement, written together by the core RPC. */
-export async function receiveStock(input: { item: string; qty: number; cost: number; batch: string | undefined }): Promise<{ ok: boolean }> {
+export type ReceiveResult = { ok: true } | { ok: false; reason: "reused" | "failed" };
+
+/**
+ * New stock batch and an "in" movement, written together. Sent again under the same `clientRef` after a lost answer,
+ * the delivery is still counted once; with another quantity it is refused (`reused`).
+ */
+export async function receiveStock(input: { item: string; qty: number; cost: number; batch: string | undefined; clientRef: string }): Promise<ReceiveResult> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("receive_stock", {
+  const { error } = await supabase.rpc("receive_stock_once", {
     p_item: input.item,
     p_qty: input.qty,
     p_cost: input.cost,
     p_batch: input.batch,
+    p_client_ref: input.clientRef,
   });
-  return { ok: !error };
+  if (error) return { ok: false, reason: error.message.includes("client_ref_reused") ? "reused" : "failed" };
+  return { ok: true };
 }
 
-export type StockOutResult = { ok: true; left: number } | { ok: false; reason: "no_stock" | "not_allowed" | "failed" };
+export type StockOutResult = { ok: true; left: number } | { ok: false; reason: "no_stock" | "not_allowed" | "reused" | "failed" };
 
-/** Takes goods off the shelf through wh_stock_out (owner or manager; oldest batch first). */
-export async function stockOut(input: { item: string; qty: number; reason: string }): Promise<StockOutResult> {
+/** Takes goods off the shelf (owner or manager; oldest batch first), once per `clientRef`. */
+export async function stockOut(input: { item: string; qty: number; reason: string; clientRef: string }): Promise<StockOutResult> {
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("wh_stock_out", { p_item: input.item, p_qty: input.qty, p_reason: input.reason });
+  const { data, error } = await supabase.rpc("wh_stock_out_once", { p_item: input.item, p_qty: input.qty, p_reason: input.reason, p_client_ref: input.clientRef });
   if (error) {
     if (error.message.includes("insufficient_stock")) return { ok: false, reason: "no_stock" };
     if (error.message.includes("not_allowed")) return { ok: false, reason: "not_allowed" };
+    if (error.message.includes("client_ref_reused")) return { ok: false, reason: "reused" };
     return { ok: false, reason: "failed" };
   }
   return { ok: true, left: Number(data) };
@@ -185,7 +193,7 @@ export async function addItems(rows: ItemImportRow[]): Promise<{ added: number; 
   for (const r of rows) {
     if (r.qty <= 0) continue;
     const id = idByName.get(itemKey(r.nameEn));
-    const res = id ? await receiveStock({ item: id, qty: r.qty, cost: r.cost, batch: undefined }) : { ok: false };
+    const res = id ? await receiveStock({ item: id, qty: r.qty, cost: r.cost, batch: undefined, clientRef: crypto.randomUUID() }) : { ok: false };
     if (!res.ok) stockFailed += 1;
   }
   return { added: data.length, stockFailed };

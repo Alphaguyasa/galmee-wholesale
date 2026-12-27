@@ -22,7 +22,7 @@ export function ReceiveStockForm({
 }) {
   const t = useTranslations("Items");
   const [state, formAction, pending] = useActionState(steady(addStock), undefined);
-  // For the supplier's book: a delivery sent twice is owed once.
+  // Sent twice, the delivery is counted once, and owed once in the supplier's book.
   const [clientRef] = useState(() => crypto.randomUUID());
 
   return (
@@ -36,6 +36,7 @@ export function ReceiveStockForm({
       className="grid gap-4"
     >
       <input type="hidden" name="item" value={itemId} />
+      <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
       <div className="grid gap-2">
         <Label htmlFor="qty">{t("qty", { unit })}</Label>
         <Input id="qty" name="qty" inputMode="decimal" autoComplete="off" required className="money h-12 text-base" />
@@ -61,7 +62,6 @@ export function ReceiveStockForm({
       </div>
       {suppliers.length > 0 ? (
         <div className="grid gap-2">
-          <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
           <Label htmlFor="supplier">{t("onCreditFrom")}</Label>
           <select id="supplier" name="supplier" defaultValue="" aria-describedby="supplier-hint" className="h-12 rounded-md border border-input bg-card px-3 text-base">
             <option value="">{t("notOnCredit")}</option>

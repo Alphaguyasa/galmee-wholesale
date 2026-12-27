@@ -228,6 +228,7 @@
     "errorOutReason": "እቃው የሚወጣበትን ምክንያት ይምረጡ።",
     "errorOutTooMany": "ይህ ካለው ክምችት ይበልጣል።",
     "errorOutSave": "ምንም አልወጣም። እንደገና ይሞክሩ።",
+    "errorReused": "ይህ በሌላ ብዛት ተመዝግቧል። እንደገና ከመጻፍዎ በፊት ክምችቱን ይመልከቱ።",
     "priced": "{name}፦ የጅምላ ዋጋ {price}",
     "pricedCleared": "{name}፦ አሁን የጅምላ ዋጋ የለውም፤ የጅምላ ገዢዎች መደበኛውን ዋጋ ይከፍላሉ",
     "wholesaleShort": "ጅምላ {price}",

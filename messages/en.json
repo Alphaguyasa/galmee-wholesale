@@ -228,6 +228,7 @@
     "errorOutReason": "Choose why the goods are leaving.",
     "errorOutTooMany": "That is more than you have on hand.",
     "errorOutSave": "Nothing was taken out. Try again.",
+    "errorReused": "This was already saved with another quantity. Look at the stock before you write it again.",
     "priced": "{name}: wholesale price {price}",
     "pricedCleared": "{name}: no wholesale price now, wholesale buyers pay the normal price",
     "wholesaleShort": "Wholesale {price}",

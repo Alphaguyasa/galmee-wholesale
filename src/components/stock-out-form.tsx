@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { removeStock } from "@/actions/items";
 import { KeptForm } from "@/components/galmee/kept-form";
@@ -15,9 +15,13 @@ export function StockOutForm({ itemId, unit }: { itemId: string; unit: string })
   const t = useTranslations("Items");
   const [state, formAction, pending] = useActionState(steady(removeStock), undefined);
 
+  // Sent again after a lost answer, the goods are still taken out once.
+  const [clientRef] = useState(() => crypto.randomUUID());
+
   return (
     <KeptForm action={formAction} className="grid gap-4">
       <input type="hidden" name="item" value={itemId} />
+      <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
       <div className="grid gap-2">
         <Label htmlFor="qty">{t("outQty", { unit })}</Label>
         <Input id="qty" name="qty" inputMode="decimal" autoComplete="off" required className="money h-12 text-base" />

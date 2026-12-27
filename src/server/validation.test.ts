@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { creditSaleSchema, joinNext, stockOutSchema } from "./validation";
+import { creditSaleSchema, joinNext, receiveStockSchema, stockOutSchema } from "./validation";
 
 const base = {
   customer: "6f1c2d3e-4b5a-4c6d-8e7f-901234567890",
@@ -40,15 +40,21 @@ describe("creditSaleSchema", () => {
 
 describe("stockOutSchema", () => {
   const item = "3f2b8c1e-7a4d-4e2b-9c1a-2b3c4d5e6f70";
+  const clientRef = base.clientRef;
   it("accepts a positive quantity and a known reason", () => {
-    expect(stockOutSchema.safeParse({ item, qty: "2.5", reason: "damaged" }).success).toBe(true);
+    expect(stockOutSchema.safeParse({ item, clientRef, qty: "2.5", reason: "damaged" }).success).toBe(true);
+  });
+  it("needs a reference, so that a form sent twice counts once", () => {
+    expect(stockOutSchema.safeParse({ item, qty: "1", reason: "damaged" }).success).toBe(false);
+    expect(receiveStockSchema.safeParse({ item, qty: "1", cost: "5", batch: "" }).success).toBe(false);
+    expect(receiveStockSchema.safeParse({ item, clientRef, qty: "1", cost: "5", batch: "" }).success).toBe(true);
   });
   it("refuses zero, negative, over-precise or unknown input", () => {
-    expect(stockOutSchema.safeParse({ item, qty: "0", reason: "damaged" }).success).toBe(false);
-    expect(stockOutSchema.safeParse({ item, qty: "-3", reason: "damaged" }).success).toBe(false);
-    expect(stockOutSchema.safeParse({ item, qty: "1.0001", reason: "damaged" }).success).toBe(false);
-    expect(stockOutSchema.safeParse({ item, qty: "1", reason: "gift" }).success).toBe(false);
-    expect(stockOutSchema.safeParse({ item: "x", qty: "1", reason: "count" }).success).toBe(false);
+    expect(stockOutSchema.safeParse({ item, clientRef, qty: "0", reason: "damaged" }).success).toBe(false);
+    expect(stockOutSchema.safeParse({ item, clientRef, qty: "-3", reason: "damaged" }).success).toBe(false);
+    expect(stockOutSchema.safeParse({ item, clientRef, qty: "1.0001", reason: "damaged" }).success).toBe(false);
+    expect(stockOutSchema.safeParse({ item, clientRef, qty: "1", reason: "gift" }).success).toBe(false);
+    expect(stockOutSchema.safeParse({ item: "x", clientRef, qty: "1", reason: "count" }).success).toBe(false);
   });
 });
 

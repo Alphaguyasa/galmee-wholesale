@@ -114,6 +114,7 @@ export const STOCK_OUT_REASONS = ["damaged", "expired", "own_use", "returned", "
 
 export const stockOutSchema = z.object({
   item: uuidParam,
+  clientRef: uuidParam,
   qty: typed(z.coerce
     .number()
     .positive()
@@ -124,6 +125,7 @@ export const stockOutSchema = z.object({
 
 export const receiveStockSchema = z.object({
   item: uuidParam,
+  clientRef: uuidParam,
   qty: typed(z.coerce.number().positive().max(10_000_000)),
   cost: typed(z.coerce.number().min(0).max(100_000_000)),
   batch: z

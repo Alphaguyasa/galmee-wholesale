@@ -63,7 +63,7 @@ export default async function ItemsPage({ params, searchParams }: PageProps<"/[l
   const priced = pricedId.success ? items.find((i) => i.id === pricedId.data) : undefined;
 
   return (
-    <div>
+    <div className="pb-16 md:pb-0">
       <section className="bg-jerrycan px-4 py-5 text-on-jerrycan md:rounded-md">
         <h1 className="text-base font-bold">{t("title")}</h1>
         <p className="money mt-1 text-[2.5rem] leading-none">{formatQty(items.length)}</p>

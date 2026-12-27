@@ -12,13 +12,14 @@ import { filledLines, MAX_LINES, SaleLines, toNumber, type SaleItemOption, type 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { balanceAboveCeiling } from "@/lib/credit-ceiling";
 import { unitPrice } from "@/lib/cash-sale";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
+import { announce, isConnectionLoss, isOldPage } from "@/lib/galmee/steady";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { getOffline } from "@/lib/offline";
 import { clearDraft, readDraft, writeDraft } from "@/lib/sale-draft";
@@ -55,6 +56,7 @@ export function CreditSaleForm({
   const tc = useTranslations("Customers");
   const locale = useLocale() as AppLocale;
   const { locked } = useBilling();
+  const router = useRouter();
   // Made here and never by the page: a page kept for use without a network is opened many times, and with a reference
   // baked into it the second sale would be taken for the first one sent again, and be lost.
   const [clientRef, setClientRef] = useState(() => crypto.randomUUID());
@@ -141,8 +143,18 @@ export function CreditSaleForm({
       setQueued(onCredit);
       return undefined;
     }
-    // Back online after all: the normal path gives the receipt and the limit override.
-    return giveOnCredit(undefined, formData);
+    // It went through after all: the receipt. A refusal goes the normal way, which words it and offers the limit override.
+    if (result.status === "ok") {
+      router.push(`/customers/${customerId}/sales/${String(result.data)}?new=1`);
+      return undefined;
+    }
+    try {
+      return await giveOnCredit(undefined, formData);
+    } catch (e) {
+      if (!isOldPage(e) && !isConnectionLoss(e)) throw e;
+      announce(isOldPage(e) ? "old" : "unsure");
+      return undefined;
+    }
   }
 
   const [state, formAction, pending] = useActionState(async (prev: SaleFormState, formData: FormData) => {
@@ -152,8 +164,8 @@ export function CreditSaleForm({
     try {
       return await giveOnCredit(prev, formData);
     } catch (e) {
-      // A dropped connection fails the request itself; anything else (the redirect to the receipt included) goes on.
-      if (e instanceof TypeError || !navigator.onLine) return queueSale(formData);
+      // The connection broke, or this page is older than the app; anything else (the redirect to the receipt included) goes on.
+      if (isConnectionLoss(e) || isOldPage(e) || !navigator.onLine) return queueSale(formData);
       throw e;
     }
   }, undefined);

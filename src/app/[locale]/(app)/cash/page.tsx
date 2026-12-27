@@ -4,6 +4,7 @@ import { EmptyState } from "@/components/galmee/empty-state";
 import { EthDayField } from "@/components/galmee/eth-day-field";
 import { ListRow, ListSheet } from "@/components/galmee/list-row";
 import { MoneySummaryCard } from "@/components/galmee/money-summary-card";
+import { LateDay } from "@/components/galmee/late-day";
 import { UnsentDay } from "@/components/galmee/unsent-day";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
@@ -110,6 +111,7 @@ export default async function DailyCashPage({ params, searchParams }: PageProps<
         </button>
       </form>
       <UnsentDay lang={locale} />
+      <LateDay lang={locale} day={day} birr={(n) => formatBirr(n, locale)} />
 
       <MoneySummaryCard
         tone={drawer < 0 ? "warn" : "in"}

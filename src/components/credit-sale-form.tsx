@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
 import { balanceAboveCeiling } from "@/lib/credit-ceiling";
-import { unitPrice } from "@/lib/cash-sale";
+import { cashSaleTotal, hasOpenLine, paidAtOnce, unitPrice } from "@/lib/cash-sale";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { formatBirr } from "@/lib/money";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
@@ -76,8 +76,8 @@ export function CreditSaleForm({
   const filled = filledLines(lines);
   // Display only: the database recomputes the total from its own prices.
   const priceOf = (l: SaleLine) => unitPrice(byId.get(l.item)?.price ?? 0, l.agreed, mayAgree);
-  const total = filled.reduce((sum, l) => sum + toNumber(l.qty) * priceOf(l), 0);
-  const onCredit = Math.max(0, total - toNumber(paid));
+  const total = cashSaleTotal(filled.map((l) => ({ item: l.item, qty: toNumber(l.qty), price: priceOf(l) })));
+  const onCredit = Math.max(0, total - (paidAtOnce(paid) ?? 0));
   const above = balanceAboveCeiling(balance, onCredit, ceiling);
 
   useEffect(() => {
@@ -119,8 +119,9 @@ export function CreditSaleForm({
    */
   async function queueSale(formData: FormData): Promise<SaleFormState> {
     const chosen = filled.map((l) => ({ item_id: l.item, qty: toNumber(l.qty), price: priceOf(l) }));
-    const paidNow = toNumber(paid);
+    const paidNow = paidAtOnce(paid);
     if (chosen.length === 0) return { error: "errorLines" };
+    if (paidNow === null) return { error: "errorPaid" };
     if (paidNow > total) return { error: "errorPaidTooMuch" };
     const { engine } = getOffline();
     let result;
@@ -158,6 +159,7 @@ export function CreditSaleForm({
   }
 
   const [state, formAction, pending] = useActionState(async (prev: SaleFormState, formData: FormData) => {
+    if (hasOpenLine(lines)) return { error: "errorLines" };
     formData.set("clientRef", clientRef);
     const { engine } = getOffline();
     if (!navigator.onLine || engine.getState().pending > 0) return queueSale(formData);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cashSaleArgs, cashSaleTotal, unitPrice } from "./cash-sale";
+import { cashSaleArgs, cashSaleTotal, hasOpenLine, paidAtOnce, unitPrice } from "./cash-sale";
 
 describe("a cash sale to a buyer who is not in the book", () => {
   it("is paid to the last santim, however the parts are written", () => {
@@ -21,5 +21,19 @@ describe("the price agreed with the buyer", () => {
     expect([unitPrice(100, "95.5", true), unitPrice(100, "1,250", true), unitPrice(100, "", true), unitPrice(100, undefined, true), unitPrice(100, "abc", true), unitPrice(100, "0", true), unitPrice(100, "95", false)]).toEqual([
       95.5, 1250, 100, 100, 100, 100, 100,
     ]);
+  });
+});
+
+describe("a sale as it was typed", () => {
+  it("adds up to the cent, so that paying all of it is not too much", () => {
+    expect(cashSaleTotal([{ item: "a", qty: 3, price: 8.7 }])).toBe(26.1);
+    expect(cashSaleTotal([{ item: "a", qty: 7, price: 4.35 }])).toBe(30.45);
+  });
+  it("notices an item without a quantity that can be read", () => {
+    expect(hasOpenLine([{ item: "a", qty: "2" }, { item: "", qty: "" }])).toBe(false);
+    for (const qty of ["", "0", "1o", "1,2500"]) expect(hasOpenLine([{ item: "a", qty: "2" }, { item: "b", qty }])).toBe(true);
+  });
+  it("does not take an unreadable payment for none", () => {
+    expect([paidAtOnce(""), paidAtOnce(" "), paidAtOnce("1,250"), paidAtOnce("5oo")]).toEqual([0, 0, 1250, null]);
   });
 });

@@ -10,6 +10,12 @@ export function unitPrice(list: number, agreed: string | undefined, mayAgree: bo
   return n !== null && n > 0 ? n : list;
 }
 
+/** An item was chosen, but its quantity is missing or cannot be read. Left out of the sale it would leave the store unwritten. */
+export const hasOpenLine = (lines: readonly { item: string; qty: string }[]): boolean => lines.some((l) => l.item !== "" && !((typedNumber(l.qty, 3) ?? 0) > 0));
+
+/** What was paid at once: nothing when left empty, null when it is no amount. */
+export const paidAtOnce = (text: string): number | null => (text.trim() === "" ? 0 : typedNumber(text));
+
 /** The arguments of the core `record_sale` for goods paid in full by a buyer who is not in the book. */
 export type CashSale = { clientRef: string; method: string; lines: readonly { item: string; qty: number; price: number }[] };
 

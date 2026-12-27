@@ -10,7 +10,7 @@ import { filledLines, SaleLines, toNumber, type SaleItemOption, type SaleLine } 
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
-import { cashSaleArgs, cashSaleTotal, unitPrice } from "@/lib/cash-sale";
+import { cashSaleArgs, cashSaleTotal, hasOpenLine, unitPrice } from "@/lib/cash-sale";
 import { QueueClosedError } from "@/lib/galmee/offline-sync";
 import { useBilling } from "@/lib/galmee/use-billing";
 import { formatBirr } from "@/lib/money";
@@ -78,7 +78,7 @@ export function CashSaleForm({ userId, items, mayAgree = false }: { userId: stri
 
   function submit() {
     setMessage(null);
-    if (priced.length === 0) return setMessage({ tone: "error", text: ts("errorLines") });
+    if (priced.length === 0 || hasOpenLine(lines)) return setMessage({ tone: "error", text: ts("errorLines") });
     startTransition(async () => {
       const { engine } = getOffline();
       const wait = async () => {

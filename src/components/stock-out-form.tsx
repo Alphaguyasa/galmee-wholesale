@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { removeStock } from "@/actions/items";
+import { ClientRefInput } from "@/components/galmee/client-ref-input";
 import { KeptForm } from "@/components/galmee/kept-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +22,7 @@ export function StockOutForm({ itemId, unit }: { itemId: string; unit: string })
   return (
     <KeptForm action={formAction} className="grid gap-4">
       <input type="hidden" name="item" value={itemId} />
-      <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
+      <ClientRefInput value={clientRef} />
       <div className="grid gap-2">
         <Label htmlFor="qty">{t("outQty", { unit })}</Label>
         <Input id="qty" name="qty" inputMode="decimal" autoComplete="off" required className="money h-12 text-base" />

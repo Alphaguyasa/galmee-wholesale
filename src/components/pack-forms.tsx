@@ -4,6 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { openPacks, removePack, savePack, takeOpeningBack, type PackState } from "@/actions/packs";
+import { ClientRefInput } from "@/components/galmee/client-ref-input";
 import { KeptForm } from "@/components/galmee/kept-form";
 import { ItemPicker } from "@/components/item-picker";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ export function OpenPackForm({ packId, unit, looseUnit, units, start, from }: { 
   return (
     <Frame action={openPacks} submit={t("open")}>
       <input type="hidden" name="pack" value={packId} />
-      <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
+      <ClientRefInput value={clientRef} />
       {from ? <input type="hidden" name="from" value={from} /> : null}
       <div className="grid gap-2">
         <Label htmlFor="packs">{t("howMany", { unit })}</Label>

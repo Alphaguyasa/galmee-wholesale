@@ -4,6 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent, type ReactNo
 import { useLocale, useTranslations } from "next-intl";
 import { TriangleAlert } from "lucide-react";
 import { saveSupplier, saveSupplierEntry, strikeOutEntry, type SupplierFormState } from "@/actions/suppliers";
+import { ClientRefInput } from "@/components/galmee/client-ref-input";
 import { EthDateFields } from "@/components/galmee/period-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,7 +107,7 @@ export function SupplierEntryForm({
     <SupplierFrame action={saveSupplierEntry} submit={t(kind === "bill" ? "saveBill" : "savePayment")} disabled={wrongDay || wrongDue}>
       <input type="hidden" name="supplier" value={supplierId} />
       <input type="hidden" name="kind" value={kind} />
-      <input type="hidden" name="clientRef" value={clientRef} suppressHydrationWarning />
+      <ClientRefInput value={clientRef} />
       <input type="hidden" name="day" value={day} />
       <input type="hidden" name="due" value={due} />
       <div className="grid gap-2">

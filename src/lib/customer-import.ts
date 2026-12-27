@@ -1,3 +1,5 @@
+import { plainNumber } from "@/lib/galmee/typed-number";
+
 /** Most rows one import may add (a wholesaler's notebook rarely holds more than a few hundred shops). */
 export const MAX_IMPORT_ROWS = 500;
 /** Largest file accepted, in characters (about 500 rows with long notes). */
@@ -91,7 +93,7 @@ export function phoneKey(phone: string): string {
 }
 
 function parseLimit(raw: string): number | null | "bad" {
-  const v = raw.trim().replace(/[\s,]/g, "").replace(/^(etb|birr|ብር)/i, "");
+  const v = plainNumber(raw.replace(/\s/g, "").replace(/^(etb|birr|ብር)/i, ""));
   if (v === "") return null;
   if (!/^\d+(\.\d{1,2})?$/.test(v)) return "bad";
   const n = Number(v);

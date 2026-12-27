@@ -53,3 +53,7 @@ describe("planItemImport", () => {
     expect(itemKey("  Sugar   50KG ")).toBe("sugar 50kg");
   });
 });
+
+it("reads prices with a decimal comma", () => {
+  expect(JSON.stringify(planItemImport('name,unit,price,cost\nSoap,pc,"45,5","ብር 40,25"\n', []))).toMatch(/45\.5.*40\.25|40\.25.*45\.5/);
+});

@@ -1,4 +1,5 @@
 import { MAX_IMPORT_CHARS, parseCsv } from "@/lib/customer-import";
+import { plainNumber } from "@/lib/galmee/typed-number";
 
 /** Most items one import may add (the demo shop has 60; a big wholesaler a few hundred). */
 export const MAX_ITEM_IMPORT_ROWS = 500;
@@ -52,7 +53,7 @@ function findColumns(header: string[]): Columns | null {
 
 /** A plain amount or count ("1,250", "ብር 300", "45.5"); null when empty, "bad" when not a number. */
 function parseAmount(raw: string, max: number): number | null | "bad" {
-  const v = raw.trim().replace(/[\s,]/g, "").replace(/^(etb|birr|ብር)/i, "").replace(/(etb|birr|ብር)$/i, "");
+  const v = plainNumber(raw.replace(/\s/g, "").replace(/^(etb|birr|ብር)/i, "").replace(/(etb|birr|ብር)$/i, ""));
   if (v === "") return null;
   if (!/^\d+(\.\d{1,2})?$/.test(v)) return "bad";
   const n = Number(v);

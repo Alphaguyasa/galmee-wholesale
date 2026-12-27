@@ -101,3 +101,7 @@ describe("planImport", () => {
     expect(plan.rows[0].name).toBe("=HYPERLINK(1)");
   });
 });
+
+it("reads a limit with a decimal comma", () => {
+  expect(JSON.stringify(planImport('Name,Phone,Credit limit\nAbay Shop,0911000001,"2500,50"\n', []))).toContain("2500.5");
+});

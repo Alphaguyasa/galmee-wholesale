@@ -32,6 +32,7 @@ import { StatementShareButton } from "@/components/statement-share-button";
 import { statementShareText } from "@/lib/statement-share";
 import { disconnectCustomerTelegram } from "@/actions/telegram";
 import { listCustomerTelegramLinks } from "@/server/dal/telegram";
+import { TapForm } from "@/components/galmee/tap-form";
 
 export default async function CustomerPage({ params, searchParams }: PageProps<"/[locale]/customers/[id]">) {
   const [{ locale: rawLocale, id }, sp] = await Promise.all([params, searchParams]);
@@ -233,13 +234,13 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
             <dd className="col-span-2 text-sm text-muted-foreground">{ttg("why")}</dd>
             {tgLinks.map((l) => (
               <dd key={l.id} className="col-span-2">
-                <form action={disconnectCustomerTelegram}>
+                <TapForm action={disconnectCustomerTelegram}>
                   <input type="hidden" name="link" value={l.id} />
                   <input type="hidden" name="customer" value={customer.id} />
                   <Button type="submit" variant="outline" className="min-h-12">
                     {ttg("disconnect")}
                   </Button>
-                </form>
+                </TapForm>
               </dd>
             ))}
             {tgLinks.length > 0 ? (

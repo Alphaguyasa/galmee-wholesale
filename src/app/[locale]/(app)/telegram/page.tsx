@@ -10,6 +10,7 @@ import type { AppLocale } from "@/i18n/routing";
 import { formatEthiopianDate } from "@/lib/ethiopian-calendar";
 import { getSession } from "@/server/dal/session";
 import { getNotifySettings, getPendingTelegramChats, listMyTelegramLinks } from "@/server/dal/telegram";
+import { TapForm } from "@/components/galmee/tap-form";
 
 const LANGS = ["am", "om", "en"] as const;
 
@@ -54,12 +55,12 @@ export default async function TelegramPage({ params }: PageProps<"/[locale]/tele
                   })}
                 </span>
               </span>
-              <form action={disconnectTelegram}>
+              <TapForm action={disconnectTelegram}>
                 <input type="hidden" name="link" value={l.id} />
                 <Button type="submit" variant="outline" size="lg" className="min-h-12">
                   {t("disconnect")}
                 </Button>
-              </form>
+              </TapForm>
             </li>
           ))}
         </ul>

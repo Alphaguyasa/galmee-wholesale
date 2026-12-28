@@ -15,6 +15,10 @@ import {
 import { sendReceiptTelegram } from "@/server/dal/receipt-telegram";
 import { getSession, redirectTo } from "@/server/dal/session";
 import { uuidParam } from "@/server/validation";
+import { getTranslations } from "next-intl/server";
+import type { TapAnswer } from "@/components/galmee/tap-form";
+
+const notSaved = async (): Promise<TapAnswer> => ({ error: (await getTranslations("PriceCheck"))("errorSave") });
 
 export type LinkState = { error?: string; url?: string } | undefined;
 
@@ -25,10 +29,10 @@ export async function connectTelegram(): Promise<LinkState> {
   return result.ok ? { url: result.url } : { error: result.error };
 }
 
-export async function disconnectTelegram(formData: FormData): Promise<void> {
+export async function disconnectTelegram(formData: FormData): Promise<TapAnswer> {
   await getSession();
   const parsed = uuidParam.safeParse(formData.get("link"));
-  if (parsed.success) await revokeTelegramLink(parsed.data);
+  if (parsed.success && !(await revokeTelegramLink(parsed.data))) return notSaved();
   return redirectTo("/telegram");
 }
 
@@ -43,11 +47,11 @@ export async function inviteCustomerTelegram(_prev: LinkState, formData: FormDat
 }
 
 /** Owner or manager: stop a shop's Telegram connection. */
-export async function disconnectCustomerTelegram(formData: FormData): Promise<void> {
+export async function disconnectCustomerTelegram(formData: FormData): Promise<TapAnswer> {
   await getSession();
   const link = uuidParam.safeParse(formData.get("link"));
   const customer = uuidParam.safeParse(formData.get("customer"));
-  if (link.success) await revokeTelegramLink(link.data);
+  if (link.success && !(await revokeTelegramLink(link.data))) return notSaved();
   return redirectTo(customer.success ? `/customers/${customer.data}` : "/customers");
 }
 

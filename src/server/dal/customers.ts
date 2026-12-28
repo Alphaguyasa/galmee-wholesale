@@ -2,7 +2,7 @@ import "server-only";
 import { phoneSearch } from "@/lib/phone";
 import { sameName } from "@/lib/same-name";
 import { receiptNumber } from "@/server/dal/receipt-number";
-import { readPages } from "@/lib/read-pages";
+import { readByIds, readPages } from "@/lib/read-pages";
 import { createClient } from "@/lib/supabase/server";
 
 export type CustomerRowDTO = {
@@ -41,10 +41,14 @@ export type StatementRowDTO = {
   receipt: { kind: "sale" | "payment"; id: string } | null;
 };
 
-const DAY_MS = 86_400_000;
-
-function daysSince(iso: string | null): number | null {
-  return iso ? Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / DAY_MS)) : null;
+/** Days since the oldest debt still open, by shop. `oldest_debt_at` of the balances is the first debt ever, also one paid long ago. */
+async function daysOwing(ids: readonly string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  const supabase = await createClient();
+  const rows = await readByIds(ids, (some, from, to) =>
+    supabase.from("wh_customer_ageing").select("customer_id, oldest_days").in("customer_id", some).order("customer_id").range(from, to),
+  );
+  return new Map(rows.flatMap((r) => (r.customer_id && r.oldest_days !== null ? [[r.customer_id, r.oldest_days] as const] : [])));
 }
 
 /** Far more shops than one business sells to; only a guard against reading for ever. */
@@ -56,10 +60,11 @@ export const LIST_ROWS = 200;
 export async function listCustomers(query: string): Promise<CustomerRowDTO[]> {
   const supabase = await createClient();
   const { rows } = await readPages((from, to) => {
-    let request = supabase.from("customer_balances").select("customer_id, name, phone, balance, oldest_debt_at");
+    let request = supabase.from("customer_balances").select("customer_id, name, phone, balance");
     if (query) request = request.or(`name.ilike.*${query}*,phone.ilike.*${phoneSearch(query) ?? query}*`);
     return request.order("balance", { ascending: false }).order("name").order("customer_id").range(from, to);
   }, SHOP_CAP);
+  const days = await daysOwing(rows.flatMap((r) => (r.customer_id && (r.balance ?? 0) > 0 ? [r.customer_id] : [])));
   return rows.flatMap((row) =>
     row.customer_id && row.name
       ? [
@@ -68,7 +73,7 @@ export async function listCustomers(query: string): Promise<CustomerRowDTO[]> {
             name: row.name,
             phone: row.phone,
             balance: row.balance ?? 0,
-            daysOwing: daysSince(row.oldest_debt_at),
+            daysOwing: days.get(row.customer_id) ?? null,
           },
         ]
       : [],
@@ -86,7 +91,7 @@ export async function getCustomer(id: string): Promise<CustomerDetailDTO | null>
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("customer_balances")
-    .select("customer_id, name, phone, balance, oldest_debt_at, credit_limit")
+    .select("customer_id, name, phone, balance, credit_limit")
     .eq("customer_id", id)
     .maybeSingle();
   if (error) throw new Error("customer_load_failed");
@@ -96,7 +101,7 @@ export async function getCustomer(id: string): Promise<CustomerDetailDTO | null>
     name: data.name,
     phone: data.phone,
     balance: data.balance ?? 0,
-    daysOwing: daysSince(data.oldest_debt_at),
+    daysOwing: (data.balance ?? 0) > 0 ? ((await daysOwing([data.customer_id])).get(data.customer_id) ?? null) : null,
     creditLimit: data.credit_limit,
   };
 }

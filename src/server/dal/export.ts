@@ -1,6 +1,7 @@
 import "server-only";
 import { formatEthiopianShort } from "@/lib/ethiopian-calendar";
 import { addisDay, addisTime, toCsv, type CsvCell, type ExportKind } from "@/lib/csv";
+import { addisToday, shiftIsoDay } from "@/lib/daily-cash";
 import { createClient } from "@/lib/supabase/server";
 import { readByIds } from "@/lib/read-pages";
 import { printedReceiptNo } from "@/lib/receipt";
@@ -50,29 +51,35 @@ function dateCells(iso: string): CsvCell[] {
 const DATE_HEADER = ["date", "time", "ethiopian_date"];
 
 async function customersCsv(supabase: Client): Promise<string> {
-  const [rows, wholesale] = await Promise.all([
+  const [rows, wholesale, ageing] = await Promise.all([
     readAll((from, to) =>
       supabase
         .from("customer_balances")
-        .select("customer_id, name, phone, credit_limit, balance, oldest_debt_at")
+        .select("customer_id, name, phone, credit_limit, balance")
         .order("name")
         .order("customer_id")
         .range(from, to),
     ),
     readAll((from, to) => supabase.from("wh_wholesale_customers").select("customer_id").order("customer_id").range(from, to)),
+    readAll((from, to) => supabase.from("wh_customer_ageing").select("customer_id, oldest_days").order("customer_id").range(from, to)),
   ]);
+  // The oldest debt still open; the balances only know the first debt ever.
+  const since = new Map(ageing.flatMap((a) => (a.customer_id && a.oldest_days !== null ? [[a.customer_id, shiftIsoDay(addisToday(), -a.oldest_days)] as const] : [])));
   const atWholesale = new Set(wholesale.map((w) => w.customer_id));
   return toCsv(
     ["name", "phone", "credit_limit", "owes", "owing_since", "owing_since_ethiopian", "wholesale_price"],
-    rows.map((r) => [
-      r.name,
-      r.phone,
-      r.credit_limit,
-      r.balance ?? 0,
-      r.oldest_debt_at ? addisDay(r.oldest_debt_at) : null,
-      r.oldest_debt_at ? formatEthiopianShort(r.oldest_debt_at) : null,
-      r.customer_id && atWholesale.has(r.customer_id) ? "yes" : "no",
-    ]),
+    rows.map((r) => {
+      const day = since.get(r.customer_id ?? "") ?? null;
+      return [
+        r.name,
+        r.phone,
+        r.credit_limit,
+        r.balance ?? 0,
+        day,
+        day ? formatEthiopianShort(`${day}T12:00:00+03:00`) : null,
+        r.customer_id && atWholesale.has(r.customer_id) ? "yes" : "no",
+      ];
+    }),
   );
 }
 

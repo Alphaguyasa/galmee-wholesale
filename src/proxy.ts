@@ -8,7 +8,7 @@ import { refreshSession } from "@/lib/supabase/proxy";
 const handleI18nRouting = createIntlMiddleware(routing);
 
 // Paths (after the locale) a logged-out visitor may open.
-const PUBLIC_PATHS = ["", "/login", "/signup", "/join", "/trust"];
+const PUBLIC_PATHS = ["", "/login", "/signup", "/forgot", "/new-password", "/join", "/trust"];
 
 /** /join/<code> is public too: a new staffer opens the invite link before signing in. */
 function isPublic(inner: string): boolean {
@@ -39,6 +39,9 @@ export default async function proxy(request: NextRequest) {
     url.pathname = `/${first}/login`;
     url.search = "";
     response = NextResponse.redirect(url);
+  } else if (request.nextUrl.pathname === "/auth/reset") {
+    // The link in the "forgot password" email: no language in it, and no page behind it.
+    response = NextResponse.next({ request: { headers: request.headers } });
   } else {
     response = handleI18nRouting(request);
   }
